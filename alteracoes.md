@@ -1,0 +1,34 @@
+# Alterações
+
+## 2026-11-30 — F0-1 — catálogo com Firebase e remove Retrofit
+
+- Membro do commit: Heitor
+- Commit: `chore(F0-1): catálogo com Firebase e remove Retrofit`
+- Branch: adicoes-firebase
+- Registro de IA: 57
+
+### O que foi feito
+Adicionei ao catálogo o Firebase BoM 35.2.0, o Firestore, o plugin de serviços
+4.6.0, o coroutines-play-services 1.10.2, o DataStore 1.1.7 e o
+lifecycle-runtime-compose 2.8.7. Coloquei as bibliotecas no módulo `app` e tirei
+o Retrofit e o conversor Gson. Declarei o plugin na raiz com `apply false`.
+
+### Arquivos e configurações alterados
+- `gradle/libs.versions.toml`: versões, bibliotecas e plugin novos.
+- `build.gradle.kts`: plugin de serviços com `apply false`.
+- `app/build.gradle.kts`: dependências novas, Retrofit removido, comentário sobre o plugin.
+
+### Por que
+O Retrofit não tinha uso no código. As versões estáveis mais novas do
+lifecycle (2.11.1), do DataStore (1.3.0) e do coroutines (1.11.0) não compilam
+com AGP 8.7.3 e Kotlin 2.0.21. Usei versões que compilam, sem atualizar AGP nem
+Kotlin, porque isso é decisão do grupo.
+
+### Contexto e pendências
+O plugin **não** foi aplicado no módulo `app`, porque não há
+`app/google-services.json`. O grupo precisa criar o projeto no console
+(applicationId `com.kaigang.balcao`) e depois aplicar o plugin. O grupo também
+precisa aprovar as versões abaixo das mais novas.
+
+### Verificação
+`./gradlew assembleDebug` passou. `lintDebug` falha com JDK 25 (erro `25.0.3`), igual antes da mudança. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo. A verificação foi feita com a F0 completa (F0-1 a F0-5).

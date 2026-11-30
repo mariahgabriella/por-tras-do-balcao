@@ -1,0 +1,5 @@
+# Prompt 57 — gradle/libs.versions.toml
+
+Seguindo o plano técnico v2 (F0-1) e as regras do repositório, de forma leve e
+efetiva. Prepara o Gradle para o Firebase: coloca no catálogo o BoM, o plugin de serviços
+e as bibliotecas da F1, e tira o Retrofit e o conversor Gson.
