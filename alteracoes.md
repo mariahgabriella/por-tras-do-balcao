@@ -1,5 +1,29 @@
 # Alterações
 
+## 2026-11-30 — F0-3 — regras de segurança do Firestore
+
+- Membro do commit: Heitor
+- Commit: `feat(F0-3): regras de segurança do Firestore`
+- Branch: adicoes-firebase
+- Registro de IA: 59
+
+### O que foi feito
+Criei o `firestore.rules` copiando o bloco do plano sem alterar nada.
+
+### Arquivos e configurações alterados
+- `firestore.rules` (novo): permissões por papel e por loja.
+
+### Por que
+As regras são quem garante as permissões no servidor. Mantive o texto do plano
+para não decidir segurança sozinho.
+
+### Contexto e pendências
+Regras **não publicadas** e não testadas em emulador. Limite conhecido do plano:
+o funcionário consegue ler o campo de custo.
+
+### Verificação
+`./gradlew assembleDebug` passou. `lintDebug` falha com JDK 25 (erro `25.0.3`), igual antes da mudança. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo. A verificação foi feita com a F0 completa (F0-1 a F0-5).
+
 ## 2026-11-30 — F0-2 — App.kt e permissão de internet
 
 - Membro do commit: Heitor

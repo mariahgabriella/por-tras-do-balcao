@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    function membroDoc(lojaId) {
+      return /databases/$(db)/documents/lojas/$(lojaId)/membros/$(request.auth.uid);
+    }
+    function membro(lojaId) { return logado() && exists(membroDoc(lojaId)); }
+    function papel(lojaId) { return get(membroDoc(lojaId)).data.papel; }
+    function gestor(lojaId) { return membro(lojaId) && papel(lojaId) in ['DONO', 'GERENTE']; }
+    function dono(lojaId) { return membro(lojaId) && papel(lojaId) == 'DONO'; }
+
+    match /usuarios/{uid} {
+      allow read, write: if logado() && request.auth.uid == uid;
+    }
+
+    match /convites/{codigo} {
+      allow get: if logado();
+      allow create: if dono(request.resource.data.lojaId);
+      allow delete: if dono(resource.data.lojaId);
+    }
+
+    match /lojas/{lojaId} {
+      allow read: if membro(lojaId);
+      allow create: if logado() && request.resource.data.donoUid == request.auth.uid;
+      allow update, delete: if dono(lojaId);
+
+      match /membros/{uid} {
+        allow read: if membro(lojaId);
+        // Dono se cadastra no mesmo lote em que cria a loja
+        allow create: if logado() && uid == request.auth.uid && (
+          (request.resource.data.papel == 'DONO'
+            && getAfter(/databases/$(db)/documents/lojas/$(lojaId)).data.donoUid == uid)
+          || (get(/databases/$(db)/documents/convites/$(request.resource.data.convite)).data.lojaId == lojaId
+            && get(/databases/$(db)/documents/convites/$(request.resource.data.convite)).data.papel == request.resource.data.papel
+            && get(/databases/$(db)/documents/convites/$(request.resource.data.convite)).data.expiraEm > request.time)
+        );
+        allow update, delete: if dono(lojaId) && uid != request.auth.uid;
+      }
+
+      match /produtos/{id} {
+        allow read: if membro(lojaId);
+        allow create: if gestor(lojaId) && request.resource.data.quantidadeTotal >= 0;
+        allow update: if request.resource.data.quantidadeTotal >= 0 && (
+          gestor(lojaId)
+          || (membro(lojaId) && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['quantidadeTotal', 'estoquePorLocal', 'atualizadoEm', 'atualizadoPor']))
+        );
+        allow delete: if false;
+        match /historicoCusto/{h} {
+          allow read, create: if gestor(lojaId);
+        }
+      }
+
+      match /movimentacoes/{id} {
+        allow read: if membro(lojaId);
+        allow create: if membro(lojaId) && request.resource.data.uid == request.auth.uid;
+      }
+      match /vendas/{id} {
+        allow read: if membro(lojaId);
+        allow create: if membro(lojaId) && request.resource.data.uid == request.auth.uid;
+      }
+      match /{colecao}/{id} {
+        // categorias, locais, fornecedores, pedidosCompra, inventarios
+        allow read: if membro(lojaId);
+        allow write: if gestor(lojaId)
+          && colecao in ['categorias', 'locais', 'fornecedores', 'pedidosCompra', 'inventarios'];
+      }
+    }
+  }
+}
