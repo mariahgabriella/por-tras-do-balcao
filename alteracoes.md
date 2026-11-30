@@ -1,5 +1,30 @@
 # Alterações
 
+## 2026-11-30 — F0-2 — App.kt e permissão de internet
+
+- Membro do commit: Heitor
+- Commit: `feat(F0-2): App.kt e permissão de internet`
+- Branch: adicoes-firebase
+- Registro de IA: 58
+
+### O que foi feito
+Criei o `App.kt` com a classe `App` vazia, registrei em `android:name` e declarei
+a permissão `INTERNET`.
+
+### Arquivos e configurações alterados
+- `app/src/main/java/com/example/portrasdobalcao/App.kt` (novo): classe Application com comentário de fronteira.
+- `app/src/main/AndroidManifest.xml`: `android:name=".App"` e `INTERNET`.
+
+### Por que
+A nuvem precisa de internet, e o plano usa a classe Application como ponto de
+partida. Não criei pastas vazias: o plano diz que elas nascem com o primeiro arquivo.
+
+### Contexto e pendências
+O `AppContainer` só muda na F1-7. Falta abrir o app num aparelho.
+
+### Verificação
+`./gradlew assembleDebug` passou. `lintDebug` falha com JDK 25 (erro `25.0.3`), igual antes da mudança. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo. A verificação foi feita com a F0 completa (F0-1 a F0-5).
+
 ## 2026-11-30 — F0-1 — catálogo com Firebase e remove Retrofit
 
 - Membro do commit: Heitor
