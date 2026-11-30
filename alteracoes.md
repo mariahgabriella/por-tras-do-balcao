@@ -1,5 +1,30 @@
 # Alterações
 
+## 2026-11-30 — F0-5 — índices do Firestore e firebase.json
+
+- Membro do commit: Heitor
+- Commit: `chore(F0-5): índices do Firestore e firebase.json`
+- Branch: adicoes-firebase
+- Registro de IA: 61
+
+### O que foi feito
+Criei o `firestore.indexes.json` com os 5 índices da tabela do plano e o
+`firebase.json` apontando para regras e índices.
+
+### Arquivos e configurações alterados
+- `firestore.indexes.json` (novo): índices de `movimentacoes`, `produtos` e `vendas`.
+- `firebase.json` (novo): caminhos usados pelo deploy.
+
+### Por que
+Escrevi o `firebase.json` à mão porque a Firebase CLI não está instalada.
+
+### Contexto e pendências
+O deploy **não foi feito**. Depois de criar o projeto, rodar
+`firebase deploy --only firestore,storage`.
+
+### Verificação
+`./gradlew assembleDebug` passou. `lintDebug` falha com JDK 25 (erro `25.0.3`), igual antes da mudança. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo. A verificação foi feita com a F0 completa (F0-1 a F0-5).
+
 ## 2026-11-30 — F0-4 — regras de segurança do Storage
 
 - Membro do commit: Heitor
