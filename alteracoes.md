@@ -1,5 +1,29 @@
 # Alterações
 
+## 2026-11-30 — F0-1 — aplica o plugin de serviços
+
+- Membro do commit: Heitor
+- Commit: `fix(F0-1): aplica o plugin de serviços`
+- Branch: adicoes-firebase
+- Registro de IA: 62
+
+### O que foi feito
+Apliquei o plugin de serviços do Google no módulo `app`.
+
+### Arquivos e configurações alterados
+- `app/build.gradle.kts`: troquei o comentário por `alias(libs.plugins.google.services)`.
+- `app/google-services.json`: colocado pelo grupo. Não foi alterado e fica fora do repositório (`.gitignore`).
+
+### Por que
+O arquivo de configuração agora existe, com o pacote `com.kaigang.balcao` e o cliente Web.
+
+### Contexto e pendências
+Quem não tiver o `google-services.json` não compila. Falta publicar as regras,
+conferir no console e abrir o app num aparelho.
+
+### Verificação
+`./gradlew assembleDebug` passou, com a tarefa `processDebugGoogleServices`. `lintDebug` falha com JDK 25 (erro `25.0.3`), como antes. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo.
+
 ## 2026-11-30 — F0-5 — índices do Firestore e firebase.json
 
 - Membro do commit: Heitor

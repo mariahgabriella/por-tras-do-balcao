@@ -3,8 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
-    // O plugin com.google.gms.google-services já está na raiz, mas só será
-    // aplicado aqui quando o app/google-services.json existir (portão F0).
+    alias(libs.plugins.google.services)
 }
 
 android {

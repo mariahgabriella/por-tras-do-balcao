@@ -1,0 +1,13 @@
+# Saída 62 — app/build.gradle.kts
+
+- Prompt correspondente: Prompt 62
+- Membro: Heitor
+- ID do plano: F0-1
+
+Conferi o pacote e o cliente Web no arquivo de configuração e que ele está no
+.gitignore. Troquei o comentário pela linha que aplica o plugin e compilei.
+
+Sem o arquivo o build quebra, por isso o plugin só foi aplicado agora.
+
+Falta publicar as regras e abrir o app num aparelho. O membro foi definido a pedido:
+toda a F0 fica com Heitor.
