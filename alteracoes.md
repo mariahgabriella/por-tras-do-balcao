@@ -1,5 +1,27 @@
 # Alterações
 
+## 2026-11-30 — F0-4 — regras de segurança do Storage
+
+- Membro do commit: Heitor
+- Commit: `feat(F0-4): regras de segurança do Storage`
+- Branch: adicoes-firebase
+- Registro de IA: 60
+
+### O que foi feito
+Criei o `storage.rules` copiando o bloco do plano sem alterar nada.
+
+### Arquivos e configurações alterados
+- `storage.rules` (novo): leitura para membros; envio de JPEG até 2 MB para dono e gerente.
+
+### Por que
+As fotos precisam de regra própria no servidor.
+
+### Contexto e pendências
+Regras **não publicadas**. O bucket depende de o grupo aprovar o plano Blaze.
+
+### Verificação
+`./gradlew assembleDebug` passou. `lintDebug` falha com JDK 25 (erro `25.0.3`), igual antes da mudança. Numa cópia com JDK 21, sobrou 1 erro antigo (`PerfilScreen.kt:381`) e nenhum erro novo. A verificação foi feita com a F0 completa (F0-1 a F0-5).
+
 ## 2026-11-30 — F0-3 — regras de segurança do Firestore
 
 - Membro do commit: Heitor
