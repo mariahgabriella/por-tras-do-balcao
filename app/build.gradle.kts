@@ -26,7 +26,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // O R8 remove o que não é usado e encurta nomes.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Só para testar o release no aparelho: ./gradlew assembleRelease -PassinarComDebug
+            // A assinatura de publicação continua fora do repositório.
+            if (providers.gradleProperty("assinarComDebug").isPresent) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

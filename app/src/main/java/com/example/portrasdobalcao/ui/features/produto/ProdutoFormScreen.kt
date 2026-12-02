@@ -54,13 +54,15 @@ fun ProdutoFormScreen(
     onConfirmarNovaCategoria: () -> Unit,
     onFotoEscolhida: (String) -> Unit,
     onSalvar: () -> Unit,
-    onCancelar: () -> Unit,
-    onPedirExclusao: () -> Unit,
-    onConfirmarExclusao: () -> Unit,
-    onCancelarExclusao: () -> Unit,
-    onMensagemConsumida: () -> Unit,
-    onConcluido: (ConclusaoForm) -> Unit,
-    onTentarCarregarDeNovo: () -> Unit,
+    onVoltar: () -> Unit,
+    onMovimentar: () -> Unit,
+    onHistorico: () -> Unit,
+    onAbrirVariacao: (String) -> Unit,
+    onAdicionarVariacao: () -> Unit,
+    onConfirmarArquivarChange: (Boolean) -> Unit,
+    onArquivar: () -> Unit,
+    onConcluido: () -> Unit,
+    onTentarDeNovo: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val contexto = LocalContext.current
@@ -116,7 +118,18 @@ fun ProdutoFormScreen(
                     .padding(horizontal = 24.dp, vertical = 24.dp),
             ) {
                 Cadastro(estado, onCamposChange, onNovaCategoriaChange)
-                Quantidade(estado, onCamposChange, onMovimentar)
+                if (estado.paiId != null || estado.original?.produtoPaiId != null) {
+                    CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
+                }
+                // O produto pai não tem quantidade própria.
+                if (!estado.ehPai) Quantidade(estado, onCamposChange, onMovimentar)
+                SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao)
+                // O produto pai não se movimenta, então não tem histórico.
+                if (estado.original != null && !estado.ehPai) {
+                    TextButton(onClick = onHistorico) {
+                        Text(stringResource(R.string.produto_historico))
+                    }
+                }
                 if (estado.podeEditar) {
                     if (estado.fotoNova != null) Text(stringResource(R.string.foto_escolhida))
                     BotoesDeFoto(onFotoEscolhida)

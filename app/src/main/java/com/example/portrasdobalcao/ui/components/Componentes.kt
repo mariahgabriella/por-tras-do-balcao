@@ -1,5 +1,8 @@
 package com.example.portrasdobalcao.ui.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +76,7 @@ fun BarraTopo(
 ) {
     Column(modifier) {
         TopAppBar(
-            title = { Text(titulo, fontWeight = FontWeight.Bold) },
+            title = { Text(titulo, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 if (onVoltar != null) {
                     IconButton(onClick = onVoltar) {
@@ -240,6 +243,7 @@ fun <T> SeletorSegmentado(
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (marcado) MaterialTheme.colorScheme.primary else Color.Transparent)
                     .selectable(selected = marcado, role = Role.RadioButton, onClick = { onSelecionar(valor) })
+                    .heightIn(min = 48.dp)
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

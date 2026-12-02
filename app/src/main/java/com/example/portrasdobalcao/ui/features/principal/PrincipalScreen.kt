@@ -1,14 +1,12 @@
 package com.example.portrasdobalcao.ui.features.principal
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -127,59 +125,78 @@ fun PrincipalScreen(
             }
         },
     ) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(Modifier.height(16.dp))
-            CampoBusca(valor = estado.busca, onValorChange = onBuscaChange)
-            Spacer(Modifier.height(16.dp))
-
-            // O que faz: desenha a tela principal de acordo com o UiState atual.
-            // Por que existe: cada estado precisa de um desenho diferente na tela.
-            // O que quebra se sumir: a tela volta a decidir o que desenhar com condições soltas, sem o compilador avisar se esquecer um caso.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (val atual = estado.tela) {
-                    is UiState.Carregando -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-
-                    is UiState.Erro -> Column(
-                        Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(atual.mensagem, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(16.dp))
-                        Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
+        EstadoTela(
+            estado = estado.tela,
+            textoVazio = stringResource(R.string.principal_vazio),
+            modifier = Modifier.padding(padding),
+            onTentarDeNovo = onTentarDeNovo,
+        ) { itens ->
+            // Busca e filtros rolam com a lista, para sobrar espaço em paisagem.
+            LazyColumn(
+                Modifier.padding(padding).fillMaxSize().imePadding(),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item(key = "busca") { CampoBusca(valor = estado.busca, onValorChange = onBuscaChange) }
+                item(key = "filtros") {
+                    FiltrosProdutos(estado.filtros, estado.categorias, estado.papel.podeVerCusto(), onFiltrosChange)
+                }
+                if (itens.isEmpty()) {
+                    item {
+                        Text(
+                            if (estado.busca.isBlank()) {
+                                stringResource(R.string.principal_filtro_vazio)
+                            } else {
+                                stringResource(R.string.principal_sem_resultado, estado.busca.trim())
+                            },
+                            Modifier.fillMaxWidth().padding(24.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
                     }
-
-                    is UiState.Vazio -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        EstadoVazio(onCadastrar = onNovoProduto)
-                        Spacer(Modifier.height(16.dp))
-                        DicaDeslizar()
+                } else if (estado.papel.podeGerirCatalogo()) {
+                    item {
+                        Text(
+                            stringResource(R.string.principal_dica),
+                            Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
                     }
-
-                    is UiState.Sucesso -> {
-                        val filtrados = atual.itens // já vem filtrado
-                        if (filtrados.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.principal_sem_resultado, estado.busca.trim()),
-                                modifier = Modifier.align(Alignment.Center),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                            )
-                        } else {
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                items(filtrados, key = { it.id }) { item ->
-                                    ItemProduto(
-                                        item = item,
-                                        onClick = { onEditarProduto(item.id) },
-                                        onSolicitarExclusao = { onSolicitarExclusao(item) },
-                                    )
+                }
+                items(itens, key = { it.produto.id }) { item ->
+                    val podeGerir = estado.papel.podeGerirCatalogo()
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ItemProduto(
+                            item = item,
+                            podeGerir = podeGerir,
+                            verCusto = estado.papel.podeVerCusto(),
+                            onClick = { onEditarProduto(item.produto.id) },
+                            onArquivar = { onArquivar(item.produto) },
+                            onRestaurar = { onRestaurar(item.produto.id) },
+                        )
+                        if (item.grupo.ehPai) {
+                            TextButton(onClick = { onAlternarGrupo(item.produto.id) }) {
+                                val rotulo = if (item.expandido) {
+                                    R.string.variacao_ocultar
+                                } else {
+                                    R.string.variacao_mostrar
                                 }
-                                item {
-                                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                        DicaDeslizar()
-                                    }
+                                Text(stringResource(rotulo, item.grupo.variacoes.size))
+                            }
+                        }
+                        if (item.expandido) {
+                            item.grupo.variacoes.forEach { variacao ->
+                                Box(Modifier.padding(start = 24.dp)) {
+                                    ItemProduto(
+                                        item = ItemProdutoUi(GrupoProduto(variacao), item.categoria),
+                                        podeGerir = podeGerir,
+                                        verCusto = estado.papel.podeVerCusto(),
+                                        onClick = { onEditarProduto(variacao.id) },
+                                        onArquivar = { onArquivar(variacao) },
+                                        onRestaurar = { onRestaurar(variacao.id) },
+                                    )
                                 }
                             }
                         }

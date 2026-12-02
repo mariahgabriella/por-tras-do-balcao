@@ -17,7 +17,6 @@
     <string name="comum_erro_nao_encontrado">Registro não encontrado.</string>
     <string name="comum_erro_sincronizar">Não foi possível sincronizar. Tente novamente.</string>
     <string name="comum_conecte_internet">Conecte-se à internet.</string>
-    <string name="comum_erro_excluir">Não foi possível excluir. Tente novamente.</string>
 
     <!-- Barra inferior -->
     <string name="nav_produtos">Produtos</string>

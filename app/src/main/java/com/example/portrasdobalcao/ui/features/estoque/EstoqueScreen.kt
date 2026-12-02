@@ -66,50 +66,24 @@ fun EstoqueScreen(
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+        EstadoTela(
+            estado = estado.tela,
+            textoVazio = stringResource(R.string.estoque_vazio),
+            modifier = Modifier.padding(padding),
+            onTentarDeNovo = onTentarDeNovo,
+        ) { itens ->
+            // Os filtros rolam com a lista, para sobrar espaço em paisagem.
+            LazyColumn(
+                Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Checkbox(
-                    checked = estado.filtroApenasBaixo,
-                    onCheckedChange = onFiltroBaixoChange
-                )
-                Text("Ver apenas estoque baixo", modifier = Modifier.clickable { onFiltroBaixoChange(!estado.filtroApenasBaixo) })
-            }
-
-            // O que faz: desenha a tela de estoque de acordo com o UiState atual.
-            // Por que existe: cada estado precisa de um desenho diferente, e o estoque baixo precisa de um filtro por cima.
-            // O que quebra se sumir: a tela volta a decidir o que desenhar com if/else soltos, sem o compilador avisar se esquecer um caso.
-            when (val atual = estado.tela) {
-                is UiState.Carregando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                item(key = "filtros") { Filtros(estado, onFiltrosChange) }
+                if (itens.isEmpty()) {
+                    item { Text(stringResource(R.string.estoque_sem_resultado), Modifier.padding(24.dp)) }
                 }
-
-                is UiState.Erro -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(atual.mensagem)
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = onTentarDeNovo) { Text("Tentar de novo") }
-                    }
-                }
-
-                is UiState.Vazio -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum produto encontrado.")
-                }
-
-                is UiState.Sucesso -> {
-                    if (estado.listaFiltrada.isEmpty()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Nenhum produto encontrado.")
-                        }
-                    } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(estado.listaFiltrada) { item ->
-                                ItemEstoque(item = item, onClick = { onItemClick(item) })
-                            }
-                        }
-                    }
+                items(itens, key = { it.produto.id }) { item ->
+                    LinhaEstoque(item, onClick = { onItemClick(item) })
                 }
             }
         }
@@ -129,17 +103,30 @@ fun EstoqueScreen(
 }
 
 @Composable
-private fun ItemEstoque(item: ProdutoItem, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = item.nome,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
+private fun Filtros(estado: EstoqueUiState, onChange: (FiltrosEstoque) -> Unit) {
+    val filtros = estado.filtros
+    Column {
+        if (estado.locais.size > 1) {
+            val todos: String? = null
+            MenuOpcoes(
+                rotulo = stringResource(R.string.estoque_local),
+                opcoes = listOf(todos to stringResource(R.string.estoque_todos_locais)) +
+                    estado.locais.map { it.id as String? to it.nome },
+                selecionado = filtros.localId,
+                onSelecionar = { onChange(filtros.copy(localId = it)) },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = filtros.soEstoqueBaixo,
+                onClick = { onChange(filtros.copy(soEstoqueBaixo = !filtros.soEstoqueBaixo)) },
+                label = { Text(stringResource(R.string.estoque_so_baixo)) },
+            )
+            filtros.codigo?.let { codigo ->
+                InputChip(
+                    selected = true,
+                    onClick = { onChange(filtros.copy(codigo = null)) },
+                    label = { Text(stringResource(R.string.estoque_codigo_lido, codigo)) },
                 )
                 if (item.estoqueBaixo) {
                     Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFD32F2F))
