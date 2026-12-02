@@ -5,4 +5,6 @@
     <string name="erro_estoque_insuficiente">Estoque insuficiente para esta saída</string>
     <string name="quantidade_invalida">Quantidade informada é inválida</string>
     <string name="alerta_estoque_configurado">Alerta de estoque mínimo configurado</string>
+    <string name="movimento_produto_arquivado">Produto arquivado não pode ser movimentado.</string>
+    <string name="movimento_produto_pai">Este produto agrupa variações. Movimente uma variação.</string>
 </resources>

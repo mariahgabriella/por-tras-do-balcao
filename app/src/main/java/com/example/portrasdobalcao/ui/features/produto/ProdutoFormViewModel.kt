@@ -77,15 +77,25 @@ class ProdutoFormViewModel(
         if (produtoId != null) carregarProduto(produtoId)
     }
 
-    fun onCampoChange(campo: CampoForm, texto: String) {
-        _estado.update {
-            when (campo) {
-                CampoForm.NOME -> it.copy(nome = texto, erroNome = null)
-                CampoForm.CATEGORIA -> it.copy(categoria = texto, erroCategoria = null)
-                CampoForm.QUANTIDADE -> it.copy(quantidade = apenasDigitos(texto), erroQuantidade = null)
-                CampoForm.MINIMA -> it.copy(minima = apenasDigitos(texto), erroMinima = null)
-                CampoForm.CUSTO -> it.copy(custo = filtrarDecimal(texto), erroCusto = null)
-            }
+    // Preenche os campos na primeira leitura; depois só atualiza o que veio do banco.
+    fun carregar() {
+        val atual = loja ?: return
+        val id = produtoId ?: return
+        _estado.update { it.copy(carregando = it.original == null, erroCarregar = false) }
+        viewModelScope.launch {
+            produtos.observar(atual.lojaId, id)
+                .catch { _estado.update { it.copy(carregando = false, erroCarregar = true) } }
+                .collect { produto ->
+                    _estado.update {
+                        it.copy(
+                            carregando = false,
+                            erroCarregar = produto == null,
+                            campos = if (it.original == null && produto != null) camposDe(produto) else it.campos,
+                            original = produto ?: it.original,
+                            fotoPendente = fotos.arquivoPendente(id),
+                        )
+                    }
+                }
         }
     }
 

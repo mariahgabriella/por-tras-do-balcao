@@ -255,9 +255,10 @@ class PerfilViewModel(
     // ---------- Sair ----------
     fun pedirSair() = _estado.update { it.copy(dialogo = DialogoPerfil.SAIR) }
 
+    // Sai da conta; a navegação volta ao login pelo estado da sessão.
     fun confirmarSair() {
-        sessao.encerrarSessao()
-        _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM, irParaLogin = true) }
+        fecharDialogo()
+        viewModelScope.launch { auth.sair() }
     }
 
     fun mensagemConsumida() = _estado.update { it.copy(mensagem = null) }

@@ -54,8 +54,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -155,15 +155,7 @@ fun PerfilScreen(
             ) {
                 // Cabeçalho
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Avatar(
-                        fotoPath = usuario.fotoPath,
-                        iniciais = usuario.iniciais,
-                        onClick = {
-                            seletorFoto.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
-                    )
+                    Avatar(usuario.iniciais, usuario.fotoUrl, usuario.nomeUsuario)
                     Spacer(Modifier.height(12.dp))
                     Text(usuario.nomeLoja, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     Text(
@@ -375,11 +367,30 @@ private fun LinhaMenu(icone: ImageVector, texto: String, onClick: () -> Unit) {
     }
 }
 
-/** Foto de perfil; sem foto, mostra as iniciais sobre a cor primária. */
+// Foto da conta Google; sem ela, as iniciais da loja sobre a cor primária.
 @Composable
-private fun Avatar(fotoPath: String?, iniciais: String, onClick: () -> Unit) {
-    val imagem by produceState<ImageBitmap?>(initialValue = null, fotoPath) {
-        value = if (fotoPath.isNullOrBlank()) null else withContext(Dispatchers.IO) { carregarBitmap(fotoPath) }
+private fun Avatar(iniciais: String, fotoUrl: String?, nome: String) {
+    Box(
+        Modifier
+            .size(96.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            iniciais,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+        if (fotoUrl != null) {
+            AsyncImage(
+                model = fotoUrl,
+                contentDescription = nome,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
     }
 
     Box(Modifier.size(96.dp)) {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import com.example.portrasdobalcao.ui.components.FotoProduto
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -113,79 +114,15 @@ fun ProdutoFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 24.dp),
             ) {
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_nome),
-                    valor = estado.nome,
-                    onValorChange = { onCampoChange(CampoForm.NOME, it) },
-                    isError = estado.erroNome != null,
-                    mensagemErro = mensagemDe(estado.erroNome),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.NOME) },
+                FotoProduto(
+                    estado.fotoMostrada,
+                    estado.campos.nome,
+                    Modifier.size(120.dp).align(Alignment.CenterHorizontally),
                 )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_categoria),
-                    valor = estado.categoria,
-                    onValorChange = { onCampoChange(CampoForm.CATEGORIA, it) },
-                    isError = estado.erroCategoria != null,
-                    mensagemErro = mensagemDe(estado.erroCategoria),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CATEGORIA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_quantidade),
-                    valor = estado.quantidade,
-                    onValorChange = { onCampoChange(CampoForm.QUANTIDADE, it) },
-                    isError = estado.erroQuantidade != null,
-                    mensagemErro = mensagemDe(estado.erroQuantidade),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.QUANTIDADE) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_minima),
-                    valor = estado.minima,
-                    onValorChange = { onCampoChange(CampoForm.MINIMA, it) },
-                    isError = estado.erroMinima != null,
-                    mensagemErro = mensagemDe(estado.erroMinima),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.MINIMA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_custo),
-                    valor = estado.custo,
-                    onValorChange = { onCampoChange(CampoForm.CUSTO, it) },
-                    prefixo = stringResource(R.string.produto_prefixo_moeda),
-                    isError = estado.erroCusto != null,
-                    mensagemErro = mensagemDe(estado.erroCusto),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CUSTO) },
-                )
-
-                Spacer(Modifier.height(28.dp))
-                Button(
-                    onClick = onSalvar,
-                    enabled = !estado.salvando,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    if (estado.salvando) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            strokeWidth = 2.dp,
-                            color = LocalContentColor.current,
-                        )
-                    } else {
-                        Text(stringResource(R.string.comum_salvar), fontWeight = FontWeight.Bold)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = onCancelar,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Text(stringResource(R.string.comum_cancelar))
+                Cadastro(estado, onCamposChange, onNovaCategoriaChange)
+                Quantidade(estado, onCamposChange, onMovimentar)
+                if (estado.podeEditar) {
+                    BotoesDeFoto(onFotoEscolhida)
                 }
                 if (estado.editando) {
                     Spacer(Modifier.height(12.dp))

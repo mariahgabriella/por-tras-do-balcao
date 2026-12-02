@@ -20,6 +20,7 @@
     <!-- Barra inferior -->
     <string name="nav_produtos">Produtos</string>
     <string name="nav_estoque">Estoque</string>
+    <string name="nav_vender">Vender</string>
     <string name="nav_relatorio">Relatório</string>
     <string name="nav_perfil">Perfil</string>
 </resources>
