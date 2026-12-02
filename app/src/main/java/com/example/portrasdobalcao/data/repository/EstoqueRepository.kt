@@ -1,7 +1,7 @@
 package com.example.portrasdobalcao.data.repository
 
-import com.example.portrasdobalcao.model.Estoque
-import com.example.portrasdobalcao.model.EstoqueDao
+import com.example.portrasdobalcao.data.legado.Estoque
+import com.example.portrasdobalcao.data.legado.EstoqueDao
 import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.model.ResultadoOperacao
 import com.example.portrasdobalcao.model.TipoMovimentacao

@@ -4,11 +4,12 @@ import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.data.local.TemaApp
-import com.example.portrasdobalcao.data.local.TemaPreferences
+import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
+import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.data.repository.ProdutoRepository
 import com.example.portrasdobalcao.data.repository.UsuarioRepository
 import com.example.portrasdobalcao.data.local.SessaoManager
+import com.example.portrasdobalcao.domain.Resultado
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,7 +66,7 @@ data class PerfilUiState(
 class PerfilViewModel(
     private val usuarioRepo: UsuarioRepository,
     private val produtoRepo: ProdutoRepository,
-    private val temaPrefs: TemaPreferences,
+    private val preferencias: PreferenciasRepository,
     private val sessao: SessaoManager,
 ) : ViewModel() {
     private val usuarioId: Long? = sessao.getUsuarioId()
@@ -73,7 +74,6 @@ class PerfilViewModel(
     private val _estado = MutableStateFlow(
         PerfilUiState(
             carregando = usuarioId != null,
-            tema = temaPrefs.tema.value,
             irParaLogin = usuarioId == null, // id nulo: vai para o Login
         )
     )
@@ -83,6 +83,10 @@ class PerfilViewModel(
 
     init {
         if (usuarioId != null) observar(usuarioId)
+        // Mantém o seletor de tema igual ao que está salvo.
+        viewModelScope.launch {
+            preferencias.tema.collect { tema -> _estado.update { it.copy(tema = tema) } }
+        }
     }
 
     private fun observar(id: Long) {
@@ -131,9 +135,13 @@ class PerfilViewModel(
     }
 
     // ---------- Tema ----------
+    // Salva a escolha; a tela se atualiza pelo Flow das preferências.
     fun onTemaChange(tema: TemaApp) {
-        temaPrefs.salvar(tema)
-        _estado.update { it.copy(tema = tema) }
+        viewModelScope.launch {
+            if (preferencias.salvarTema(tema) is Resultado.Falha) {
+                _estado.update { it.copy(mensagem = MensagemPerfil.ERRO_SALVAR) }
+            }
+        }
     }
 
     // ---------- Diálogos ----------

@@ -89,17 +89,49 @@ class ProdutoFormViewModel(
         }
     }
 
-    /** Validação ao sair do campo. */
-    fun onCampoPerdeuFoco(campo: CampoForm) {
-        _estado.update { s ->
-            val erro = validar(campo, s)
-            when (campo) {
-                CampoForm.NOME -> s.copy(erroNome = erro)
-                CampoForm.CATEGORIA -> s.copy(erroCategoria = erro)
-                CampoForm.QUANTIDADE -> s.copy(erroQuantidade = erro)
-                CampoForm.MINIMA -> s.copy(erroMinima = erro)
-                CampoForm.CUSTO -> s.copy(erroCusto = erro)
-            }
+    private fun camposDe(p: Produto) = CamposProduto(
+        nome = p.nome,
+        sku = p.sku,
+        codigoBarras = p.codigoBarras,
+        categoriaId = p.categoriaId,
+        unidade = p.unidade,
+        custo = centavosParaTexto(p.precoCustoCentavos),
+        venda = p.precoVendaCentavos?.let(::centavosParaTexto).orEmpty(),
+        minima = p.quantidadeMinima.toString(),
+    )
+
+    // Ao digitar, some a mensagem de erro do campo alterado.
+    fun onCamposChange(novos: CamposProduto) = _estado.update { s ->
+        val validado = validarProduto(cadastroDe(s.copy(campos = novos)), s.ativos)
+        s.copy(campos = novos, erros = s.erros.filterKeys { it in validado })
+    }
+
+    private fun cadastroDe(s: ProdutoFormUiState) = CadastroProduto(
+        id = s.original?.id,
+        nome = s.campos.nome,
+        sku = s.campos.sku,
+        codigoBarras = s.campos.codigoBarras,
+        categoriaId = s.campos.categoriaId,
+        custo = s.campos.custo,
+        venda = s.campos.venda,
+        minima = s.campos.minima,
+        quantidadeInicial = s.campos.quantidadeInicial.takeIf { s.original == null },
+    )
+
+    fun onFotoEscolhida(uri: String) = _estado.update { it.copy(fotoNova = uri) }
+
+    // ── Nova categoria ──
+    fun onNovaCategoriaChange(texto: String?) = _estado.update { it.copy(novaCategoria = texto) }
+
+    // Cria a categoria, ou escolhe a que já existe com o mesmo nome.
+    fun confirmarNovaCategoria() {
+        val atual = loja ?: return
+        val nome = _estado.value.novaCategoria?.trim().orEmpty()
+        if (nome.isEmpty()) return
+        viewModelScope.launch {
+            val existente = _estado.value.categorias.firstOrNull { it.nomeNormalizado == normalizar(nome) }
+            val id = existente?.id ?: categorias.criar(atual.lojaId, nome)
+            _estado.update { it.copy(novaCategoria = null, campos = it.campos.copy(categoriaId = id)) }
         }
     }
 

@@ -3,9 +3,9 @@ package com.example.portrasdobalcao.data.repository
 import kotlinx.coroutines.flow.map
 
 import androidx.room.withTransaction
-import com.example.portrasdobalcao.data.AppDatabase
-import com.example.portrasdobalcao.model.Estoque
-import com.example.portrasdobalcao.model.Produto
+import com.example.portrasdobalcao.data.legado.AppDatabase
+import com.example.portrasdobalcao.data.legado.Estoque
+import com.example.portrasdobalcao.data.legado.Produto
 import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.model.ResultadoOperacao
 import com.example.portrasdobalcao.model.TipoMovimentacao

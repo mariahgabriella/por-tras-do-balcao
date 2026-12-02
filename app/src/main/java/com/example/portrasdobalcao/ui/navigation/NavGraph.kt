@@ -221,7 +221,7 @@ fun NavGraph(container: AppContainer) {
                         PerfilViewModel(
                             container.usuarioRepository,
                             container.produtoRepository,
-                            container.temaPreferences,
+                            container.preferenciasRepository,
                             container.sessaoManager,
                         )
                     }
@@ -282,8 +282,10 @@ private fun RotaProdutoForm(
 
     ProdutoFormScreen(
         estado = estado,
-        onCampoChange = vm::onCampoChange,
-        onCampoPerdeuFoco = vm::onCampoPerdeuFoco,
+        onCamposChange = vm::onCamposChange,
+        onNovaCategoriaChange = vm::onNovaCategoriaChange,
+        onConfirmarNovaCategoria = vm::confirmarNovaCategoria,
+        onFotoEscolhida = vm::onFotoEscolhida,
         onSalvar = vm::salvar,
         onCancelar = { navController.popBackStack() },
         onPedirExclusao = vm::pedirExclusao,

@@ -66,7 +66,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.data.local.TemaApp
+import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.components.CartaoApp
