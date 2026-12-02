@@ -1,0 +1,15 @@
+# Saída 58 — App.kt
+
+- Prompt correspondente: Prompt 58
+- Membro: Heitor
+- ID do plano: F0-2
+
+Criei o `App.kt` com a classe `App` vazia, registrei em `android:name` e declarei
+a permissão `INTERNET`.
+
+A nuvem precisa de internet, e o plano usa a classe Application como ponto de
+partida. Não criei pastas vazias: o plano diz que elas nascem com o primeiro arquivo.
+
+O `AppContainer` só muda na F1-7. Falta abrir o app num aparelho.
+
+O membro foi definido a pedido: toda a F0 fica com Heitor.

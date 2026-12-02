@@ -1,0 +1,15 @@
+# Saída 59 — firestore.rules
+
+- Prompt correspondente: Prompt 59
+- Membro: Heitor
+- ID do plano: F0-3
+
+Criei o `firestore.rules` copiando o bloco do plano sem alterar nada.
+
+As regras são quem garante as permissões no servidor. Mantive o texto do plano
+para não decidir segurança sozinho.
+
+Regras **não publicadas** e não testadas em emulador. Limite conhecido do plano:
+o funcionário consegue ler o campo de custo.
+
+O membro foi definido a pedido: toda a F0 fica com Heitor.

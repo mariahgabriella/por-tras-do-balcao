@@ -1,0 +1,15 @@
+# Saída 61 — firestore.indexes.json
+
+- Prompt correspondente: Prompt 61
+- Membro: Heitor
+- ID do plano: F0-5
+
+Criei o `firestore.indexes.json` com os 5 índices da tabela do plano e o
+`firebase.json` apontando para regras e índices.
+
+Escrevi o `firebase.json` à mão porque a Firebase CLI não está instalada.
+
+O deploy **não foi feito**. Depois de criar o projeto, rodar
+`firebase deploy --only firestore,storage`.
+
+O membro foi definido a pedido: toda a F0 fica com Heitor.

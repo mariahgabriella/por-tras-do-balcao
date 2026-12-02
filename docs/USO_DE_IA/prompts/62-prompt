@@ -1,0 +1,4 @@
+# Prompt 62 — app/build.gradle.kts
+
+Faça o passo 7 do tutorial do Firebase: aplicar o plugin de serviços no módulo
+app, agora que o arquivo de configuração está na pasta.

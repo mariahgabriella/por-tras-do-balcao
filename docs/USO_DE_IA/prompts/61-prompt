@@ -1,0 +1,5 @@
+# Prompt 61 — firestore.indexes.json
+
+Seguindo o plano técnico v2 (F0-5) e as regras do repositório, de forma leve e
+efetiva. Cria o arquivo de índices compostos do plano e deixa o projeto pronto para o
+deploy.

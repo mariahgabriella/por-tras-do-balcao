@@ -1,0 +1,5 @@
+# Prompt 58 — App.kt
+
+Seguindo o plano técnico v2 (F0-2) e as regras do repositório, de forma leve e
+efetiva. Cria a classe Application do app, registra no manifest e declara a permissão de
+internet.
