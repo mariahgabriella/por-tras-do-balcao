@@ -84,6 +84,8 @@ fun PerfilScreen(
     onSalvarDados: () -> Unit,
     onMensagemConsumida: () -> Unit,
     onTentarDeNovo: () -> Unit,
+    // Preferências deste aparelho, desenhadas por quem monta a tela.
+    secoesDoAparelho: @Composable () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val contexto = LocalContext.current
@@ -197,6 +199,8 @@ fun PerfilScreen(
                     selecionado = estado.tema,
                     onSelecionar = onTemaChange,
                 )
+
+                secoesDoAparelho()
 
                 Spacer(Modifier.height(20.dp))
                 TituloSecao(stringResource(R.string.perfil_secao_app))

@@ -1,5 +1,44 @@
 package com.example.portrasdobalcao.ui.navigation
 
+import com.example.portrasdobalcao.ui.features.perfil.SecoesDoAparelho
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.portrasdobalcao.ui.features.estoque.FiltrosEstoque
+import com.example.portrasdobalcao.ui.features.importarcsv.ImportarCsvScreen
+import com.example.portrasdobalcao.ui.features.importarcsv.ImportarCsvViewModel
+import com.example.portrasdobalcao.ui.features.exportar.ExportarScreen
+import com.example.portrasdobalcao.ui.features.exportar.ExportarViewModel
+import com.example.portrasdobalcao.ui.features.analise.RotaParados
+import com.example.portrasdobalcao.ui.features.analise.RotaGiro
+import com.example.portrasdobalcao.ui.features.analise.RotaCurvaAbc
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasScreen
+import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasViewModel
+import androidx.compose.material.icons.outlined.PointOfSale
+import com.example.portrasdobalcao.ui.features.venda.VendaScreen
+import com.example.portrasdobalcao.ui.features.venda.VendaViewModel
+import com.example.portrasdobalcao.ui.features.compras.RecebimentoScreen
+import com.example.portrasdobalcao.ui.features.compras.RecebimentoViewModel
+import com.example.portrasdobalcao.ui.features.compras.PedidoViewModel
+import com.example.portrasdobalcao.ui.features.compras.ReposicaoScreen
+import com.example.portrasdobalcao.ui.features.compras.ReposicaoViewModel
+import com.example.portrasdobalcao.ui.features.compras.ComprasScreen
+import com.example.portrasdobalcao.ui.features.compras.ComprasViewModel
+import com.example.portrasdobalcao.ui.features.compras.PedidoScreen
+import com.example.portrasdobalcao.ui.features.custo.HistoricoCustoScreen
+import com.example.portrasdobalcao.ui.features.custo.HistoricoCustoViewModel
+import com.example.portrasdobalcao.ui.features.fornecedor.ProdutosDoFornecedor
+import com.example.portrasdobalcao.ui.features.fornecedor.FornecedorScreen
+import com.example.portrasdobalcao.ui.features.fornecedor.FornecedorViewModel
+import com.example.portrasdobalcao.ui.features.fornecedor.FolhaFornecedor
+import com.example.portrasdobalcao.ui.features.inventario.ContagemScreen
+import com.example.portrasdobalcao.ui.features.inventario.ContagemViewModel
+import com.example.portrasdobalcao.ui.features.inventario.InventariosScreen
+import com.example.portrasdobalcao.ui.features.inventario.InventariosViewModel
+import androidx.compose.runtime.DisposableEffect
+import com.example.portrasdobalcao.ui.features.movimentacoes.MovimentacoesScreen
+import com.example.portrasdobalcao.ui.features.movimentacoes.MovimentacoesViewModel
 import com.example.portrasdobalcao.ui.features.movimentar.MovimentarViewModel
 import com.example.portrasdobalcao.ui.features.movimentar.FolhaMovimentar
 import androidx.compose.material3.SnackbarHostState
@@ -107,7 +146,7 @@ private fun NavController.irParaSessao(sessao: EstadoSessao) {
 
 // Desenha a navegação do app e reage a entrar, sair e perder o acesso à loja.
 @Composable
-fun NavGraph(container: AppContainer) {
+fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Unit) {
     val sessao by container.sessaoRepository.estado.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val entradaAtual by navController.currentBackStackEntryAsState()
@@ -118,6 +157,26 @@ fun NavGraph(container: AppContainer) {
     // A splash navega sozinha (respeita a animação); depois dela, qualquer mudança de sessão navega.
     LaunchedEffect(sessao, rotaAtual) {
         if (rotaAtual != NavTarget.Splash.route) navController.irParaSessao(sessao)
+    }
+
+    // Fica verdadeiro até a aba Estoque ligar o filtro.
+    var filtrarEstoqueBaixo by rememberSaveable { mutableStateOf(false) }
+    // Atende o pedido de fora uma única vez, quando a sessão já está na loja.
+    LaunchedEffect(destino, sessao, rotaAtual) {
+        val loja = sessao as? EstadoSessao.ComLoja ?: return@LaunchedEffect
+        if (destino == null || rotaAtual == null || rotaAtual in rotasDeEntrada) return@LaunchedEffect
+        when (destino) {
+            NavTarget.EstoqueBaixo.route -> {
+                filtrarEstoqueBaixo = true
+                navController.irParaAba(NavTarget.Estoque.route)
+            }
+            NavTarget.Vender.route -> navController.irParaAba(destino)
+            // Sem permissão, o atalho só abre o app.
+            NavTarget.ProdutoNovo.criarRota() -> if (loja.papel.podeGerirCatalogo()) {
+                navController.navigate(destino) { launchSingleTop = true }
+            }
+        }
+        onDestinoUsado()
     }
 
     Scaffold(
@@ -212,6 +271,163 @@ fun NavGraph(container: AppContainer) {
                 )
             }
 
+            // ---------- Categorias ----------
+            composable(NavTarget.Categorias.route) {
+                val vm: CategoriasViewModel = viewModel(
+                    factory = fabrica {
+                        CategoriasViewModel(
+                            container.sessaoRepository,
+                            container.categoriaRepository,
+                            container.catalogoRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                CategoriasScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onAbrirEdicao = vm::abrirEdicao,
+                    onNomeChange = vm::onNomeChange,
+                    onSalvar = vm::salvar,
+                    onFechar = vm::fecharEdicao,
+                    onRemover = vm::remover,
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+
+            // ---------- Locais ----------
+            composable(NavTarget.Locais.route) {
+                val vm: LocaisViewModel = viewModel(
+                    factory = fabrica {
+                        LocaisViewModel(
+                            container.sessaoRepository,
+                            container.localRepository,
+                            container.catalogoRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                LocaisScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onAbrirEdicao = vm::abrirEdicao,
+                    onNomeChange = vm::onNomeChange,
+                    onSalvar = vm::salvar,
+                    onFechar = vm::fecharEdicao,
+                    onRemover = vm::remover,
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+
+            // ---------- Histórico ----------
+            composable(
+                route = NavTarget.Movimentacoes.route,
+                arguments = listOf(
+                    navArgument(NavTarget.Movimentacoes.ARG_PRODUTO) {
+                        type = NavType.StringType
+                        nullable = true
+                    }
+                ),
+            ) { entrada ->
+                val produtoId = entrada.arguments?.getString(NavTarget.Movimentacoes.ARG_PRODUTO)
+                val vm: MovimentacoesViewModel = viewModel(
+                    factory = fabrica {
+                        MovimentacoesViewModel(
+                            container.sessaoRepository,
+                            container.movimentoRepository,
+                            container.catalogoRepository,
+                            container.localRepository,
+                            container.pedidoCompraRepository,
+                            produtoId,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                MovimentacoesScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onFiltrosChange = vm::onFiltrosChange,
+                    onCarregarMais = vm::carregarMais,
+                )
+            }
+
+            // ---------- Inventário ----------
+            composable(NavTarget.Inventarios.route) {
+                val vm: InventariosViewModel = viewModel(
+                    factory = fabrica {
+                        InventariosViewModel(
+                            container.sessaoRepository,
+                            container.inventarioRepository,
+                            container.localRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                InventariosScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onIniciar = { localId ->
+                        vm.iniciar(localId)?.let { navController.navigate(NavTarget.Contagem.criarRota(it)) }
+                    },
+                    onAbrir = { navController.navigate(NavTarget.Contagem.criarRota(it)) },
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+            composable(NavTarget.Contagem.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.Contagem.ARG_ID).orEmpty()
+                RotaContagem(container, navController, id)
+            }
+
+            // ---------- Fornecedores ----------
+            composable(NavTarget.Fornecedores.route) {
+                RotaFornecedores(container, navController)
+            }
+
+            // ---------- Histórico de custo ----------
+            composable(NavTarget.HistoricoCusto.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.HistoricoCusto.ARG_ID).orEmpty()
+                val vm: HistoricoCustoViewModel = viewModel(
+                    factory = fabrica {
+                        HistoricoCustoViewModel(
+                            container.sessaoRepository,
+                            container.catalogoRepository,
+                            container.equipeRepository,
+                            id,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                HistoricoCustoScreen(estado, { navController.popBackStack() }, vm::tentarDeNovo)
+            }
+
+            // ---------- Compras ----------
+            composable(NavTarget.Compras.route) {
+                RotaCompras(container, navController)
+            }
+            composable(NavTarget.Recebimento.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.Recebimento.ARG_ID).orEmpty()
+                RotaRecebimento(container, navController, id)
+            }
+            composable(NavTarget.Reposicao.route) {
+                RotaReposicao(container, navController)
+            }
+            composable(
+                route = NavTarget.Pedido.route,
+                arguments = listOf(NavTarget.Pedido.ARG_ID, NavTarget.Pedido.ARG_FORNECEDOR).map {
+                    navArgument(it) {
+                        type = NavType.StringType
+                        nullable = true
+                    }
+                },
+            ) { entrada ->
+                RotaPedido(
+                    container,
+                    navController,
+                    entrada.arguments?.getString(NavTarget.Pedido.ARG_ID),
+                    entrada.arguments?.getString(NavTarget.Pedido.ARG_FORNECEDOR),
+                )
+            }
+
             // ---------- Principal ----------
             composable(NavTarget.Principal.route) { entrada ->
                 val vm: ProdutoViewModel = viewModel(factory = fabrica { ProdutoViewModel(container.produtoRepository) })
@@ -282,6 +498,12 @@ fun NavGraph(container: AppContainer) {
                     }
                 )
                 val estado by vm.estado.collectAsStateWithLifecycle()
+                LaunchedEffect(filtrarEstoqueBaixo) {
+                    if (filtrarEstoqueBaixo) {
+                        vm.onFiltrosChange(FiltrosEstoque(soEstoqueBaixo = true))
+                        filtrarEstoqueBaixo = false
+                    }
+                }
                 val avisos = remember { SnackbarHostState() }
                 val movimentar = rememberMovimentar(container)
                 Movimentar(movimentar, avisos)
@@ -290,6 +512,9 @@ fun NavGraph(container: AppContainer) {
                     avisos = avisos,
                     onFiltrosChange = vm::onFiltrosChange,
                     onItemClick = { movimentar.abrir(it.produto.id) },
+                    onHistorico = { navController.navigate(NavTarget.Movimentacoes.criarRota()) },
+                    onInventario = { navController.navigate(NavTarget.Inventarios.route) },
+                    onCompras = { navController.navigate(NavTarget.Compras.route) },
                     onTentarDeNovo = vm::tentarDeNovo,
                 )
             }
@@ -312,7 +537,19 @@ fun NavGraph(container: AppContainer) {
                 val estadoImportacao by importacao.estado.collectAsState()
                 LaunchedEffect(Unit) { importacao.verificarDisponivel() }
                 Importacao(importacao)
+                // Cada cadastro só aparece para quem pode abrir a tela.
+                val cadastros = buildList<Pair<Int, () -> Unit>> {
+                    if (estado.papel.podeGerirCatalogo()) {
+                        add(R.string.categorias_titulo to { navController.navigate(NavTarget.Categorias.route) })
+                        add(R.string.locais_titulo to { navController.navigate(NavTarget.Locais.route) })
+                        add(
+                            R.string.fornecedores_titulo to { navController.navigate(NavTarget.Fornecedores.route) }
+                        )
+                    }
+                }
                 PerfilScreen(
+                    cadastros = cadastros,
+                    secoesDoAparelho = { SecoesDoAparelho(container) },
                     mostrarImportacao = estadoImportacao.disponivel,
                     onImportar = importacao::abrir,
                     estado = estado,
@@ -390,6 +627,139 @@ private fun Movimentar(vm: MovimentarViewModel, avisos: SnackbarHostState) {
 }
 
 @Composable
+private fun RotaFornecedores(container: AppContainer, navController: NavController) {
+    val vm: FornecedorViewModel = viewModel(
+        factory = fabrica {
+            FornecedorViewModel(
+                container.sessaoRepository,
+                container.fornecedorRepository,
+                container.catalogoRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    FornecedorScreen(
+        estado = estado,
+        onVoltar = { navController.popBackStack() },
+        onAbrir = vm::abrir,
+        onTentarDeNovo = vm::tentarDeNovo,
+    )
+    estado.edicao?.let { edicao ->
+        FolhaFornecedor(edicao, vm::onChange, vm::salvar, vm::arquivar, vm::fechar) {
+            ProdutosDoFornecedor(edicao.produtos) { id ->
+                vm.fechar()
+                navController.navigate(NavTarget.ProdutoEditar.criarRota(id))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RotaCompras(container: AppContainer, navController: NavController) {
+    val vm: ComprasViewModel = viewModel(
+        factory = fabrica {
+            ComprasViewModel(
+                container.sessaoRepository,
+                container.pedidoCompraRepository,
+                container.fornecedorRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    ComprasScreen(
+        estado = estado,
+        onVoltar = { navController.popBackStack() },
+        onReposicao = { navController.navigate(NavTarget.Reposicao.route) },
+        onNovo = { navController.navigate(NavTarget.Pedido.novo(it)) },
+        onAbrir = { navController.navigate(NavTarget.Pedido.abrir(it)) },
+        onTentarDeNovo = vm::tentarDeNovo,
+    )
+}
+
+@Composable
+private fun RotaReposicao(container: AppContainer, navController: NavController) {
+    val vm: ReposicaoViewModel = viewModel(
+        factory = fabrica {
+            ReposicaoViewModel(
+                container.sessaoRepository,
+                container.catalogoRepository,
+                container.fornecedorRepository,
+                container.pedidoCompraRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    ReposicaoScreen(
+        estado = estado,
+        onVoltar = { navController.popBackStack() },
+        onQuantidadeChange = vm::onQuantidadeChange,
+        onGerar = { grupo ->
+            vm.gerarPedido(grupo)?.let { navController.navigate(NavTarget.Pedido.abrir(it)) }
+        },
+        onTentarDeNovo = vm::tentarDeNovo,
+    )
+}
+
+@Composable
+private fun RotaRecebimento(container: AppContainer, navController: NavController, pedidoId: String) {
+    val vm: RecebimentoViewModel = viewModel(
+        factory = fabrica {
+            RecebimentoViewModel(
+                container.sessaoRepository,
+                container.authRepository,
+                container.pedidoCompraRepository,
+                container.catalogoRepository,
+                container.localRepository,
+                container.receberPedido,
+                pedidoId,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    RecebimentoScreen(
+        estado = estado,
+        onVoltar = { navController.popBackStack() },
+        onNotaChange = vm::onNotaChange,
+        onLocalChange = vm::onLocalChange,
+        onLinhaChange = vm::onLinhaChange,
+        onConfirmar = vm::confirmar,
+    )
+}
+
+@Composable
+private fun RotaPedido(
+    container: AppContainer,
+    navController: NavController,
+    pedidoId: String?,
+    fornecedorId: String?,
+) {
+    val vm: PedidoViewModel = viewModel(
+        factory = fabrica {
+            PedidoViewModel(
+                container.sessaoRepository,
+                container.pedidoCompraRepository,
+                container.fornecedorRepository,
+                container.catalogoRepository,
+                pedidoId,
+                fornecedorId,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    PedidoScreen(
+        estado = estado,
+        onVoltar = { navController.popBackStack() },
+        onAdicionar = vm::adicionar,
+        onAlterar = vm::alterar,
+        onRemover = vm::remover,
+        onSalvar = { vm.salvar() },
+        onMarcarEnviado = vm::marcarEnviado,
+        onCancelar = vm::cancelar,
+        onReceber = { navController.navigate(NavTarget.Recebimento.criarRota(it)) },
+    )
+}
+
+@Composable
 private fun RotaProdutoForm(
     container: AppContainer,
     navController: NavController,
@@ -397,7 +767,19 @@ private fun RotaProdutoForm(
 ) {
     val vm: ProdutoFormViewModel = viewModel(
         key = "produto_form_$produtoId",
-        factory = fabrica { ProdutoFormViewModel(container.produtoRepository, produtoId) },
+        factory = fabrica {
+            ProdutoFormViewModel(
+                container.sessaoRepository,
+                container.authRepository,
+                container.catalogoRepository,
+                container.categoriaRepository,
+                container.aplicarMovimento,
+                container.fotoRepository,
+                container.fornecedorRepository,
+                produtoId,
+                paiId,
+            )
+        },
     )
     val estado by vm.estado.collectAsState()
 
@@ -415,6 +797,10 @@ private fun RotaProdutoForm(
         onSalvar = vm::salvar,
         onVoltar = { navController.popBackStack() },
         onMovimentar = { produtoId?.let(movimentar::abrir) },
+        onHistorico = { navController.navigate(NavTarget.Movimentacoes.criarRota(produtoId)) },
+        onHistoricoCusto = {
+            produtoId?.let { navController.navigate(NavTarget.HistoricoCusto.criarRota(it)) }
+        },
         onAbrirVariacao = { id -> navController.navigate(NavTarget.ProdutoEditar.criarRota(id)) },
         onAdicionarVariacao = { navController.navigate(NavTarget.ProdutoNovo.criarRota(produtoId)) },
         onConfirmarArquivarChange = vm::onConfirmarArquivarChange,

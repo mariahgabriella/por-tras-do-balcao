@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fornecedores -->
+    <string name="fornecedores_titulo">Fornecedores</string>
+    <string name="fornecedores_vazio">Nenhum fornecedor ainda.</string>
+    <string name="fornecedor_novo">Novo fornecedor</string>
+    <string name="fornecedor_editar">Editar fornecedor</string>
+    <string name="fornecedor_nome">Nome</string>
+    <string name="fornecedor_telefone">Telefone com DDD</string>
+    <string name="fornecedor_email">E-mail (opcional)</string>
+    <string name="fornecedor_documento">CPF ou CNPJ (opcional)</string>
+    <string name="fornecedor_arquivar">Arquivar fornecedor</string>
+    <string name="fornecedor_erro_telefone">Informe só números, com DDD.</string>
+    <string name="fornecedor_erro_email">E-mail inválido.</string>
+    <string name="fornecedor_produtos">Produtos deste fornecedor</string>
+
+    <!-- Histórico de custo -->
+    <string name="custo_titulo">Histórico de custo</string>
+    <string name="custo_vazio">Nenhuma mudança de custo registrada.</string>
+
+    <!-- Pedidos de compra -->
+    <string name="compras_titulo">Compras</string>
+    <string name="compras_vazio">Nenhum pedido de compra ainda.</string>
+    <string name="compras_novo">Novo pedido: escolha o fornecedor</string>
+    <string name="compras_sem_fornecedor">Cadastre um fornecedor em Perfil para criar pedidos.</string>
+    <string name="pedido_titulo">Pedido de compra</string>
+    <string name="pedido_rascunho">Rascunho</string>
+    <string name="pedido_enviado">Enviado</string>
+    <string name="pedido_recebido">Recebido</string>
+    <string name="pedido_cancelado">Cancelado</string>
+    <string name="pedido_adicionar">Adicionar produto</string>
+    <string name="pedido_custo">Custo unitário</string>
+    <string name="pedido_remover">Remover item</string>
+    <string name="pedido_total">Total: %1$s</string>
+    <string name="pedido_nota">Nota: %1$s</string>
+    <string name="pedido_salvar">Salvar rascunho</string>
+    <string name="pedido_marcar_enviado">Marcar como enviado</string>
+    <string name="pedido_receber">Receber</string>
+    <string name="pedido_cancelar">Cancelar pedido</string>
+    <string name="pedido_erro_limite">O pedido aceita até 100 itens.</string>
+    <string name="pedido_erro_itens">Adicione itens com quantidade e custo válidos.</string>
+
+    <!-- Reposição sugerida -->
+    <string name="reposicao_titulo">Reposição sugerida</string>
+    <string name="reposicao_vazio">Nenhum produto com estoque baixo.</string>
+    <string name="reposicao_sem_fornecedor">Sem fornecedor</string>
+    <string name="reposicao_saldo">Saldo %1$d · mínimo %2$d</string>
+    <string name="reposicao_pedir">Pedir</string>
+    <string name="reposicao_gerar">Gerar pedido</string>
+
+    <!-- Recebimento -->
+    <string name="recebimento_titulo">Receber pedido</string>
+    <string name="recebimento_nota">Número da nota</string>
+    <string name="recebimento_quantidade">Recebido</string>
+    <string name="recebimento_atualizar_custo">Atualizar custo do produto</string>
+    <string name="recebimento_confirmar">Confirmar recebimento</string>
+    <string name="recebimento_erro_vazio">Informe pelo menos um item recebido.</string>
+    <string name="recebimento_erro_status">Este pedido não pode mais ser recebido.</string>
+</resources>

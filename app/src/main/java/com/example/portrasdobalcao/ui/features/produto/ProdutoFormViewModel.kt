@@ -2,7 +2,24 @@ package com.example.portrasdobalcao.ui.features.produto
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
+import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
+import com.example.portrasdobalcao.data.firebase.SessaoRepository
+import com.example.portrasdobalcao.domain.model.Autor
+import com.example.portrasdobalcao.domain.model.EstadoSessao
+import com.example.portrasdobalcao.domain.model.ID_LOCAL_PADRAO
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.domain.model.TipoMovimento
+import com.example.portrasdobalcao.domain.repository.CategoriaRepository
+import com.example.portrasdobalcao.domain.repository.FornecedorRepository
+import com.example.portrasdobalcao.domain.repository.FotoRepository
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.AplicarMovimento
+import com.example.portrasdobalcao.domain.usecase.PedidoMovimento
+import com.example.portrasdobalcao.domain.usecase.CadastroProduto
+import com.example.portrasdobalcao.domain.usecase.validarProduto
+import com.example.portrasdobalcao.util.centavosParaTexto
+import com.example.portrasdobalcao.util.normalizar
+import com.example.portrasdobalcao.util.parseCentavos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,14 +55,28 @@ data class ProdutoFormUiState(
 
 /** produtoId == null: modo novo. Caso contrário: modo edição. */
 class ProdutoFormViewModel(
-    private val repo: ProdutoRepository,
-    private val produtoId: Long?,
+    sessao: SessaoRepository,
+    private val auth: GoogleAuthRepository,
+    private val produtos: ProdutoRepository,
+    private val categorias: CategoriaRepository,
+    private val aplicarMovimento: AplicarMovimento,
+    private val fotos: FotoRepository,
+    private val fornecedores: FornecedorRepository,
+    private val produtoId: String?,
+    private val paiId: String? = null,
 ) : ViewModel() {
     private val _estado = MutableStateFlow(ProdutoFormUiState(editando = produtoId != null))
     val estado: StateFlow<ProdutoFormUiState> = _estado.asStateFlow()
 
     init {
-        if (produtoId != null) carregarProduto(produtoId)
+        if (loja != null) {
+            _estado.update { it.copy(papel = loja.papel) }
+            observarCategorias(loja.lojaId)
+            observarAtivos(loja.lojaId)
+            observarFornecedores(loja.lojaId)
+            carregar()
+            copiarDoPai(loja.lojaId)
+        }
     }
 
     fun carregarProduto(id: Long) {
@@ -89,17 +120,19 @@ class ProdutoFormViewModel(
         }
     }
 
-    /** Validação ao sair do campo. */
-    fun onCampoPerdeuFoco(campo: CampoForm) {
-        _estado.update { s ->
-            val erro = validar(campo, s)
-            when (campo) {
-                CampoForm.NOME -> s.copy(erroNome = erro)
-                CampoForm.CATEGORIA -> s.copy(erroCategoria = erro)
-                CampoForm.QUANTIDADE -> s.copy(erroQuantidade = erro)
-                CampoForm.MINIMA -> s.copy(erroMinima = erro)
-                CampoForm.CUSTO -> s.copy(erroCusto = erro)
-            }
+    private fun observarFornecedores(lojaId: String) {
+        viewModelScope.launch {
+            fornecedores.observarTodos(lojaId)
+                .catch { _estado.update { it.copy(erroCarregar = true) } }
+                .collect { lista -> _estado.update { it.copy(fornecedores = lista) } }
+        }
+    }
+
+    private fun observarAtivos(lojaId: String) {
+        viewModelScope.launch {
+            produtos.observarAtivos(lojaId)
+                .catch { _estado.update { it.copy(erroCarregar = true) } }
+                .collect { lista -> _estado.update { it.copy(ativos = lista) } }
         }
     }
 
@@ -139,8 +172,24 @@ class ProdutoFormViewModel(
         }
     }
 
-    fun pedirExclusao() = _estado.update { it.copy(confirmandoExclusao = true) }
-    fun cancelarExclusao() = _estado.update { it.copy(confirmandoExclusao = false) }
+    private fun camposDe(p: Produto) = CamposProduto(
+        nome = p.nome,
+        sku = p.sku,
+        codigoBarras = p.codigoBarras,
+        categoriaId = p.categoriaId,
+        unidade = p.unidade,
+        custo = centavosParaTexto(p.precoCustoCentavos),
+        venda = p.precoVendaCentavos?.let(::centavosParaTexto).orEmpty(),
+        minima = p.quantidadeMinima.toString(),
+        atributos = p.atributos.map { it.key to it.value },
+        fornecedorIds = p.fornecedorIds,
+    )
+
+    // Ao digitar, some a mensagem de erro do campo alterado.
+    fun onCamposChange(novos: CamposProduto) = _estado.update { s ->
+        val validado = validarProduto(cadastroDe(s.copy(campos = novos)), s.ativos)
+        s.copy(campos = novos, erros = s.erros.filterKeys { it in validado })
+    }
 
     fun confirmarExclusao() {
         val id = produtoId ?: return
@@ -154,19 +203,45 @@ class ProdutoFormViewModel(
         }
     }
 
-    fun mensagemConsumida() = _estado.update { it.copy(mensagem = null) }
-
-    private fun validar(campo: CampoForm, s: ProdutoFormUiState): ErroCampo? = when (campo) {
-        CampoForm.NOME -> if (s.nome.isBlank()) ErroCampo.VAZIO else null
-        CampoForm.CATEGORIA -> if (s.categoria.isBlank()) ErroCampo.VAZIO else null
-        CampoForm.QUANTIDADE -> validarInteiro(s.quantidade)
-        CampoForm.MINIMA -> validarInteiro(s.minima)
-        CampoForm.CUSTO -> {
-            if (s.custo.isBlank()) {
-                ErroCampo.VAZIO
-            } else {
-                val valor = s.custo.replace(',', '.').toDoubleOrNull()
-                if (valor == null || valor <= 0.0) ErroCampo.CUSTO_INVALIDO else null
+    // Grava o cadastro e, se for novo, a quantidade inicial como uma entrada.
+    fun salvar() {
+        val atual = loja ?: return
+        val s = _estado.value
+        if (!s.podeEditar || s.concluido) return
+        val erros = validarProduto(cadastroDe(s), s.ativos)
+        if (erros.isNotEmpty()) {
+            _estado.update { it.copy(erros = erros) }
+            return
+        }
+        val autor = Autor(atual.uid, auth.usuarioAtual?.nome.orEmpty())
+        val novo = s.original == null
+        val campos = s.campos
+        val base = s.original
+            ?: Produto(id = produtos.novoId(atual.lojaId), nome = "", produtoPaiId = paiId)
+        val produto = base.copy(
+            nome = campos.nome.trim(),
+            sku = campos.sku.trim(),
+            codigoBarras = campos.codigoBarras.trim(),
+            categoriaId = campos.categoriaId,
+            unidade = campos.unidade,
+            precoCustoCentavos = parseCentavos(campos.custo) ?: 0,
+            precoVendaCentavos = parseCentavos(campos.venda),
+            quantidadeMinima = campos.minima.toIntOrNull() ?: 0,
+            fornecedorIds = campos.fornecedorIds,
+            // Linhas incompletas são ignoradas.
+            atributos = campos.atributos
+                .filter { it.first.isNotBlank() && it.second.isNotBlank() }
+                .associate { it.first.trim() to it.second.trim() },
+        )
+        if (s.salvando) return
+        _estado.update { it.copy(salvando = true) }
+        viewModelScope.launch {
+            val custoMudou = s.original != null && s.original.precoCustoCentavos != produto.precoCustoCentavos
+            produtos.salvar(atual.lojaId, autor, produto, novo, custoMudou)
+            val inicial = campos.quantidadeInicial.toIntOrNull() ?: 0
+            if (novo && inicial > 0) {
+                val pedido = PedidoMovimento(produto, TipoMovimento.ENTRADA, inicial, ID_LOCAL_PADRAO)
+                aplicarMovimento(atual.lojaId, autor, pedido)
             }
         }
     }

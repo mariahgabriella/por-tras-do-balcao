@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 // Esquema escuro da marca: fundo ameixa, texto creme e destaques amarelos.
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = BalcaoYellow,
     onPrimary = BalcaoPlum,
     primaryContainer = BalcaoDarkSurface,
@@ -34,7 +34,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 // Esquema claro da marca: fundo creme, texto ameixa e destaques amarelos.
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = BalcaoPlum,
     onPrimary = BalcaoCream,
     primaryContainer = BalcaoYellow,

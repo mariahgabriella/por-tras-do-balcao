@@ -4,6 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +40,9 @@ fun EstoqueScreen(
     avisos: SnackbarHostState,
     onFiltrosChange: (FiltrosEstoque) -> Unit,
     onItemClick: (ItemEstoque) -> Unit,
+    onHistorico: () -> Unit,
+    onInventario: () -> Unit,
+    onCompras: () -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -57,12 +64,23 @@ fun EstoqueScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(avisos) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.titulo_estoque)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            BarraTopo(
+                titulo = stringResource(R.string.titulo_estoque),
+                acoes = {
+                    // Compras e inventário são só para quem gere o catálogo.
+                    if (estado.papel.podeGerirCatalogo()) {
+                        IconButton(onClick = onCompras) {
+                            Icon(Icons.Outlined.ShoppingCart, stringResource(R.string.compras_titulo))
+                        }
+                        IconButton(onClick = onInventario) {
+                            Icon(Icons.Outlined.Checklist, stringResource(R.string.inventario_titulo))
+                        }
+                    }
+                    IconButton(onClick = onHistorico) {
+                        Icon(Icons.Outlined.History, stringResource(R.string.historico_titulo))
+                    }
+                    BotaoEscanear { onFiltrosChange(estado.filtros.copy(codigo = it)) }
+                },
             )
         }
     ) { padding ->

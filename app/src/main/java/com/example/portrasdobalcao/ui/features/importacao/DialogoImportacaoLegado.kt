@@ -5,6 +5,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.portrasdobalcao.R
 
@@ -28,9 +29,13 @@ fun DialogoImportacaoLegado(
         text = {
             when (dialogo) {
                 is DialogoImportacao.Perguntar ->
-                    Text(stringResource(R.string.importacao_pergunta, dialogo.quantidade))
+                    Text(
+                        pluralStringResource(R.plurals.importacao_pergunta, dialogo.quantidade, dialogo.quantidade)
+                    )
                 is DialogoImportacao.Concluida ->
-                    Text(stringResource(R.string.importacao_concluida, dialogo.quantidade))
+                    Text(
+                        pluralStringResource(R.plurals.importacao_concluida, dialogo.quantidade, dialogo.quantidade)
+                    )
                 DialogoImportacao.Falhou -> Text(stringResource(R.string.importacao_erro))
                 DialogoImportacao.Importando -> CircularProgressIndicator()
                 DialogoImportacao.Fechado -> Unit

@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -12,6 +13,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.domain.ErroApp
 import com.example.portrasdobalcao.ui.mensagemRes
+import com.example.portrasdobalcao.ui.navigation.EXTRA_DESTINO
 import com.example.portrasdobalcao.ui.navigation.NavGraph
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 
@@ -30,10 +34,15 @@ import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
  * O que quebra se sumir: o app não tem tela.
  */
 class MainActivity : FragmentActivity() {
+    // Tela pedida por um aviso, atalho ou widget, até a navegação usá-la.
+    private var destino by mutableStateOf<String?>(null)
+
     // Monta a interface quando o Android cria a tela.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = AppContainer.getInstance(applicationContext)
+        // Ao recriar a tela (girar, por exemplo), o pedido já foi atendido.
+        if (savedInstanceState == null) destino = intent.getStringExtra(EXTRA_DESTINO)
         setContent {
             // Tema escolhido na tela de Perfil (Claro / Escuro / Do Sistema).
             val tema by container.temaPreferences.tema.collectAsState()
@@ -59,7 +68,11 @@ class MainActivity : FragmentActivity() {
             PorTrasDoBalcaoTheme(darkTheme = escuro) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Box {
-                        NavGraph(container = container)
+                        NavGraph(
+                            container = container,
+                            destino = destino,
+                            onDestinoUsado = { destino = null },
+                        )
                         // O espaço de baixo deixa o aviso acima da barra de navegação.
                         SnackbarHost(
                             hostState = avisos,
@@ -72,5 +85,10 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        destino = intent.getStringExtra(EXTRA_DESTINO)
     }
 }
