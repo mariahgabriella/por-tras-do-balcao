@@ -2,26 +2,44 @@ package com.example.portrasdobalcao.ui.features.principal
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.model.ProdutoItem
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
+import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
+import com.example.portrasdobalcao.data.firebase.SessaoRepository
+import com.example.portrasdobalcao.domain.model.Autor
+import com.example.portrasdobalcao.domain.model.Categoria
+import com.example.portrasdobalcao.domain.model.EstadoSessao
+import com.example.portrasdobalcao.domain.podeGerirCatalogo
+import com.example.portrasdobalcao.domain.usecase.OrdemProdutos
+import com.example.portrasdobalcao.domain.usecase.ordenarProdutos
+import com.example.portrasdobalcao.domain.model.Papel
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.domain.repository.CategoriaRepository
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.GrupoProduto
+import com.example.portrasdobalcao.domain.usecase.agruparVariacoes
+import com.example.portrasdobalcao.domain.usecase.combinaCom
+import com.example.portrasdobalcao.domain.usecase.repeteSkuOuCodigo
 import com.example.portrasdobalcao.ui.UiState
-import com.example.portrasdobalcao.util.semAcentoMinusculo
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import com.example.portrasdobalcao.ui.observarDaLoja
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 sealed interface SnackbarProduto {
-    object Salvo : SnackbarProduto
-    object ExcluidoSemDesfazer : SnackbarProduto
-    data class Excluido(val item: ProdutoItem) : SnackbarProduto
-    object ErroExcluir : SnackbarProduto
-    object ErroDesfazer : SnackbarProduto
+    data object Salvo : SnackbarProduto
+    // Guarda o id para o "Desfazer".
+    data class Arquivado(val id: String, val nome: String) : SnackbarProduto
+
+    // Não foi possível mostrar de novo: outro produto ativo já usa o SKU ou o código.
+    data object NaoRestaurado : SnackbarProduto
 }
 
 // O que faz: guarda o estado da tela principal, usando os 4 estados do UiState.
@@ -67,16 +85,18 @@ class ProdutoViewModel(private val repo: ProdutoRepository) : ViewModel() {
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
-                _estado.update {
-                    it.copy(tela = UiState.Erro("Sem conexão. Verifique a internet e tente novamente."))
-                }
             } catch (e: Exception) {
-                _estado.update {
-                    it.copy(tela = UiState.Erro("Não foi possível carregar os dados."))
-                }
+                _estado.update { it.copy(tela = UiState.Erro(erroDeLeitura(e))) }
             }
         }
+        // Nunca devolve Vazio: sem a lista, os filtros sumiriam e não haveria como mostrar os ocultos.
+        return PrincipalUiState(
+            tela = UiState.Sucesso(itens),
+            busca = texto,
+            papel = catalogo.papel,
+            filtros = escolha,
+            categorias = catalogo.categorias,
+        )
     }
 
     // O que faz: atualiza o texto da busca e refiltra a lista, só quando já existe uma lista de sucesso.
@@ -93,18 +113,22 @@ class ProdutoViewModel(private val repo: ProdutoRepository) : ViewModel() {
         }
     }
 
-    fun solicitarExclusao(item: ProdutoItem) = _estado.update { it.copy(pendenteExclusao = item) }
-    fun cancelarExclusao() = _estado.update { it.copy(pendenteExclusao = null) }
-
-    fun confirmarExclusao() {
-        val item = _estado.value.pendenteExclusao ?: return
-        _estado.update { it.copy(pendenteExclusao = null) }
-        viewModelScope.launch {
-            repo.excluir(item.id).fold(
-                onSuccess = { _estado.update { it.copy(snackbar = SnackbarProduto.Excluido(item)) } },
-                onFailure = { _estado.update { it.copy(snackbar = SnackbarProduto.ErroExcluir) } },
-            )
+    // Antes de mostrar de novo, confere se o SKU e o código ainda estão livres: outro produto pode tê-los usado.
+    fun restaurar(id: String) = alterar { loja, autor ->
+        val alvo = produtos.observar(loja.lojaId, id).first() ?: return@alterar
+        if (repeteSkuOuCodigo(alvo, produtos.observarAtivos(loja.lojaId).first())) {
+            snackbar.value = SnackbarProduto.NaoRestaurado
+            return@alterar
         }
+        produtos.restaurar(loja.lojaId, autor, id)
+    }
+
+    // Só quem gere o catálogo altera produtos.
+    private fun alterar(operacao: suspend (EstadoSessao.ComLoja, Autor) -> Unit) {
+        val loja = sessao.estado.value as? EstadoSessao.ComLoja ?: return
+        if (!loja.papel.podeGerirCatalogo()) return
+        val autor = Autor(loja.uid, auth.usuarioAtual?.nome.orEmpty())
+        viewModelScope.launch { operacao(loja, autor) }
     }
 
     fun desfazerExclusao(item: ProdutoItem) {
@@ -128,8 +152,8 @@ class ProdutoViewModel(private val repo: ProdutoRepository) : ViewModel() {
     fun snackbarConsumida() = _estado.update { it.copy(snackbar = null) }
 
     private fun filtrar(lista: List<ProdutoItem>, busca: String): List<ProdutoItem> {
-        val termo = busca.trim().semAcentoMinusculo()
-        return if (termo.isEmpty()) lista else lista.filter { it.nome.semAcentoMinusculo().contains(termo) }
+        val termo = normalizar(busca)
+        return if (termo.isEmpty()) lista else lista.filter { normalizar(it.nome).contains(termo) }
     }
 
     companion object {

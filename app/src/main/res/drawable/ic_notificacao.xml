@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone pequeno do aviso: uma caixa. O Android usa só o formato, em uma cor. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,3h18v5H3zM4,9h16v12H4zM9,11v2h6v-2z"
+        android:fillType="evenOdd" />
+</vector>

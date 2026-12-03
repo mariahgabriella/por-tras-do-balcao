@@ -1,0 +1,7 @@
+# Saída 68 — data/prefs/PreferenciasRepository.kt
+
+- Prompt correspondente: Prompt 68
+- Membro: Pedro
+- ID do plano: F1-6
+
+Usei SharedPreferencesMigration para trazer o tema antigo. Padrões: tema do sistema, biometria desligada, bloqueio imediato.

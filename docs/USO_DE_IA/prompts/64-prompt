@@ -1,0 +1,3 @@
+# Prompt 64 — ui/UiState.kt
+
+Troca a mensagem do UiState.Erro por ErroApp e tira os textos dos ViewModels.

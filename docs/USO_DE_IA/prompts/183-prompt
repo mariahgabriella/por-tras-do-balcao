@@ -1,0 +1,3 @@
+# Prompt 183 — ui/features/principal/FiltrosProdutos.kt
+
+Refaz a tela de Produtos: só três controles de filtro (Ordenar com a categoria dentro, Acabando e Ocultos), sem chips cortados, sem o ícone de gráfico que repete a aba Resumo, sem a margem no card. Quando não há nenhum produto, mostra o botão Cadastrar primeiro produto.

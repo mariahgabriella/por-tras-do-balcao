@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exportar e compartilhar -->
+    <string name="exportar_titulo">Export</string>
+    <string name="exportar_produtos">Products (CSV)</string>
+    <string name="exportar_movimentos">Movements in the period (CSV)</string>
+    <string name="exportar_vendas">Sales in the period (CSV)</string>
+    <string name="exportar_relatorio">Report figures (CSV)</string>
+    <string name="arquivo_pronto">File ready</string>
+    <string name="arquivo_salvo">File saved</string>
+    <string name="arquivo_erro">Could not create the file.</string>
+
+    <!-- Importar CSV -->
+    <string name="csv_titulo">Import products (CSV)</string>
+    <string name="csv_explicacao">Fill in the template and choose the file. Nothing is saved before you check the preview.</string>
+    <string name="csv_baixar_modelo">Download template</string>
+    <string name="csv_escolher">Choose file</string>
+    <string name="csv_previa">%1$s, %2$s</string>
+    <string name="csv_linha_erro">Line %1$d: %2$s</string>
+    <string name="csv_erro_nome">empty name</string>
+    <string name="csv_erro_custo">invalid cost</string>
+    <string name="csv_erro_preco">invalid sale price</string>
+    <string name="csv_erro_unidade">unknown unit</string>
+    <string name="csv_erro_quantidade">invalid quantity</string>
+    <string name="csv_erro_minimo">invalid minimum</string>
+    <string name="csv_erro_codigo">barcode repeated in the file</string>
+    <string name="csv_arquivo_ilegivel">Could not read the file, or it is too large.</string>
+    <string name="csv_arquivo_utf8">The file must be UTF-8. In your spreadsheet, save it as “CSV UTF-8”.</string>
+    <string name="csv_arquivo_colunas">The header needs the “nome” and “custo” columns.</string>
+    <string name="csv_arquivo_grande">The file has more than 2000 lines.</string>
+    <string name="csv_arquivo_vazio">The file has no products.</string>
+    <string name="csv_modo_novos">Only create new</string>
+    <string name="csv_modo_atualizar">Create new and update existing</string>
+    <string name="csv_importar">Import</string>
+    <string name="csv_concluido">Import sent: %1$s, %2$s.</string>
+    <string name="csv_falhou">Could not import.</string>
+
+    <!-- PDF -->
+    <string name="exportar_relatorio_pdf">Period report (PDF)</string>
+    <string name="pdf_relatorio_titulo">Report</string>
+    <string name="pdf_gerado_em">Created on %1$s</string>
+    <string name="pdf_periodo">Period: %1$s to %2$s</string>
+    <string name="pdf_ate">Up to %1$s</string>
+    <string name="pdf_categoria">Category</string>
+    <string name="pdf_investido">Invested</string>
+    <string name="pdf_produto">Product</string>
+    <string name="pdf_quantidade">Quantity</string>
+    <string name="exportar_produtos_pdf">Product list with stock (PDF)</string>
+    <string name="pedido_pdf">Create PDF</string>
+    <string name="pdf_produtos_titulo">Current stock</string>
+    <string name="pdf_sku">SKU</string>
+    <string name="pdf_fornecedor">Supplier: %1$s</string>
+    <string name="pdf_subtotal">Subtotal</string>
+
+    <!-- Compartilhar como texto -->
+    <string name="compartilhar_pedido">Purchase order: %1$s</string>
+    <string name="compartilhar_item">- %1$s: %2$s</string>
+    <string name="compartilhar_convite">My invite to the store in the Por Trás do Balcão app: %1$s</string>
+    <plurals name="csv_linhas_validas">
+        <item quantity="one">%1$d valid line</item>
+        <item quantity="other">%1$d valid lines</item>
+    </plurals>
+    <plurals name="csv_linhas_com_erro">
+        <item quantity="one">%1$d line with errors</item>
+        <item quantity="other">%1$d lines with errors</item>
+    </plurals>
+    <plurals name="csv_criados">
+        <item quantity="one">%1$d product created</item>
+        <item quantity="other">%1$d products created</item>
+    </plurals>
+    <plurals name="csv_atualizados">
+        <item quantity="one">%1$d product updated</item>
+        <item quantity="other">%1$d products updated</item>
+    </plurals>
+</resources>

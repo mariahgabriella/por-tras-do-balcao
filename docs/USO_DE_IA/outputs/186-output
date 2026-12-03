@@ -1,0 +1,7 @@
+# Saída 186 — ui/features/estoque/EstoqueScreen.kt
+
+- Prompt correspondente: Prompt 186
+- Membro: Pedro
+- ID do plano: R3-4 (proposto)
+
+A linha do Estoque agora usa o CardProduto, com foto, selo (Em dia, Acabando ou Zerado) e, à direita, − saldo +. O + e o − gravam uma entrada ou saída de 1 unidade no local filtrado ou no padrão, pelo AplicarMovimento, e mostram um aviso com Desfazer, que grava o movimento contrário. O − fica desativado com saldo zero. A barra ficou com Histórico e Escanear; Compras e Conferir estoque foram para o menu Mais, só para quem gere o catálogo. Os filtros usam o ChipApp e quebram de linha. Na folha, a escolha começa só com Entrada e Saída; Mais opções mostra Transferir, Ajustar, lote, validade, custo e o aviso de mínimo, e abre sozinha se o tipo já for transferir ou ajustar. O custo usa o CampoDinheiro e o Confirmar usa o BotaoPrimario com o motivo quando está desativado.
