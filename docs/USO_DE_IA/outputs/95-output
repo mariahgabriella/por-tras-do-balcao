@@ -1,0 +1,7 @@
+# Saída 95 — data/firebase/FirestoreProdutoRepository.kt
+
+- Prompt correspondente: Prompt 95
+- Membro: Ian
+- ID do plano: F4-2
+
+Criei o repositório sem await nas escritas. Salvar o cadastro nunca mexe em quantidade.

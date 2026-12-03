@@ -27,7 +27,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VpnKey
@@ -86,6 +87,10 @@ fun PerfilScreen(
     onAbrirEditarDados: () -> Unit,
     onAbrirAlterarSenha: () -> Unit,
     onAbrirSobre: () -> Unit,
+    mostrarImportacao: Boolean,
+    onImportar: () -> Unit,
+    // Telas de cadastro liberadas para o papel: texto e o que abrir.
+    cadastros: List<Pair<Int, () -> Unit>>,
     onPedirSair: () -> Unit,
     onConfirmarSair: () -> Unit,
     onFecharDialogo: () -> Unit,
@@ -210,6 +215,17 @@ fun PerfilScreen(
                     LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
                     DivisorFino()
                     LinhaMenu(Icons.Outlined.VpnKey, stringResource(R.string.perfil_alterar_senha), onAbrirAlterarSenha)
+                }
+
+                if (cadastros.isNotEmpty()) {
+                    Spacer(Modifier.height(20.dp))
+                    TituloSecao(stringResource(R.string.perfil_secao_cadastros))
+                    CartaoApp(Modifier.fillMaxWidth()) {
+                        cadastros.forEachIndexed { indice, (rotulo, abrir) ->
+                            if (indice > 0) DivisorFino()
+                            LinhaMenu(Icons.AutoMirrored.Outlined.List, stringResource(rotulo), abrir)
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(20.dp))
@@ -448,11 +464,9 @@ private val estadoPreview = PerfilUiState(
 private fun PerfilPreviewConteudo() {
     PerfilScreen(
         estado = estadoPreview,
-        onFotoEscolhida = {}, onTemaChange = {}, onAbrirEditarDados = {}, onAbrirAlterarSenha = {},
-        onAbrirSobre = {}, onPedirSair = {}, onConfirmarSair = {}, onFecharDialogo = {},
-        onEditNomeLojaChange = {}, onEditGestorChange = {}, onEditCategoriaChange = {}, onSalvarDados = {},
-        onSenhaAtualChange = {}, onSenhaNovaChange = {}, onSenhaConfirmarChange = {}, onSalvarSenha = {},
-        onMensagemConsumida = {}, onIrParaLogin = {}, onTentarDeNovo = {},
+        onTemaChange = {}, onAbrirEditarDados = {}, onAbrirEquipe = {}, onAbrirSobre = {}, mostrarImportacao = false, onImportar = {}, cadastros = emptyList(), onPedirSair = {},
+        onConfirmarSair = {}, onFecharDialogo = {}, onEditNomeLojaChange = {}, onEditCategoriaChange = {},
+        onSalvarDados = {}, onMensagemConsumida = {}, onTentarDeNovo = {},
     )
 }
 

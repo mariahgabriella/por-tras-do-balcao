@@ -8,7 +8,7 @@
     <string name="principal_vazio">Nenhum produto cadastrado ainda. Toque em \'+\' para começar.</string>
     <string name="principal_cadastrar">Cadastrar produto</string>
     <string name="principal_sem_resultado">Nada encontrado para %1$s</string>
-    <string name="principal_dica">Dica: deslize um item para a esquerda para excluir.</string>
+    <string name="principal_dica">Dica: deslize um item para a esquerda para arquivar.</string>
     <string name="principal_excluir_titulo">Excluir produto?</string>
     <string name="principal_excluir_texto">\"%1$s\" será removido do estoque.</string>
     <string name="principal_excluido">\"%1$s\" excluído</string>
@@ -16,6 +16,17 @@
     <string name="principal_salvo">Produto salvo.</string>
     <string name="principal_excluido_simples">Produto excluído.</string>
     <string name="principal_erro_desfazer">Não foi possível desfazer. Tente novamente.</string>
+
+    <string name="principal_arquivado">\"%1$s\" arquivado</string>
+    <string name="principal_filtro_vazio">Nenhum produto com esses filtros.</string>
+    <string name="ordem_nome">Nome</string>
+    <string name="ordem_quantidade">Quantidade</string>
+    <string name="ordem_valor">Valor investido</string>
+    <string name="ordem_atualizacao">Última atualização</string>
+    <string name="filtro_arquivados">Mostrar arquivados</string>
+    <string name="produto_arquivar">Arquivar</string>
+    <string name="produto_arquivado">Arquivado</string>
+    <string name="produto_restaurar">Restaurar</string>
 
     <!-- Produto (cadastro / edição) -->
     <string name="produto_titulo_novo">Novo produto</string>
@@ -27,10 +38,24 @@
     <string name="produto_custo">Preço de custo</string>
     <string name="produto_prefixo_moeda">R$</string>
     <string name="produto_erro_custo">O custo deve ser maior que zero.</string>
+    <string name="produto_erro_preco">Informe um preço válido.</string>
+    <string name="produto_erro_sku_repetido">Já existe um produto com este SKU.</string>
+    <string name="produto_erro_codigo_repetido">Já existe um produto com este código de barras.</string>
     <string name="produto_erro_quantidade">Informe um número inteiro, 0 ou maior.</string>
     <string name="produto_erro_salvar">Não foi possível salvar. Tente novamente.</string>
     <string name="produto_excluir_titulo">Excluir produto?</string>
     <string name="produto_excluir_texto">Esta ação remove o produto do estoque.</string>
+    <string name="produto_titulo_detalhe">Produto</string>
+    <string name="produto_sku">SKU</string>
+    <string name="produto_codigo">Código de barras</string>
+    <string name="produto_unidade">Unidade</string>
+    <string name="produto_venda">Preço de venda (opcional)</string>
+    <string name="produto_quantidade_inicial">Quantidade inicial</string>
+    <string name="produto_quantidade_atual">Quantidade: %1$d %2$s</string>
+    <string name="produto_movimentar">Movimentar</string>
+    <string name="produto_nova_categoria">Nova categoria</string>
+    <string name="produto_arquivar_titulo">Arquivar produto?</string>
+    <string name="produto_arquivar_texto">Ele sai das listas, mas o histórico continua.</string>
     <string name="produto_nao_encontrado">Este produto não existe mais.</string>
 
     <!-- Relatório -->

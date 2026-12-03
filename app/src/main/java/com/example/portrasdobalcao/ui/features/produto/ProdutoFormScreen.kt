@@ -1,94 +1,79 @@
 package com.example.portrasdobalcao.ui.features.produto
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.domain.model.Unidade
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.usecase.CampoProduto
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoEscanear
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
-import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
+import com.example.portrasdobalcao.ui.components.MenuOpcoes
+import com.example.portrasdobalcao.ui.components.rotulo
 
+/*
+ * O que faz: formulário de produto; para funcionário, é o detalhe só de leitura.
+ * Por que existe: é onde o catálogo é cadastrado e consultado.
+ * O que quebra se sumir: as rotas de produto ficam sem tela.
+ */
 @Composable
 fun ProdutoFormScreen(
     estado: ProdutoFormUiState,
-    onCampoChange: (CampoForm, String) -> Unit,
-    onCampoPerdeuFoco: (CampoForm) -> Unit,
+    onCamposChange: (CamposProduto) -> Unit,
+    onNovaCategoriaChange: (String?) -> Unit,
+    onConfirmarNovaCategoria: () -> Unit,
     onSalvar: () -> Unit,
-    onCancelar: () -> Unit,
-    onPedirExclusao: () -> Unit,
-    onConfirmarExclusao: () -> Unit,
-    onCancelarExclusao: () -> Unit,
-    onMensagemConsumida: () -> Unit,
-    onConcluido: (ConclusaoForm) -> Unit,
-    onTentarCarregarDeNovo: () -> Unit,
+    onVoltar: () -> Unit,
+    onMovimentar: () -> Unit,
+    onAbrirVariacao: (String) -> Unit,
+    onAdicionarVariacao: () -> Unit,
+    onConfirmarArquivarChange: (Boolean) -> Unit,
+    onArquivar: () -> Unit,
+    onConcluido: () -> Unit,
+    onTentarDeNovo: () -> Unit,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val contexto = LocalContext.current
     val concluir by rememberUpdatedState(onConcluido)
-
     LaunchedEffect(estado.concluido) {
-        estado.concluido?.let { concluir(it) }
+        if (estado.concluido) concluir()
     }
 
-    LaunchedEffect(estado.mensagem) {
-        val mensagem = estado.mensagem ?: return@LaunchedEffect
-        val texto = when (mensagem) {
-            MensagemForm.ERRO_SALVAR -> contexto.getString(R.string.produto_erro_salvar)
-            MensagemForm.ERRO_EXCLUIR -> contexto.getString(R.string.comum_erro_excluir)
-        }
-        snackbarHostState.showSnackbar(texto)
-        onMensagemConsumida()
+    val titulo = when {
+        !estado.editando -> R.string.produto_titulo_novo
+        estado.podeEditar -> R.string.produto_titulo_editar
+        else -> R.string.produto_titulo_detalhe
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            BarraTopo(
-                titulo = stringResource(
-                    if (estado.editando) R.string.produto_titulo_editar else R.string.produto_titulo_novo
-                ),
-                onVoltar = onCancelar,
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = { BarraTopo(titulo = stringResource(titulo), onVoltar = onVoltar) },
     ) { padding ->
         when {
             estado.carregando -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -100,9 +85,8 @@ fun ProdutoFormScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(stringResource(R.string.comum_erro_carregar), textAlign = TextAlign.Center)
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = onTentarCarregarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
+                Text(stringResource(R.string.comum_erro_carregar))
+                Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
             }
 
             else -> Column(
@@ -111,161 +95,159 @@ fun ProdutoFormScreen(
                     .fillMaxSize()
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_nome),
-                    valor = estado.nome,
-                    onValorChange = { onCampoChange(CampoForm.NOME, it) },
-                    isError = estado.erroNome != null,
-                    mensagemErro = mensagemDe(estado.erroNome),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.NOME) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_categoria),
-                    valor = estado.categoria,
-                    onValorChange = { onCampoChange(CampoForm.CATEGORIA, it) },
-                    isError = estado.erroCategoria != null,
-                    mensagemErro = mensagemDe(estado.erroCategoria),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CATEGORIA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_quantidade),
-                    valor = estado.quantidade,
-                    onValorChange = { onCampoChange(CampoForm.QUANTIDADE, it) },
-                    isError = estado.erroQuantidade != null,
-                    mensagemErro = mensagemDe(estado.erroQuantidade),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.QUANTIDADE) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_minima),
-                    valor = estado.minima,
-                    onValorChange = { onCampoChange(CampoForm.MINIMA, it) },
-                    isError = estado.erroMinima != null,
-                    mensagemErro = mensagemDe(estado.erroMinima),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.MINIMA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_custo),
-                    valor = estado.custo,
-                    onValorChange = { onCampoChange(CampoForm.CUSTO, it) },
-                    prefixo = stringResource(R.string.produto_prefixo_moeda),
-                    isError = estado.erroCusto != null,
-                    mensagemErro = mensagemDe(estado.erroCusto),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CUSTO) },
-                )
-
-                Spacer(Modifier.height(28.dp))
-                Button(
-                    onClick = onSalvar,
-                    enabled = !estado.salvando,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    if (estado.salvando) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            strokeWidth = 2.dp,
-                            color = LocalContentColor.current,
-                        )
-                    } else {
-                        Text(stringResource(R.string.comum_salvar), fontWeight = FontWeight.Bold)
-                    }
+                Cadastro(estado, onCamposChange, onNovaCategoriaChange)
+                if (estado.paiId != null || estado.original?.produtoPaiId != null) {
+                    CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
                 }
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = onCancelar,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Text(stringResource(R.string.comum_cancelar))
-                }
-                if (estado.editando) {
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedButton(
-                        onClick = onPedirExclusao,
+                // O produto pai não tem quantidade própria.
+                if (!estado.ehPai) Quantidade(estado, onCamposChange, onMovimentar)
+                SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao)
+                if (estado.podeEditar) {
+                    Button(
+                        onClick = onSalvar,
                         enabled = !estado.salvando,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
-                        Text(stringResource(R.string.comum_excluir), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.comum_salvar), fontWeight = FontWeight.Bold)
+                    }
+                    // Um pai com variações ativas não pode ser arquivado.
+                    if (estado.original?.ativo == true && !estado.ehPai) {
+                        OutlinedButton(
+                            onClick = { onConfirmarArquivarChange(true) },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Text(stringResource(R.string.produto_arquivar))
+                        }
                     }
                 }
             }
         }
     }
 
-    if (estado.confirmandoExclusao) {
+    estado.novaCategoria?.let { texto ->
         AlertDialog(
-            onDismissRequest = onCancelarExclusao,
-            title = { Text(stringResource(R.string.produto_excluir_titulo)) },
-            text = { Text(stringResource(R.string.produto_excluir_texto)) },
+            onDismissRequest = { onNovaCategoriaChange(null) },
+            title = { Text(stringResource(R.string.produto_nova_categoria)) },
+            text = {
+                CampoComRotulo(stringResource(R.string.produto_nome), texto, { onNovaCategoriaChange(it) })
+            },
             confirmButton = {
-                TextButton(onClick = onConfirmarExclusao) {
-                    Text(stringResource(R.string.comum_excluir), color = MaterialTheme.colorScheme.error)
-                }
+                TextButton(onClick = onConfirmarNovaCategoria) { Text(stringResource(R.string.comum_salvar)) }
             },
             dismissButton = {
-                TextButton(onClick = onCancelarExclusao) { Text(stringResource(R.string.comum_cancelar)) }
+                TextButton(onClick = { onNovaCategoriaChange(null) }) { Text(stringResource(R.string.comum_cancelar)) }
             },
         )
     }
 
-    if (estado.naoEncontrado) {
+    if (estado.confirmandoArquivar) {
         AlertDialog(
-            onDismissRequest = onCancelar,
-            text = { Text(stringResource(R.string.produto_nao_encontrado)) },
+            onDismissRequest = { onConfirmarArquivarChange(false) },
+            title = { Text(stringResource(R.string.produto_arquivar_titulo)) },
+            text = { Text(stringResource(R.string.produto_arquivar_texto)) },
             confirmButton = {
-                TextButton(onClick = onCancelar) { Text(stringResource(R.string.comum_ok)) }
+                TextButton(onClick = onArquivar) { Text(stringResource(R.string.produto_arquivar)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { onConfirmarArquivarChange(false) }) {
+                    Text(stringResource(R.string.comum_cancelar))
+                }
             },
         )
     }
 }
 
+// Dados do cadastro. O custo só aparece para quem pode vê-lo.
 @Composable
-private fun mensagemDe(erro: ErroCampo?): String? = when (erro) {
-    null -> null
-    ErroCampo.VAZIO -> stringResource(R.string.comum_campo_vazio)
-    ErroCampo.CUSTO_INVALIDO -> stringResource(R.string.produto_erro_custo)
-    ErroCampo.QUANTIDADE_INVALIDA -> stringResource(R.string.produto_erro_quantidade)
-}
-
-@Composable
-private fun FormPreviewConteudo() {
-    ProdutoFormScreen(
-        estado = ProdutoFormUiState(
-            editando = true,
-            nome = "Caderno 96 folhas",
-            categoria = "Papelaria",
-            quantidade = "10",
-            minima = "",
-            custo = "0",
-            erroMinima = ErroCampo.VAZIO,
-            erroCusto = ErroCampo.CUSTO_INVALIDO,
-        ),
-        onCampoChange = { _, _ -> }, onCampoPerdeuFoco = {}, onSalvar = {}, onCancelar = {},
-        onPedirExclusao = {}, onConfirmarExclusao = {}, onCancelarExclusao = {},
-        onMensagemConsumida = {}, onConcluido = {}, onTentarCarregarDeNovo = {},
+private fun Cadastro(
+    estado: ProdutoFormUiState,
+    onChange: (CamposProduto) -> Unit,
+    onNovaCategoriaChange: (String?) -> Unit,
+) {
+    val campos = estado.campos
+    val editavel = estado.podeEditar
+    val erro: @Composable (CampoProduto) -> String? = { campo -> estado.erros[campo]?.let { stringResource(it) } }
+    CampoTexto(R.string.produto_nome, campos.nome, editavel, erro = erro(CampoProduto.NOME)) {
+        onChange(campos.copy(nome = it))
+    }
+    CampoTexto(R.string.produto_sku, campos.sku, editavel, erro = erro(CampoProduto.SKU)) {
+        onChange(campos.copy(sku = it))
+    }
+    CampoTexto(
+        R.string.produto_codigo,
+        campos.codigoBarras,
+        editavel,
+        erro = erro(CampoProduto.CODIGO),
+        iconeFinal = if (editavel) {
+            { BotaoEscanear { onChange(campos.copy(codigoBarras = it)) } }
+        } else {
+            null
+        },
+    ) {
+        onChange(campos.copy(codigoBarras = it))
+    }
+    MenuOpcoes(
+        rotulo = stringResource(R.string.produto_categoria),
+        opcoes = estado.categorias.map { it.id to it.nome },
+        selecionado = campos.categoriaId,
+        onSelecionar = { onChange(campos.copy(categoriaId = it)) },
+        enabled = editavel,
+        isError = CampoProduto.CATEGORIA in estado.erros,
+        mensagemErro = erro(CampoProduto.CATEGORIA),
+        itensExtras = { fechar ->
+            TextButton(onClick = { fechar(); onNovaCategoriaChange("") }) {
+                Text(stringResource(R.string.produto_nova_categoria))
+            }
+        },
     )
+    MenuOpcoes(
+        rotulo = stringResource(R.string.produto_unidade),
+        opcoes = Unidade.entries.map { it to stringResource(it.rotulo) },
+        selecionado = campos.unidade,
+        onSelecionar = { onChange(campos.copy(unidade = it)) },
+        enabled = editavel,
+    )
+    if (estado.papel.podeVerCusto()) {
+        CampoTexto(R.string.produto_custo, campos.custo, editavel, KeyboardType.Decimal, erro(CampoProduto.CUSTO)) {
+            onChange(campos.copy(custo = it))
+        }
+    }
+    CampoTexto(R.string.produto_venda, campos.venda, editavel, KeyboardType.Decimal, erro(CampoProduto.VENDA)) {
+        onChange(campos.copy(venda = it))
+    }
+    CampoTexto(R.string.produto_minima, campos.minima, editavel, KeyboardType.Number, erro(CampoProduto.MINIMA)) {
+        onChange(campos.copy(minima = it.filter(Char::isDigit)))
+    }
 }
 
-@Preview(name = "Produto claro", showSystemUi = true)
+// Quantidade inicial ao criar; depois, só leitura com atalho para movimentar.
 @Composable
-private fun FormClaroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = false) { FormPreviewConteudo() }
-}
-
-@Preview(name = "Produto escuro", showSystemUi = true)
-@Composable
-private fun FormEscuroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = true) { FormPreviewConteudo() }
+private fun Quantidade(
+    estado: ProdutoFormUiState,
+    onChange: (CamposProduto) -> Unit,
+    onMovimentar: () -> Unit,
+) {
+    val produto = estado.original
+    if (produto == null) {
+        val campos = estado.campos
+        val erro = estado.erros[CampoProduto.QUANTIDADE]?.let { stringResource(it) }
+        CampoTexto(R.string.produto_quantidade_inicial, campos.quantidadeInicial, true, KeyboardType.Number, erro) {
+            onChange(campos.copy(quantidadeInicial = it.filter(Char::isDigit)))
+        }
+        return
+    }
+    Text(
+        stringResource(
+            R.string.produto_quantidade_atual,
+            produto.quantidadeTotal,
+            stringResource(produto.unidade.rotulo),
+        ),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    TextButton(onClick = onMovimentar) { Text(stringResource(R.string.produto_movimentar)) }
 }

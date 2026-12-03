@@ -1,0 +1,98 @@
+package com.example.portrasdobalcao.data.firebase
+
+import com.example.portrasdobalcao.data.firebase.dto.camposDeCadastro
+import com.example.portrasdobalcao.data.firebase.dto.documentoNovo
+import com.example.portrasdobalcao.data.firebase.dto.paraProduto
+import com.example.portrasdobalcao.domain.ErroApp
+import com.example.portrasdobalcao.domain.Resultado
+import com.example.portrasdobalcao.domain.model.Autor
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.map
+
+/*
+ * O que faz: lê e grava produtos no Firestore.
+ * Por que existe: o Firestore é a única fonte de verdade, com cache offline.
+ * O que quebra se sumir: o catálogo para de funcionar.
+ */
+class FirestoreProdutoRepository(
+    private val firestore: FirebaseFirestore,
+    private val erros: MutableSharedFlow<ErroApp>,
+) : ProdutoRepository {
+
+    private fun produtos(lojaId: String) =
+        firestore.collection("lojas").document(lojaId).collection("produtos")
+
+    // Um listener só para a lista; a busca e os filtros são feitos em memória.
+    private fun porSituacao(lojaId: String, ativo: Boolean): Flow<List<Produto>> =
+        produtos(lojaId).whereEqualTo("ativo", ativo).comoFlow()
+            .map { consulta -> consulta.documents.mapNotNull { it.paraProduto() } }
+
+    override fun observarAtivos(lojaId: String) = porSituacao(lojaId, ativo = true)
+
+    override fun observarArquivados(lojaId: String) = porSituacao(lojaId, ativo = false)
+
+    override fun observar(lojaId: String, id: String): Flow<Produto?> =
+        produtos(lojaId).document(id).comoFlow().map { it.paraProduto() }
+
+    override fun novoId(lojaId: String): String = produtos(lojaId).document().id
+
+    override suspend fun salvar(
+        lojaId: String,
+        autor: Autor,
+        produto: Produto,
+        novo: Boolean,
+        custoMudou: Boolean,
+    ): Resultado<Unit> {
+        val referencia = produtos(lojaId).document(produto.id)
+        val lote = firestore.batch()
+        if (novo) {
+            lote.set(referencia, produto.documentoNovo(autor))
+        } else {
+            lote.update(referencia, produto.camposDeCadastro(autor))
+        }
+        if (custoMudou) lote.adicionarHistoricoCusto(referencia, autor, produto.precoCustoCentavos)
+        lote.enviar(erros)
+        return Resultado.Sucesso(Unit)
+    }
+
+    override suspend fun arquivar(lojaId: String, autor: Autor, id: String) =
+        mudarSituacao(lojaId, autor, id, ativo = false)
+
+    override suspend fun restaurar(lojaId: String, autor: Autor, id: String) =
+        mudarSituacao(lojaId, autor, id, ativo = true)
+
+    // Chamado pelo envio da foto, depois que o arquivo subiu.
+    fun gravarFoto(lojaId: String, produtoId: String, uid: String, caminho: String, link: String) {
+        firestore.batch()
+            .update(
+                produtos(lojaId).document(produtoId),
+                mapOf(
+                    "fotoPath" to caminho,
+                    "fotoUrl" to link,
+                    "atualizadoEm" to FieldValue.serverTimestamp(),
+                    "atualizadoPor" to uid,
+                ),
+            )
+            .enviar(erros)
+    }
+
+    // Nada é apagado: só o campo "ativo" muda.
+    private fun mudarSituacao(lojaId: String, autor: Autor, id: String, ativo: Boolean): Resultado<Unit> {
+        firestore.batch()
+            .update(
+                produtos(lojaId).document(id),
+                mapOf(
+                    "ativo" to ativo,
+                    "atualizadoEm" to FieldValue.serverTimestamp(),
+                    "atualizadoPor" to autor.uid,
+                ),
+            )
+            .enviar(erros)
+        return Resultado.Sucesso(Unit)
+    }
+}

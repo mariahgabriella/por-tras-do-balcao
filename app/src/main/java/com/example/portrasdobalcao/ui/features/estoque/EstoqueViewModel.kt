@@ -20,7 +20,7 @@ import java.io.IOException
 // Por que existe: reaproveita o mesmo UiState da tela Principal, em vez de manter dois padrões diferentes no app.
 // O que quebra se sumir: a tela volta a usar carregando/erro soltos, sem a checagem do compilador.
 data class EstoqueUiState(
-    val tela: UiState = UiState.Carregando,
+    val tela: UiState<List<ProdutoItem>> = UiState.Carregando,
     val filtroApenasBaixo: Boolean = false,
     /** ID do produto que está sendo movimentado no diálogo. */
     val produtoEmMovimentacao: ProdutoItem? = null,

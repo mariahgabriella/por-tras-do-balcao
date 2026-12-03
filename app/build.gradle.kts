@@ -87,6 +87,12 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.firebase.storage)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.coil.compose)
+    // O Coil 3 precisa deste módulo para baixar imagens da internet.
+    implementation(libs.coil.network)
+    implementation(libs.play.services.code.scanner)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
