@@ -1,5 +1,10 @@
 package com.example.portrasdobalcao.ui.components
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -230,7 +235,9 @@ fun <T> SeletorSegmentado(
             .clip(forma)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, forma)
-            .padding(4.dp),
+            .padding(4.dp)
+            // Diz ao TalkBack que só uma opção fica marcada.
+            .selectableGroup(),
     ) {
         opcoes.forEach { (valor, rotulo) ->
             val marcado = valor == selecionado
@@ -247,6 +254,7 @@ fun <T> SeletorSegmentado(
                     rotulo,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (marcado) FontWeight.Bold else FontWeight.Normal,
+                    textAlign = TextAlign.Center,
                     color = if (marcado) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

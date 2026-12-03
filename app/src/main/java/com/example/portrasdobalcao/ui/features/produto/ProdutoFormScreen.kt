@@ -1,11 +1,11 @@
 package com.example.portrasdobalcao.ui.features.produto
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -30,8 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.domain.model.Unidade
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.ui.components.TextoMargem
+import com.example.portrasdobalcao.util.parseCentavos
 import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.model.Unidade
 import com.example.portrasdobalcao.domain.usecase.CampoProduto
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.BotaoEscanear
@@ -99,6 +102,17 @@ fun ProdutoFormScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Cadastro(estado, onCamposChange, onNovaCategoriaChange)
+                // Acompanha o que está digitado nos preços.
+                if (estado.papel.podeVerCusto() && !estado.ehPai) {
+                    TextoMargem(
+                        Produto(
+                            id = "",
+                            nome = "",
+                            precoCustoCentavos = parseCentavos(estado.campos.custo) ?: 0,
+                            precoVendaCentavos = parseCentavos(estado.campos.venda),
+                        )
+                    )
+                }
                 if (estado.paiId != null || estado.original?.produtoPaiId != null) {
                     CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
                 }
@@ -109,7 +123,7 @@ fun ProdutoFormScreen(
                     Button(
                         onClick = onSalvar,
                         enabled = !estado.salvando,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         shape = RoundedCornerShape(16.dp),
                     ) {
                         Text(stringResource(R.string.comum_salvar), fontWeight = FontWeight.Bold)
@@ -118,7 +132,7 @@ fun ProdutoFormScreen(
                     if (estado.original?.ativo == true && !estado.ehPai) {
                         OutlinedButton(
                             onClick = { onConfirmarArquivarChange(true) },
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                             shape = RoundedCornerShape(16.dp),
                         ) {
                             Text(stringResource(R.string.produto_arquivar))

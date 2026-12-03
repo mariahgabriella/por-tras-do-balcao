@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +42,7 @@ fun <T> MenuOpcoes(
     // Itens extras no fim da lista, como "Nova categoria".
     itensExtras: (@Composable ColumnScope.(fechar: () -> Unit) -> Unit)? = null,
 ) {
-    var aberto by remember { mutableStateOf(false) }
+    var aberto by rememberSaveable { mutableStateOf(false) }
     Column(modifier) {
         Text(rotulo, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))

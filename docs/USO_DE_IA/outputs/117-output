@@ -1,0 +1,7 @@
+# Saída 117 — ui/features/inventario/ContagemScreen.kt
+
+- Prompt correspondente: Prompt 117
+- Membro: Ian
+- ID do plano: F5-8
+
+Gravo cada produto contado, com espera curta. A contagem sobrevive a fechar o app e dois aparelhos não se apagam.

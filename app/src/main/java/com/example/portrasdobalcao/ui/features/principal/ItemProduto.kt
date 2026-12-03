@@ -1,5 +1,8 @@
 package com.example.portrasdobalcao.ui.features.principal
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.ui.components.CartaoApp
+import com.example.portrasdobalcao.ui.components.TextoMargem
 import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
 import com.example.portrasdobalcao.ui.components.rotulo
 
@@ -38,6 +42,7 @@ import com.example.portrasdobalcao.ui.components.rotulo
 fun ItemProduto(
     item: ItemProdutoUi,
     podeGerir: Boolean,
+    verCusto: Boolean,
     onClick: () -> Unit,
     onArquivar: () -> Unit,
     onRestaurar: () -> Unit,
@@ -45,7 +50,7 @@ fun ItemProduto(
     val produto = item.produto
     // Pai com variações não é arquivado pelo deslize.
     if (!podeGerir || !produto.ativo || item.grupo.ehPai) {
-        CartaoProduto(item, onClick, onRestaurar.takeIf { podeGerir && !produto.ativo })
+        CartaoProduto(item, verCusto, onClick, onRestaurar.takeIf { podeGerir && !produto.ativo })
         return
     }
     // Deslizar para a esquerda arquiva; a lista se atualiza sozinha.
@@ -55,6 +60,16 @@ fun ItemProduto(
             false
         },
     )
+    // Quem usa TalkBack não consegue deslizar: a mesma ação aparece no menu de ações.
+    val arquivar = stringResource(R.string.produto_arquivar)
+    val acoes = Modifier.semantics {
+        customActions = listOf(
+            CustomAccessibilityAction(arquivar) {
+                onArquivar()
+                true
+            }
+        )
+    }
     SwipeToDismissBox(
         state = deslize,
         enableDismissFromStartToEnd = false,
@@ -75,7 +90,7 @@ fun ItemProduto(
             }
         },
     ) {
-        CartaoProduto(item, onClick, onRestaurar = null)
+        CartaoProduto(item, verCusto, onClick, onRestaurar = null, modifier = acoes)
     }
 }
 
@@ -83,11 +98,13 @@ fun ItemProduto(
 @Composable
 private fun CartaoProduto(
     item: ItemProdutoUi,
+    verCusto: Boolean,
     onClick: () -> Unit,
     onRestaurar: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     val produto = item.produto
-    CartaoApp(Modifier.fillMaxWidth(), onClick = onClick) {
+    CartaoApp(modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -99,6 +116,8 @@ private fun CartaoProduto(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // O pai não tem preço próprio: a margem aparece nas variações.
+                if (verCusto && !item.grupo.ehPai) TextoMargem(produto)
                 if (!produto.ativo) {
                     Text(stringResource(R.string.produto_arquivado), style = MaterialTheme.typography.labelSmall)
                     onRestaurar?.let {

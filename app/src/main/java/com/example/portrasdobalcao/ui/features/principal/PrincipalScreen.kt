@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.podeGerirCatalogo
 import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.podeVerCusto
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.BotaoEscanear
 import com.example.portrasdobalcao.ui.components.EstadoTela
@@ -159,6 +160,7 @@ fun PrincipalScreen(
                                 ItemProduto(
                                     item = item,
                                     podeGerir = podeGerir,
+                                    verCusto = estado.papel.podeVerCusto(),
                                     onClick = { onEditarProduto(item.produto.id) },
                                     onArquivar = { onArquivar(item.produto) },
                                     onRestaurar = { onRestaurar(item.produto.id) },
@@ -179,6 +181,7 @@ fun PrincipalScreen(
                                             ItemProduto(
                                                 item = ItemProdutoUi(GrupoProduto(variacao), item.categoria),
                                                 podeGerir = podeGerir,
+                                                verCusto = estado.papel.podeVerCusto(),
                                                 onClick = { onEditarProduto(variacao.id) },
                                                 onArquivar = { onArquivar(variacao) },
                                                 onRestaurar = { onRestaurar(variacao.id) },

@@ -22,4 +22,15 @@
     <string name="nav_estoque">Estoque</string>
     <string name="nav_relatorio">Relatório</string>
     <string name="nav_perfil">Perfil</string>
+    <string name="comum_limpar">Limpar</string>
+    <string name="comum_confirmar">Confirmar</string>
+    <string name="periodo_rotulo">Período</string>
+    <string name="periodo_tudo">Tudo</string>
+    <string name="periodo_hoje">Hoje</string>
+    <string name="periodo_7_dias">7 dias</string>
+    <string name="periodo_30_dias">30 dias</string>
+    <string name="periodo_mes">Mês atual</string>
+    <string name="periodo_personalizado">Personalizado</string>
+    <string name="periodo_de">De</string>
+    <string name="periodo_ate">Até</string>
 </resources>

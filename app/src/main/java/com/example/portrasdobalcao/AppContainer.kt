@@ -1,5 +1,14 @@
 package com.example.portrasdobalcao
 
+import com.example.portrasdobalcao.ui.bloqueio.ControleDeBloqueio
+import androidx.glance.appwidget.updateAll
+import com.example.portrasdobalcao.widget.EstoqueBaixoWidget
+import com.example.portrasdobalcao.domain.model.EstadoSessao
+import com.example.portrasdobalcao.data.arquivos.PdfRelatorio
+import com.example.portrasdobalcao.domain.usecase.ImportarCsv
+import com.example.portrasdobalcao.data.arquivos.ArquivosNoCache
+import com.example.portrasdobalcao.domain.repository.ArquivoRepository
+import kotlinx.coroutines.launch
 import android.content.Context
 import com.example.portrasdobalcao.data.legado.AppDatabase
 import com.example.portrasdobalcao.data.legado.LegadoRoomRepository
@@ -8,8 +17,14 @@ import com.example.portrasdobalcao.data.firebase.EquipeRepository
 import com.example.portrasdobalcao.data.firebase.FirestoreCategoriaRepository
 import com.example.portrasdobalcao.data.firebase.FirestoreImportacaoRepository
 import com.example.portrasdobalcao.domain.repository.CategoriaRepository
+import com.example.portrasdobalcao.data.firebase.FirestoreInventarioRepository
+import com.example.portrasdobalcao.data.firebase.FirestoreLocalRepository
+import com.example.portrasdobalcao.domain.repository.InventarioRepository
 import com.example.portrasdobalcao.data.firebase.FirestoreMovimentoRepository
+import com.example.portrasdobalcao.domain.repository.LocalRepository
 import com.example.portrasdobalcao.data.firebase.FirestoreProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.AplicarMovimento
+import com.example.portrasdobalcao.domain.usecase.ConcluirInventario
 import com.example.portrasdobalcao.domain.usecase.ImportarLegado
 import com.example.portrasdobalcao.data.firebase.LojaRepository
 import com.example.portrasdobalcao.data.firebase.SessaoRepository
@@ -73,7 +88,17 @@ class AppContainer private constructor(context: Context) {
     val fotoRepository: FotoRepository = AparelhoFotoRepository(app)
     val categoriaRepository: CategoriaRepository =
         FirestoreCategoriaRepository(firestore, _errosDeSincronizacao)
+    val localRepository: LocalRepository = FirestoreLocalRepository(firestore, _errosDeSincronizacao)
+    val inventarioRepository: InventarioRepository =
+        FirestoreInventarioRepository(firestore, _errosDeSincronizacao)
     val movimentoRepository = FirestoreMovimentoRepository(firestore, _errosDeSincronizacao)
+    val concluirInventario by lazy { ConcluirInventario(aplicarMovimento, inventarioRepository) }
+    val receberPedido by lazy { ReceberPedido(aplicarMovimento, pedidoCompraRepository) }
+    val vendaRepository: VendaRepository = FirestoreVendaRepository(firestore, _errosDeSincronizacao)
+    val finalizarVenda by lazy { FinalizarVenda(aplicarMovimento, vendaRepository) }
+    val arquivoRepository: ArquivoRepository = ArquivosNoCache(app)
+    val pdfRelatorio = PdfRelatorio(app)
+    val controleDeBloqueio = ControleDeBloqueio(preferenciasRepository, escopo)
     val aplicarMovimento = AplicarMovimento(movimentoRepository)
     val importarLegado = ImportarLegado(
         legadoRepository,

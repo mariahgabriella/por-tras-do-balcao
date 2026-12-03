@@ -93,6 +93,11 @@ dependencies {
     // O Coil 3 precisa deste módulo para baixar imagens da internet.
     implementation(libs.coil.network)
     implementation(libs.play.services.code.scanner)
+    implementation(libs.vico.compose.m3)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.lifecycle.process)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

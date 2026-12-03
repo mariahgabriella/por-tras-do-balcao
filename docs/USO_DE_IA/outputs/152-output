@@ -1,0 +1,7 @@
+# Saída 152 — ui/components/Autenticacao.kt
+
+- Prompt correspondente: Prompt 152
+- Membro: Ian
+- ID do plano: F9-7
+
+Uso BIOMETRIC_STRONG a partir do Android 11 e WEAK antes, com senha do aparelho. A combinação com STRONG não é aceita nas versões 28 e 29.

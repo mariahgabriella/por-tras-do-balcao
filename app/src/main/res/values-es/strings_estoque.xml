@@ -1,0 +1,76 @@
+<resources>
+    <string name="titulo_estoque">Control de inventario</string>
+    <string name="estoque_baixo">Stock Bajo</string>
+    <string name="movimentacao_sucesso">Movimiento registrado</string>
+    <string name="erro_estoque_insuficiente">Stock insuficiente para esta salida</string>
+    <string name="quantidade_invalida">La cantidad no es válida</string>
+    <string name="alerta_estoque_configurado">Alerta de stock mínimo configurada</string>
+    <string name="movimento_produto_arquivado">Un producto archivado no se puede mover.</string>
+    <string name="movimento_produto_pai">Este producto agrupa variaciones. Mueve una variación.</string>
+    <string name="movimento_destino_invalido">Elige un destino distinto del origen.</string>
+
+    <!-- Locais -->
+    <string name="locais_titulo">Ubicaciones</string>
+    <string name="locais_vazio">Aún no hay ubicaciones.</string>
+    <string name="local_novo">Nueva ubicación</string>
+    <string name="local_renomear">Renombrar ubicación</string>
+    <string name="local_padrao">Ubicación predeterminada</string>
+    <string name="local_com_saldo">Tiene productos en stock</string>
+
+    <!-- Aba Estoque -->
+    <string name="estoque_vazio">Registra un producto para controlar el stock.</string>
+    <string name="estoque_sem_resultado">Ningún producto con estos filtros.</string>
+    <string name="estoque_local">Ubicación</string>
+    <string name="estoque_todos_locais">Todas las ubicaciones (total)</string>
+    <string name="estoque_so_baixo">Solo stock bajo</string>
+    <string name="estoque_codigo_lido">Código %1$s ✕</string>
+    <string name="estoque_minimo">Mínimo: %1$d</string>
+
+    <!-- Movimentar -->
+    <string name="movimento_saldo">Saldo total: %1$d %2$s</string>
+    <string name="movimento_entrada">Entrada</string>
+    <string name="movimento_saida">Salida</string>
+    <string name="movimento_transferencia">Transf.</string>
+    <string name="movimento_ajuste">Ajuste</string>
+    <string name="movimento_somar">Sumar</string>
+    <string name="movimento_subtrair">Restar</string>
+    <string name="movimento_quantidade">Cantidad</string>
+    <string name="movimento_origem">Origen</string>
+    <string name="movimento_destino">Destino</string>
+    <string name="movimento_lote">Lote (opcional)</string>
+    <string name="movimento_validade">Vencimiento</string>
+    <string name="movimento_custo">Costo unitario (opcional)</string>
+    <string name="movimento_custo_invalido">Escribe un costo válido o déjalo en blanco.</string>
+    <string name="movimento_minima">Cantidad mínima</string>
+    <string name="movimento_salvar_minima">Guardar alerta</string>
+
+    <!-- Histórico -->
+    <string name="historico_titulo">Movimientos</string>
+    <string name="historico_produto">Producto</string>
+    <string name="historico_tipo">Tipo</string>
+    <string name="historico_todos">Todos</string>
+    <string name="historico_vazio">No se encontraron movimientos.</string>
+    <string name="historico_carregar_mais">Cargar más</string>
+    <string name="historico_lote">Lote: %1$s</string>
+    <string name="historico_validade">Vencimiento: %1$s</string>
+    <string name="movimento_transferencia_longo">Transferencia</string>
+    <string name="movimento_venda">Venta</string>
+
+    <!-- Inventário -->
+    <string name="inventario_titulo">Inventario</string>
+    <string name="inventario_iniciar">Iniciar conteo</string>
+    <string name="inventario_aberto">En curso</string>
+    <string name="inventario_concluido">Concluido</string>
+    <string name="inventario_buscar">Buscar producto</string>
+    <string name="inventario_contado">Contado</string>
+    <string name="inventario_somente_consulta">Inventario concluido: solo consulta.</string>
+    <string name="inventario_codigo_desconhecido">Ningún producto con este código.</string>
+    <string name="inventario_concluir">Concluir inventario</string>
+    <string name="inventario_revisao">Revisar antes de concluir</string>
+    <string name="inventario_divergencias">Diferencias</string>
+    <string name="inventario_sem_divergencias">Sin diferencias.</string>
+    <string name="inventario_linha_divergencia">%1$s: sistema %2$d, contado %3$d</string>
+    <string name="inventario_nao_contados">Sin contar</string>
+    <string name="inventario_concluido_aviso">Inventario concluido</string>
+    <string name="estoque_remover_codigo">Quitar filtro del código %1$s</string>
+</resources>

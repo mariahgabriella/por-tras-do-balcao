@@ -66,4 +66,6 @@
     <string name="relatorio_por_valor">Por valor investido</string>
     <string name="relatorio_item_detalhe">%1$d × %2$s</string>
     <string name="relatorio_vazio">Nenhum produto cadastrado ainda.</string>
+    <string name="produto_historico">Histórico deste produto</string>
+    <string name="produto_margem">Lucro por unidade: %1$s · margem: %2$s</string>
 </resources>

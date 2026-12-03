@@ -1,6 +1,8 @@
 package com.example.portrasdobalcao.ui.features.login
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,6 +76,14 @@ fun LoginScreen(
         when (estado.modo) {
             ModoLogin.CARREGANDO -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
+            } else {
+                Button(
+                    onClick = onEntrar,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Text(stringResource(R.string.login_entrar_google), fontWeight = FontWeight.Bold)
+                }
             }
 
             ModoLogin.ERRO -> Column(

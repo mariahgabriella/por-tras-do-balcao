@@ -6,6 +6,17 @@ sealed class NavTarget(val route: String) {
     data object SemLoja : NavTarget("sem_loja")
     data object Equipe : NavTarget("equipe")
     data object Categorias : NavTarget("categorias")
+    data object Locais : NavTarget("locais")
+    data object Inventarios : NavTarget("inventarios")
+    data object Contagem : NavTarget("inventario/{id}") {
+        const val ARG_ID = "id"
+        fun criarRota(id: String) = "inventario/$id"
+    }
+    data object Movimentacoes : NavTarget("movimentacoes?produto={produto}") {
+        const val ARG_PRODUTO = "produto"
+        fun criarRota(produtoId: String? = null) =
+            if (produtoId == null) "movimentacoes" else "movimentacoes?produto=$produtoId"
+    }
     data object Principal : NavTarget("principal")
     data object ProdutoNovo : NavTarget("produto_novo?pai={pai}") {
         const val ARG_PAI = "pai"
