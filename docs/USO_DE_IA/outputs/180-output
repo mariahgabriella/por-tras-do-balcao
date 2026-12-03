@@ -1,0 +1,7 @@
+# Saída 180 — ui/features/venda/VendaScreen.kt e ui/navigation/NavGraph.kt
+
+- Prompt correspondente: Prompt 180
+- Membro: Ian
+- ID do plano: R2-4 (proposto)
+
+Nos dois lugares em que a mensagem era consumida antes do showSnackbar (VendaScreen e a função Movimentar do NavGraph), troquei a ordem: mostro o aviso e consumo a mensagem num finally. Consumir antes mudava a chave do LaunchedEffect e cancelava o aviso. Para o ocultar, o formulário passou a guardar o produto ocultado em um campo novo (arquivado) e a tela devolve esse produto ao NavGraph. O NavGraph envia à lista a mensagem arquivado, com o id e o nome do produto, e o ProdutoViewModel monta o aviso Arquivado, que já tinha o botão Desfazer. Salvar continua enviando Produto salvo.

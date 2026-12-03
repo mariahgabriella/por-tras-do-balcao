@@ -6,7 +6,6 @@ import com.example.portrasdobalcao.data.firebase.SessaoRepository
 import com.example.portrasdobalcao.domain.ErroApp
 import com.example.portrasdobalcao.domain.Resultado
 import com.example.portrasdobalcao.domain.model.EscolhaPeriodo
-import com.example.portrasdobalcao.domain.model.EstadoSessao
 import com.example.portrasdobalcao.domain.model.FiltroMovimentos
 import com.example.portrasdobalcao.domain.model.Local
 import com.example.portrasdobalcao.domain.model.Produto
@@ -17,6 +16,8 @@ import com.example.portrasdobalcao.domain.repository.MovimentoRepository
 import com.example.portrasdobalcao.domain.repository.ProdutoRepository
 import com.example.portrasdobalcao.domain.usecase.calcularPeriodo
 import com.example.portrasdobalcao.util.normalizar
+import com.example.portrasdobalcao.ui.esperarLoja
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,17 +58,26 @@ class MovimentacoesViewModel(
     private var busca: Job? = null
     private var proxima: Any? = null
 
-    private fun lojaId() = (sessao.estado.value as? EstadoSessao.ComLoja)?.lojaId
+    private var leituras: Job? = null
 
     init {
-        observarNomes()
+        iniciar()
+    }
+
+    // Liga a leitura dos nomes e das notas e carrega a primeira página.
+    private fun iniciar() {
+        leituras?.cancel()
+        leituras = viewModelScope.launch {
+            val loja = sessao.esperarLoja()?.lojaId ?: return@launch
+            observarNomes(loja)
+            observarNotas(loja)
+        }
         recarregar()
     }
 
     // Nomes de produtos e locais, usados nos filtros.
-    private fun observarNomes() {
-        val loja = lojaId() ?: return
-        viewModelScope.launch {
+    private fun CoroutineScope.observarNomes(loja: String) {
+        launch {
             combine(
                 produtos.observarAtivos(loja),
                 produtos.observarArquivados(loja),
@@ -78,6 +88,18 @@ class MovimentacoesViewModel(
                 // Sem os nomes o histórico ainda funciona.
                 .catch { }
                 .collect { (lista, onde) -> _estado.update { it.copy(produtos = lista, locais = onde) } }
+        }
+    }
+
+    private fun CoroutineScope.observarNotas(loja: String) {
+        launch {
+            pedidos.observarTodos(loja)
+                // Sem as notas o histórico ainda funciona.
+                .catch { }
+                .collect { lista ->
+                    val notas = lista.filter { it.numeroNota.isNotEmpty() }.associate { it.id to it.numeroNota }
+                    _estado.update { it.copy(notas = notas) }
+                }
         }
     }
 
@@ -94,17 +116,22 @@ class MovimentacoesViewModel(
         carregarPagina()
     }
 
+    // Com erro, o botão "Tentar de novo" recomeça tudo; sem erro, pede a próxima página.
     fun carregarMais() {
         if (_estado.value.carregando) return
-        carregarPagina()
+        if (_estado.value.erro != null) iniciar() else carregarPagina()
     }
 
     private fun carregarPagina() {
-        val loja = lojaId() ?: return
         val s = _estado.value
         val filtro = FiltroMovimentos(s.produtoId, s.tipo, calcularPeriodo(s.periodo))
         _estado.update { it.copy(carregando = true, erro = null) }
         busca = viewModelScope.launch {
+            val loja = sessao.esperarLoja()?.lojaId
+            if (loja == null) {
+                _estado.update { it.copy(carregando = false, erro = ErroApp.SemConexao) }
+                return@launch
+            }
             when (val resultado = movimentos.buscarPagina(loja, filtro, proxima)) {
                 is Resultado.Sucesso -> {
                     proxima = resultado.valor.proxima

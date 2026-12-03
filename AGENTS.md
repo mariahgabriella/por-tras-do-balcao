@@ -24,24 +24,38 @@ Dentro de `app/src/main/java/com/example/portrasdobalcao/`:
 - `ui/theme/`           -> Color, Theme e Type
 - `util/`               -> utilitários
 
-Arquivos de código não ficam soltos na raiz do repositório.
+## Convenções
+- Nomes de domínio em português; termos da plataforma em inglês (`ViewModel`, `Repository`, `Worker`). Uma classe principal por arquivo.
+- Arquivo novo começa com o comentário de fronteira: "O que faz", "Por que existe", "O que quebra se sumir".
+- Cada função tem um comentário simples. Cabeçalho de seção: `// ════ ◆ SEÇÃO — frase ════`.
+- Falhas viram `Resultado<T>` e `ErroApp`. Nunca engolir `CancellationException`.
+- Imports de `com.google.firebase` só em `data/` e no `AppContainer`. Composable não chama repositório.
+- Estado de tela em `StateFlow`, coletado com `collectAsStateWithLifecycle()`; ViewModels pela fábrica `fabrica { ... }`.
+- Textos em `strings*.xml`, só em português do Brasil (`values/`). Não criar `values-en/` nem `values-es/`. Contagem usa `plurals`.
+- Permissões de papel só por `Permissoes.kt`.
+- Sem `Log`, Analytics, Crashlytics nem testes novos.
 
-## Regras de código
-- Classes em PascalCase; funções e variáveis em camelCase.
-- Entidades e tabelas em português, no singular (ex.: Produto, Estoque).
-- Toda entidade tem `@PrimaryKey(autoGenerate = true)`.
-- Relacionamentos usam `@ForeignKey` com `onDelete` explícito e `@Index` na coluna da chave estrangeira.
-- Funções de banco são `suspend` ou retornam `Flow`. Nunca acessar o banco na thread principal.
-- Composables recebem estado e callbacks; a lógica de negócio fica no ViewModel.
-- Toda entidade nova deve ser registrada em `AppDatabase` (lista `entities`) com a `version` incrementada.
-- Toda tela nova deve ser registrada no `NavHost`.
-- Não adicionar dependências sem avisar a equipe.
+## Regras de dados
+- Dinheiro em `Long` (centavos).
+- `quantidadeTotal` é a soma de `estoquePorLocal`; toda mudança gera uma movimentação no mesmo `WriteBatch`.
+- Movimentações e vendas são imutáveis. Exclusão é lógica (`ativo = false`).
+- Nenhuma quantidade negativa.
 
-## Regras de negócio do Estoque
-- Cada produto tem no máximo um registro de estoque (`produtoId` único).
-- A quantidade nunca pode ficar negativa.
-- Entradas e saídas devem ter quantidade maior que zero.
-- Quantidade igual ou abaixo da quantidade mínima deve ser sinalizada na interface.
+## Armadilhas
+1. `await()` em escrita trava offline. Escritas não esperam; `get()` pode.
+2. Nunca ler e regravar quantidade: usar `FieldValue.increment`. Transações não funcionam offline.
+3. `WriteBatch` aceita 500 escritas; fatiar antes (venda, pedido e recebimento: 100 itens).
+4. `serverTimestamp` chega nulo no primeiro snapshot: ler com `ServerTimestampBehavior.ESTIMATE`.
+5. Regras não enxergam o que o mesmo lote cria (`exists`/`get`); usar `existsAfter`/`getAfter` ou separar os lotes.
+6. Room legado intocado: não mudar entidade, versão nem ligar `fallbackToDestructiveMigration()`.
+7. Listener sem `awaitClose { remove() }` vaza leitura.
+8. Login Google usa o cliente **Web**; os SHA de debug, release e Play precisam estar no Firebase.
+9. Sair da conta: `signOut()` e `clearCredentialState()`.
+10. O R8 renomeia campos: mapeamento manual, nunca `toObject()`. Regras em `app/proguard-rules.pro`.
+11. A UI esconde o custo do funcionário, mas as regras não impedem a leitura do campo. Mover o custo é decisão do grupo.
+12. ID de local não pode ter ponto (entra em `estoquePorLocal.<id>`).
+13. O convite é de uso único: o lote de entrada apaga o convite e a regra de `delete` aceita quem acabou de virar membro (`existsAfter`/`getAfter`). Publicar as regras junto com o app.
+14. Consulta nova com `orderBy` ou vários filtros pode exigir índice: acrescentar em `firestore.indexes.json`.
 
 ## O que a IA NÃO deve fazer
 - Alterar arquivos fora do escopo da tarefa pedida.

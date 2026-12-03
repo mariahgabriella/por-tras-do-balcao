@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.model.ID_LOCAL_PADRAO
 import com.example.portrasdobalcao.ui.UiState
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.EstadoTela
 import com.example.portrasdobalcao.ui.components.MenuOpcoes
@@ -49,7 +49,7 @@ fun InventariosScreen(
     ) { padding ->
         EstadoTela(
             estado = estado,
-            textoVazio = stringResource(R.string.inventario_titulo),
+            textoVazio = stringResource(R.string.inventario_vazio),
             modifier = Modifier.padding(padding),
             onTentarDeNovo = onTentarDeNovo,
         ) { lista ->
@@ -66,10 +66,11 @@ fun InventariosScreen(
                             selecionado = localId,
                             onSelecionar = { localId = it },
                         )
-                        Button(onClick = { onIniciar(localId) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.inventario_iniciar))
-                        }
+                        BotaoPrimario(stringResource(R.string.inventario_iniciar), { onIniciar(localId) }, Modifier.fillMaxWidth())
                     }
+                }
+                if (lista.inventarios.isEmpty()) {
+                    item { Text(stringResource(R.string.inventario_vazio)) }
                 }
                 items(lista.inventarios, key = { it.id }) { inventario ->
                     CartaoApp(Modifier.fillMaxWidth(), onClick = { onAbrir(inventario.id) }) {

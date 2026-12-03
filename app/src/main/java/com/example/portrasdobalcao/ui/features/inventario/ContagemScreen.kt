@@ -9,10 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -28,6 +29,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.FotoDoProduto
 import com.example.portrasdobalcao.ui.components.BotaoEscanear
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.components.CartaoApp
@@ -72,7 +75,7 @@ fun ContagemScreen(
     ) { padding ->
         EstadoTela(
             estado = estado.tela,
-            textoVazio = stringResource(R.string.comum_erro_nao_encontrado),
+            textoVazio = stringResource(R.string.inventario_nao_encontrado),
             modifier = Modifier.padding(padding),
             onTentarDeNovo = onTentarDeNovo,
         ) { contagem ->
@@ -93,14 +96,41 @@ fun ContagemScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // A busca rola com a lista, para sobrar espaço em paisagem.
+                    item(key = "busca") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (aberto) {
+                                // Uma frase diz o que fazer e quanto falta.
+                                Text(stringResource(R.string.inventario_frase), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                val contados = contagem.itens.count { it.contado.isNotBlank() }
+                                Text(
+                                    stringResource(R.string.inventario_progresso, contados, contagem.itens.size),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                LinearProgressIndicator(
+                                    progress = { if (contagem.itens.isEmpty()) 0f else contados / contagem.itens.size.toFloat() },
+                                    Modifier.fillMaxWidth(),
+                                )
+                                CampoComRotulo(
+                                    rotulo = stringResource(R.string.inventario_buscar),
+                                    valor = estado.busca,
+                                    onValorChange = onBuscaChange,
+                                )
+                            } else {
+                                Text(stringResource(R.string.inventario_somente_consulta))
+                            }
+                        }
+                    }
                     items(contagem.itens, key = { it.produto.id }) { item ->
                         LinhaContagem(item, aberto) { onContadoChange(item.produto.id, it) }
                     }
                 }
                 if (aberto) {
-                    Button(onClick = onRevisar, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(stringResource(R.string.inventario_concluir))
-                    }
+                    BotaoPrimario(
+                        stringResource(R.string.inventario_concluir),
+                        onRevisar,
+                        Modifier.fillMaxWidth().padding(16.dp),
+                    )
                 }
             }
         }
@@ -111,7 +141,12 @@ fun ContagemScreen(
 @Composable
 private fun LinhaContagem(item: ItemContagem, aberto: Boolean, onChange: (String) -> Unit) {
     CartaoApp(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FotoDoProduto(item.produto, Modifier.size(48.dp))
             Text(item.produto.nome, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             CampoComRotulo(
                 rotulo = stringResource(R.string.inventario_contado),

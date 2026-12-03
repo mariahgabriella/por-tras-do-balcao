@@ -44,12 +44,47 @@ O fluxo é curto de propósito. Você cadastra o produto uma vez, depois só reg
 
 ## O que dá para fazer
 
-- **Cadastrar** produtos com nome, categoria, quantidade, quantidade mínima e preço de custo.
-- **Editar** ou **remover** um produto quando algo mudar ou quando ele sair de linha.
-- **Dar entrada e saída** de mercadoria. A saída nunca deixa o estoque no negativo.
-- **Ver o alerta** de estoque baixo, sempre que a quantidade chegar ao mínimo.
-- **Buscar** pelo nome, ignorando acento, mesmo numa lista grande.
-- **Acompanhar o relatório** com o total investido no estoque atual, produto por produto.
+- Cadastrar produtos com foto, código de barras, SKU, unidade, categorias e variações.
+- Registrar entrada, saída, ajuste e transferência entre locais, e fazer inventário.
+- Cadastrar fornecedores, montar pedidos de compra e receber a mercadoria.
+- Vender e ver receita, lucro, margem, curva ABC, giro e produtos parados.
+- Exportar CSV e PDF e importar produtos por CSV.
+- Receber aviso de estoque baixo, usar widget e atalhos e bloquear o app.
+- Usar em português do Brasil, no celular ou no tablet.
+
+Papéis: **Dono** (tudo), **Gerente** (catálogo, compras e relatórios) e **Funcionário** (consulta, movimenta e vende, sem ver custo).
+
+## Como rodar
+
+Você precisa do JDK 25, do Android SDK 35 e de um projeto no Firebase. O `lintDebug` roda no JDK 25 graças à linha `android.experimental.lint.version` do `gradle.properties`; se ela for tirada, use o JDK 21 para o lint.
+
+### 1. Firebase
+
+1. Crie um projeto no [console do Firebase](https://console.firebase.google.com), **sem Google Analytics**.
+2. Adicione um app Android com o pacote `com.kaigang.balcao`.
+3. Cadastre o SHA-1 e o SHA-256 da sua chave de debug (cada computador tem a sua):
+   ```bash
+   ./gradlew signingReport
+   ```
+   Procure `Variant: debug` e cole os dois valores em Configurações do projeto → Seus apps.
+4. Em Authentication, ative o provedor **Google**.
+5. Crie o Firestore em modo produção, na região `southamerica-east1`.
+6. Storage é opcional: ele exige o plano Blaze. Sem ele, a foto do produto fica só no aparelho.
+7. Baixe o `google-services.json` e coloque em `app/`. Baixe de novo depois de mudar um SHA ou um provedor. O arquivo não vai para o Git.
+8. Publique regras e índices com a Firebase CLI:
+   ```bash
+   firebase use --add
+   firebase deploy --only firestore,storage
+   ```
+   Não rode `firebase init`: ele pode sobrescrever as regras do repositório.
+
+Se o `signingReport` ou o build não achar o SDK, defina `ANDROID_HOME`.
+
+### 2. Compilar
+
+```bash
+./gradlew assembleDebug lintDebug
+```
 
 ## Por que ele é diferente
 
@@ -62,7 +97,14 @@ O fluxo é curto de propósito. Você cadastra o produto uma vez, depois só reg
 
 Esta versão cuida do estoque e do dinheiro investido em mercadoria. Ela **não** calcula lucro, margem ou preço de venda, não faz pagamentos e não sincroniza com nuvem. Quanto cobrar por cada produto continua sendo decisão do lojista.
 
----
+| Arquivo | Conteúdo |
+| :--- | :--- |
+| `docs/PRD.md` | Requisitos, telas, dados e arquitetura |
+| `docs/CANVAS.md` | Visão do produto |
+| `docs/loja/` | Política de privacidade e texto da loja |
+| `docs/teste-instalacao.md` | Teste do APK de release em aparelho (aguardando) |
+| `AGENTS.md` | Regras e convenções do código |
+| `alteracoes.md` | Histórico de mudanças |
 
 ## Equipe
 

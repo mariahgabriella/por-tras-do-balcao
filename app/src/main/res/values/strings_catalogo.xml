@@ -20,6 +20,8 @@
     <!-- Foto -->
     <string name="foto_camera">Câmera</string>
     <string name="foto_galeria">Galeria</string>
+    <string name="escanear_indisponivel">O leitor de código não está disponível neste aparelho. Digite o código no campo.</string>
+    <string name="escanear_falhou">Não foi possível ler o código. Tente de novo ou digite no campo.</string>
     <string name="escanear_codigo">Escanear código de barras</string>
 
     <!-- Variações -->

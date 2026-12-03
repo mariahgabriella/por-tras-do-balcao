@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.TextoMargem
-import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
+import com.example.portrasdobalcao.ui.components.SeloStatus
 import com.example.portrasdobalcao.ui.components.rotulo
 
 // Um produto na lista: nome, categoria, quantidade com unidade e o selo de estoque baixo.
@@ -126,7 +126,7 @@ private fun CartaoProduto(
                 }
                 if (item.grupo.estoqueBaixo) {
                     Spacer(Modifier.height(6.dp))
-                    SeloEstoqueBaixo()
+                    SeloStatus(com.example.portrasdobalcao.domain.model.StatusEstoque.ACABANDO)
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

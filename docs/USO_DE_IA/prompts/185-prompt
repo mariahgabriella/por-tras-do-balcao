@@ -1,0 +1,3 @@
+# Prompt 185 — ui/features/produto/ProdutoDetalheScreen.kt
+
+Cria a tela de detalhe do produto, só de leitura, com Editar, Registrar entrada e Ocultar. Tocar num produto da lista abre o detalhe, não mais o formulário.

@@ -19,6 +19,9 @@ import com.example.portrasdobalcao.domain.usecase.validarProduto
 import com.example.portrasdobalcao.util.centavosParaTexto
 import com.example.portrasdobalcao.util.normalizar
 import com.example.portrasdobalcao.util.parseCentavos
+import com.example.portrasdobalcao.ui.esperarLoja
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,7 +36,7 @@ import kotlinx.coroutines.launch
  * O que quebra se sumir: não há como cadastrar produtos.
  */
 class ProdutoFormViewModel(
-    sessao: SessaoRepository,
+    private val sessao: SessaoRepository,
     private val auth: GoogleAuthRepository,
     private val produtos: ProdutoRepository,
     private val categorias: CategoriaRepository,
@@ -42,48 +45,71 @@ class ProdutoFormViewModel(
     private val produtoId: String?,
     private val paiId: String? = null,
 ) : ViewModel() {
-    private val loja = sessao.estado.value as? EstadoSessao.ComLoja
-    private val _estado = MutableStateFlow(
-        ProdutoFormUiState(editando = produtoId != null, carregando = produtoId != null)
-    )
+    // Só existe depois que a sessão traz a loja.
+    private var loja: EstadoSessao.ComLoja? = null
+    private var leituras: Job? = null
+    private val _estado = MutableStateFlow(ProdutoFormUiState(editando = produtoId != null))
     val estado: StateFlow<ProdutoFormUiState> = _estado.asStateFlow()
 
     init {
-        if (loja != null) {
-            _estado.update { it.copy(papel = loja.papel) }
-            observarCategorias(loja.lojaId)
-            observarAtivos(loja.lojaId)
-            carregar()
-            copiarDoPai(loja.lojaId)
+        carregar()
+    }
+
+    // Espera a sessão (até 10 s) e liga as leituras; sem loja, mostra o erro com "Tentar de novo".
+    // Também é o que o botão "Tentar de novo" chama.
+    fun carregar() {
+        leituras?.cancel()
+        _estado.update { it.copy(carregando = true, erroCarregar = false) }
+        leituras = viewModelScope.launch {
+            val atual = sessao.esperarLoja()
+            if (atual == null) {
+                _estado.update { it.copy(carregando = false, erroCarregar = true) }
+                return@launch
+            }
+            loja = atual
+            _estado.update { it.copy(papel = atual.papel, carregando = produtoId != null && it.original == null) }
+            observarCategorias(atual.lojaId)
+            observarAtivos(atual.lojaId)
+            observarFornecedores(atual.lojaId)
+            copiarDoPai(atual.lojaId)
+            lerProduto(atual.lojaId)
         }
     }
 
     // Uma variação nova começa com os dados do produto pai.
-    private fun copiarDoPai(lojaId: String) {
+    private fun CoroutineScope.copiarDoPai(lojaId: String) {
         val id = paiId ?: return
-        _estado.update { it.copy(paiId = id, campos = it.campos.copy(atributos = listOf("" to ""))) }
-        viewModelScope.launch {
+        _estado.update {
+            val inicial = it.campos.copy(atributos = listOf("" to ""))
+            it.copy(paiId = id, campos = inicial, camposIniciais = inicial)
+        }
+        launch {
             val pai = produtos.observar(lojaId, id)
                 .catch { _estado.update { it.copy(erroCarregar = true) } }
                 .firstOrNull() ?: return@launch
-            _estado.update {
-                it.copy(
-                    campos = camposDe(pai).copy(sku = "", codigoBarras = "", atributos = listOf("" to "")),
-                )
-            }
+            val camposDoPai = camposDe(pai).copy(sku = "", codigoBarras = "", atributos = listOf("" to ""))
+            _estado.update { it.copy(campos = camposDoPai, camposIniciais = camposDoPai) }
         }
     }
 
-    private fun observarCategorias(lojaId: String) {
-        viewModelScope.launch {
+    private fun CoroutineScope.observarCategorias(lojaId: String) {
+        launch {
             categorias.observar(lojaId)
                 .catch { _estado.update { it.copy(erroCarregar = true) } }
                 .collect { lista -> _estado.update { it.copy(categorias = lista) } }
         }
     }
 
-    private fun observarAtivos(lojaId: String) {
-        viewModelScope.launch {
+    private fun CoroutineScope.observarFornecedores(lojaId: String) {
+        launch {
+            fornecedores.observarTodos(lojaId)
+                .catch { _estado.update { it.copy(erroCarregar = true) } }
+                .collect { lista -> _estado.update { it.copy(fornecedores = lista) } }
+        }
+    }
+
+    private fun CoroutineScope.observarAtivos(lojaId: String) {
+        launch {
             produtos.observarAtivos(lojaId)
                 .catch { _estado.update { it.copy(erroCarregar = true) } }
                 .collect { lista -> _estado.update { it.copy(ativos = lista) } }
@@ -91,12 +117,10 @@ class ProdutoFormViewModel(
     }
 
     // Preenche os campos na primeira leitura; depois só atualiza o que veio do banco.
-    fun carregar() {
-        val atual = loja ?: return
+    private fun CoroutineScope.lerProduto(lojaId: String) {
         val id = produtoId ?: return
-        _estado.update { it.copy(carregando = it.original == null, erroCarregar = false) }
-        viewModelScope.launch {
-            produtos.observar(atual.lojaId, id)
+        launch {
+            produtos.observar(lojaId, id)
                 .catch { _estado.update { it.copy(carregando = false, erroCarregar = true) } }
                 .collect { produto ->
                     _estado.update {
@@ -104,6 +128,7 @@ class ProdutoFormViewModel(
                             carregando = false,
                             erroCarregar = produto == null,
                             campos = if (it.original == null && produto != null) camposDe(produto) else it.campos,
+                            camposIniciais = if (it.original == null && produto != null) camposDe(produto) else it.camposIniciais,
                             original = produto ?: it.original,
                         )
                     }
@@ -208,7 +233,7 @@ class ProdutoFormViewModel(
         val atual = loja ?: return
         val produto = _estado.value.original ?: return
         val autor = Autor(atual.uid, auth.usuarioAtual?.nome.orEmpty())
-        _estado.update { it.copy(confirmandoArquivar = false, concluido = true) }
+        _estado.update { it.copy(confirmandoArquivar = false, arquivado = produto, concluido = true) }
         viewModelScope.launch { produtos.arquivar(atual.lojaId, autor, produto.id) }
     }
 }

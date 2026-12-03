@@ -33,4 +33,11 @@
     <string name="periodo_personalizado">Personalizado</string>
     <string name="periodo_de">De</string>
     <string name="periodo_ate">Até</string>
+    <string name="comum_compartilhar">Compartilhar</string>
+    <!-- Status do estoque e estados de tela -->
+    <string name="status_em_dia">Em dia</string>
+    <string name="status_acabando">Acabando</string>
+    <string name="status_zerado">Zerado</string>
+    <string name="comum_carregando">Carregando</string>
+    <string name="comum_desfazer">Desfazer</string>
 </resources>

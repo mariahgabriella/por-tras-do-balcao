@@ -181,9 +181,13 @@ class ProdutoViewModel(
         tentativa.value++
     }
 
-    // Mensagem enviada pelo formulário ao voltar.
-    fun mostrarMensagemDoFormulario(tipo: String) {
-        if (tipo == MSG_SALVO) snackbar.value = SnackbarProduto.Salvo
+    // Mensagem enviada pelo formulário ao voltar; ocultar traz o produto para o Desfazer.
+    fun mostrarMensagemDoFormulario(tipo: String, produtoId: String? = null, nome: String? = null) {
+        when {
+            tipo == MSG_SALVO -> snackbar.value = SnackbarProduto.Salvo
+            tipo == MSG_ARQUIVADO && produtoId != null && nome != null ->
+                snackbar.value = SnackbarProduto.Arquivado(produtoId, nome)
+        }
     }
 
     fun snackbarConsumida() {
@@ -192,5 +196,6 @@ class ProdutoViewModel(
 
     companion object {
         const val MSG_SALVO = "salvo"
+        const val MSG_ARQUIVADO = "arquivado"
     }
 }

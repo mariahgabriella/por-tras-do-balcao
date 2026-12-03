@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.components
 
+import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
@@ -29,10 +30,12 @@ fun BotaoEscanear(onLido: (String) -> Unit) {
     val disponivel = remember(contexto) {
         GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(contexto) == ConnectionResult.SUCCESS
     }
-    // Sem Play Services o botão some e o campo de texto continua.
-    if (!disponivel) return
-
+    // Sem Play Services o botão continua, e tocar nele explica e manda digitar o código.
     IconButton(onClick = {
+        if (!disponivel) {
+            Toast.makeText(contexto, R.string.escanear_indisponivel, Toast.LENGTH_LONG).show()
+            return@IconButton
+        }
         val opcoes = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(
                 Barcode.FORMAT_EAN_13,
@@ -46,6 +49,8 @@ fun BotaoEscanear(onLido: (String) -> Unit) {
         // Cancelar ou falhar não faz nada: a pessoa continua podendo digitar.
         GmsBarcodeScanning.getClient(contexto, opcoes).startScan()
             .addOnSuccessListener { codigo -> codigo.rawValue?.let(aoLer) }
+            // Cancelar não cai aqui; só falha de verdade, e a pessoa fica sabendo.
+            .addOnFailureListener { Toast.makeText(contexto, R.string.escanear_falhou, Toast.LENGTH_LONG).show() }
     }) {
         Icon(Icons.Default.QrCodeScanner, contentDescription = stringResource(R.string.escanear_codigo))
     }

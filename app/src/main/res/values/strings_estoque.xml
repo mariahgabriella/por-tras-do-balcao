@@ -57,8 +57,12 @@
     <string name="movimento_venda">Venda</string>
 
     <!-- Inventário -->
-    <string name="inventario_titulo">Inventário</string>
-    <string name="inventario_iniciar">Iniciar contagem</string>
+    <string name="inventario_titulo">Conferir estoque</string>
+    <string name="inventario_vazio">Nenhuma conferência feita ainda. Escolha o local e comece a conferir.</string>
+    <string name="inventario_nao_encontrado">Esta conferência não existe mais.</string>
+    <string name="inventario_frase">Conte o que há na prateleira e digite aqui. O saldo do app fica escondido para não influenciar a contagem.</string>
+    <string name="inventario_progresso">%1$d de %2$d contados</string>
+    <string name="inventario_iniciar">Começar a conferir</string>
     <string name="inventario_aberto">Em andamento</string>
     <string name="inventario_concluido">Concluído</string>
     <string name="inventario_buscar">Buscar produto</string>

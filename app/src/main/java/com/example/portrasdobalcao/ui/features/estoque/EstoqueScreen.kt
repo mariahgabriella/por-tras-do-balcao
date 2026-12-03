@@ -33,7 +33,7 @@ import com.example.portrasdobalcao.ui.components.BotaoEscanear
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.EstadoTela
 import com.example.portrasdobalcao.ui.components.MenuOpcoes
-import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
+import com.example.portrasdobalcao.ui.components.SeloStatus
 import com.example.portrasdobalcao.ui.components.rotulo
 
 /*
@@ -140,7 +140,7 @@ private fun LinhaEstoque(item: ItemEstoque, onClick: () -> Unit) {
                     stringResource(R.string.estoque_minimo, produto.quantidadeMinima),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                if (produto.estoqueBaixo) SeloEstoqueBaixo()
+                if (produto.estoqueBaixo) SeloStatus(com.example.portrasdobalcao.domain.model.StatusEstoque.ACABANDO)
             }
             Text(
                 "${item.saldo} ${stringResource(produto.unidade.rotulo)}",

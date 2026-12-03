@@ -6,13 +6,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.usecase.RevisaoInventario
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 
 // Mostra o que vai mudar e o que ficou sem contar, antes de confirmar.
 @Composable
@@ -42,10 +42,9 @@ fun DialogoRevisao(revisao: RevisaoInventario, onConfirmar: () -> Unit, onFechar
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onConfirmar) { Text(stringResource(R.string.comum_confirmar)) }
-        },
-        dismissButton = { TextButton(onClick = onFechar) { Text(stringResource(R.string.comum_cancelar)) } },
+        // Botões com verbo: concluir a conferência, ou voltar a contar.
+        confirmButton = { BotaoTexto(stringResource(R.string.inventario_concluir), onConfirmar) },
+        dismissButton = { BotaoTexto(stringResource(R.string.comum_voltar), onFechar) },
     )
 }
 

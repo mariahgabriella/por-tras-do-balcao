@@ -34,6 +34,8 @@ data class ProdutoFormUiState(
     val erroCarregar: Boolean = false,
     val papel: Papel = Papel.FUNCIONARIO,
     val campos: CamposProduto = CamposProduto(),
+    // Os campos como estavam ao abrir; serve para saber se a pessoa mudou algo.
+    val camposIniciais: CamposProduto = CamposProduto(),
     // O produto como está salvo; null quando é novo.
     val original: Produto? = null,
     val categorias: List<Categoria> = emptyList(),
@@ -48,6 +50,8 @@ data class ProdutoFormUiState(
     val confirmandoArquivar: Boolean = false,
     val salvando: Boolean = false,
     val concluido: Boolean = false,
+    // Preenchido quando a tela fecha porque o produto foi ocultado (e não salvo).
+    val arquivado: Produto? = null,
 ) {
     // Funcionário só consulta: o formulário vira a tela de detalhe.
     val podeEditar: Boolean get() = papel.podeGerirCatalogo()
@@ -56,6 +60,9 @@ data class ProdutoFormUiState(
         get() = ativos.filter { original != null && it.produtoPaiId == original.id }
 
     val ehPai: Boolean get() = variacoes.isNotEmpty()
+
+    // Há algo digitado ou uma foto nova que ainda não foi salvo.
+    val temAlteracoes: Boolean get() = campos != camposIniciais || fotoNova != null
 
     // A mais nova primeiro: escolhida agora, esperando envio ou já na nuvem.
     val fotoMostrada: String? get() = fotoNova ?: fotoPendente ?: original?.fotoUrl

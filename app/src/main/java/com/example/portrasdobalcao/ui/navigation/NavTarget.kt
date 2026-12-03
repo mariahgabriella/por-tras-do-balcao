@@ -26,6 +26,10 @@ sealed class NavTarget(val route: String) {
         const val ARG_ID = "id"
         fun criarRota(id: String) = "produto/$id"
     }
+    data object ProdutoDetalhe : NavTarget("produto_detalhe/{id}") {
+        const val ARG_ID = "id"
+        fun criarRota(id: String) = "produto_detalhe/$id"
+    }
     data object Relatorio : NavTarget("relatorio")
     data object Estoque : NavTarget("estoque")
     data object Perfil : NavTarget("perfil")
@@ -34,5 +38,9 @@ sealed class NavTarget(val route: String) {
     companion object {
         /** Chave usada pela tela de produto para avisar a lista ("salvo" / "excluido"). */
         const val CHAVE_MENSAGEM = "mensagem_produto"
+
+        // Produto ocultado pelo formulário: a lista mostra "ocultado" com Desfazer.
+        const val CHAVE_ARQUIVADO_ID = "produto_arquivado_id"
+        const val CHAVE_ARQUIVADO_NOME = "produto_arquivado_nome"
     }
 }
