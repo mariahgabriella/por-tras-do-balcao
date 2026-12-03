@@ -132,6 +132,13 @@ fun ProdutoFormScreen(
                     mensagemErro = mensagemDe(estado.erroNome),
                     onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.NOME) },
                 )
+                estado.erroFoto?.let {
+                    Text(
+                        stringResource(it),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
+                }
                 Cadastro(estado, onCamposChange, onNovaCategoriaChange)
                 if (estado.paiId != null || estado.original?.produtoPaiId != null) {
                     CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)

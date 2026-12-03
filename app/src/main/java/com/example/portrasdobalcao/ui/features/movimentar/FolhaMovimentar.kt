@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,7 +27,11 @@ import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.domain.model.TipoMovimento
 import com.example.portrasdobalcao.domain.podeAjustarEstoque
 import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoSecundario
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
+import com.example.portrasdobalcao.ui.components.CampoDinheiro
 import com.example.portrasdobalcao.ui.components.CampoData
 import com.example.portrasdobalcao.ui.components.MenuOpcoes
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
@@ -44,6 +51,11 @@ fun FolhaMovimentar(
     onFechar: () -> Unit,
 ) {
     val produto = estado.produto ?: return
+    // Entrada e saída vêm primeiro; transferir, ajustar, lote, validade e aviso ficam recolhidos.
+    // Abre sozinho quando o tipo escolhido já é transferir ou ajustar.
+    var maisOpcoes by rememberSaveable { mutableStateOf(false) }
+    val tipoRaro = estado.campos.tipo == TipoMovimento.TRANSFERENCIA || estado.campos.tipo == TipoMovimento.AJUSTE
+    val mostrarMais = maisOpcoes || tipoRaro
     ModalBottomSheet(
         onDismissRequest = onFechar,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -55,7 +67,16 @@ fun FolhaMovimentar(
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(produto.nome, style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.movimento_ajuste),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                produto.nome,
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
             Text(
                 stringResource(
                     R.string.movimento_saldo,
@@ -63,21 +84,59 @@ fun FolhaMovimentar(
                     stringResource(produto.unidade.rotulo),
                 )
             )
-            Campos(estado, produto, onCamposChange)
+            Campos(estado, produto, mostrarMais, onCamposChange)
             estado.erro?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            Button(
+            BotaoPrimario(
+                texto = stringResource(R.string.comum_confirmar),
                 onClick = onConfirmar,
                 enabled = estado.campos.quantidade.isNotEmpty(),
+                motivoDesativado = stringResource(R.string.movimento_digite_quantidade),
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.comum_confirmar))
+            )
+            // Com transferir ou ajustar escolhido, as opções não fecham.
+            BotaoTexto(
+                texto = stringResource(if (mostrarMais) R.string.movimento_menos_opcoes else R.string.movimento_mais_opcoes),
+                onClick = { maisOpcoes = !maisOpcoes },
+                enabled = !tipoRaro,
+            )
+            if (mostrarMais && estado.papel.podeGerirCatalogo()) {
+                AlertaMinimo(estado.campos, produto, onCamposChange, onSalvarMinima)
             }
         }
     }
 }
 
+// Quantidade mínima que dispara o aviso de estoque baixo.
 @Composable
-private fun Campos(estado: MovimentarUiState, produto: Produto, onChange: (CamposMovimento) -> Unit) {
+private fun AlertaMinimo(
+    campos: CamposMovimento,
+    produto: Produto,
+    onChange: (CamposMovimento) -> Unit,
+    onSalvar: () -> Unit,
+) {
+    val texto = campos.minima ?: produto.quantidadeMinima.toString()
+    DivisorFino()
+    CampoComRotulo(
+        rotulo = stringResource(R.string.movimento_minima),
+        valor = texto,
+        onValorChange = { onChange(campos.copy(minima = it)) },
+        teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
+    BotaoSecundario(
+        texto = stringResource(R.string.movimento_salvar_minima),
+        onClick = onSalvar,
+        enabled = !campos.minima.isNullOrEmpty(),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun Campos(
+    estado: MovimentarUiState,
+    produto: Produto,
+    mostrarMais: Boolean,
+    onChange: (CamposMovimento) -> Unit,
+) {
     val campos = estado.campos
     val variosLocais = estado.locais.size > 1
 
@@ -85,8 +144,10 @@ private fun Campos(estado: MovimentarUiState, produto: Produto, onChange: (Campo
     val tipos = buildList {
         add(TipoMovimento.ENTRADA to stringResource(R.string.movimento_entrada))
         add(TipoMovimento.SAIDA to stringResource(R.string.movimento_saida))
-        if (variosLocais) add(TipoMovimento.TRANSFERENCIA to stringResource(R.string.movimento_transferencia))
-        if (estado.papel.podeAjustarEstoque()) {
+        if (mostrarMais && variosLocais) {
+            add(TipoMovimento.TRANSFERENCIA to stringResource(R.string.movimento_transferencia))
+        }
+        if (mostrarMais && estado.papel.podeAjustarEstoque()) {
             add(TipoMovimento.AJUSTE to stringResource(R.string.movimento_ajuste))
         }
     }
@@ -127,7 +188,7 @@ private fun Campos(estado: MovimentarUiState, produto: Produto, onChange: (Campo
             )
         }
     }
-    if (campos.tipo != TipoMovimento.ENTRADA) return
+    if (campos.tipo != TipoMovimento.ENTRADA || !mostrarMais) return
 
     CampoComRotulo(
         rotulo = stringResource(R.string.movimento_lote),
@@ -138,11 +199,11 @@ private fun Campos(estado: MovimentarUiState, produto: Produto, onChange: (Campo
         onChange(campos.copy(validade = it))
     }
     if (estado.papel.podeVerCusto()) {
-        CampoComRotulo(
-            rotulo = stringResource(R.string.movimento_custo),
+        CampoDinheiro(
             valor = campos.custo,
             onValorChange = { onChange(campos.copy(custo = it)) },
-            teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            rotulo = stringResource(R.string.movimento_custo),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

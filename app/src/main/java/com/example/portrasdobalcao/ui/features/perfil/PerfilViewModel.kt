@@ -1,5 +1,11 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import com.example.portrasdobalcao.domain.ErroApp
+import com.example.portrasdobalcao.data.firebase.EquipeRepository
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
@@ -32,8 +38,8 @@ data class UsuarioUi(
             .joinToString("") { it.first().uppercase() }
 }
 
-enum class DialogoPerfil { NENHUM, EDITAR_DADOS, SAIR }
-enum class MensagemPerfil { DADOS_SALVOS, ERRO_SALVAR }
+enum class DialogoPerfil { NENHUM, EDITAR_DADOS, SAIR, SAIR_DA_LOJA, EXCLUIR_CONTA }
+enum class MensagemPerfil { DADOS_SALVOS, ERRO_SALVAR, DONO_PRECISA_PASSAR, ERRO_EXCLUIR }
 
 data class PerfilUiState(
     val carregando: Boolean = true,
@@ -50,6 +56,8 @@ data class PerfilUiState(
     val nomeLojaVazio: Boolean = false,
     val categoriaVazia: Boolean = false,
     val mensagem: MensagemPerfil? = null,
+    // Excluindo a conta: a tela mostra só o carregando até terminar.
+    val ocupado: Boolean = false,
 )
 
 /*
@@ -63,6 +71,7 @@ class PerfilViewModel(
     private val lojas: LojaRepository,
     private val produtoRepo: ProdutoRepository,
     private val preferencias: PreferenciasRepository,
+    private val equipe: EquipeRepository,
 ) : ViewModel() {
     private val _estado = MutableStateFlow(PerfilUiState())
     val estado: StateFlow<PerfilUiState> = _estado.asStateFlow()
@@ -146,6 +155,69 @@ class PerfilViewModel(
 
     // ── Sair ──
     fun pedirSair() = _estado.update { it.copy(dialogo = DialogoPerfil.SAIR) }
+
+    // Sai da conta; a navegação volta ao login pelo estado da sessão.
+    fun confirmarSair() {
+        fecharDialogo()
+        viewModelScope.launch { auth.sair() }
+    }
+
+    // ── Sair da loja e excluir a conta ──
+    // O dono só pode sair se houver outro dono; senão a loja ficaria sem ninguém que a administre.
+    private fun pedir(dialogo: DialogoPerfil) {
+        val atual = sessaoAtual() ?: return
+        viewModelScope.launch {
+            if (atual.papel == Papel.DONO) {
+                val membros = equipe.observarMembros(atual.lojaId).first()
+                val outroDono = membros.any { it.papel == Papel.DONO && it.uid != atual.uid }
+                if (!outroDono) {
+                    _estado.update { it.copy(mensagem = MensagemPerfil.DONO_PRECISA_PASSAR) }
+                    return@launch
+                }
+            }
+            _estado.update { it.copy(dialogo = dialogo) }
+        }
+    }
+
+    fun pedirSairDaLoja() = pedir(DialogoPerfil.SAIR_DA_LOJA)
+
+    fun pedirExcluirConta() = pedir(DialogoPerfil.EXCLUIR_CONTA)
+
+    // Sai da loja; a sessão passa a "sem loja" e a navegação leva à tela de criar ou entrar.
+    fun confirmarSairDaLoja() {
+        val atual = sessaoAtual() ?: return
+        fecharDialogo()
+        equipe.sairDaLoja(atual.lojaId, atual.uid)
+    }
+
+    // Confirma a identidade, apaga os dados da pessoa e exclui a conta. A ordem importa: se a
+    // confirmação falhar nada foi apagado. Ao fim, o login some e a navegação volta ao início.
+    fun confirmarExcluirConta(activity: Activity) {
+        val atual = sessaoAtual() ?: return
+        fecharDialogo()
+        _estado.update { it.copy(ocupado = true) }
+        viewModelScope.launch {
+            val identidade = auth.confirmarIdentidade(activity)
+            val resultado = when {
+                identidade is Resultado.Falha -> identidade
+                // Depois de apagar os dados a sessão vira "sem loja" e a navegação descarta esta tela,
+                // cancelando a coroutine. NonCancellable garante que a conta seja excluída até o fim.
+                else -> withContext(NonCancellable) {
+                    when (val dados = equipe.apagarDadosDoUsuario(atual.uid, atual.lojaId)) {
+                        is Resultado.Falha -> dados
+                        is Resultado.Sucesso -> auth.excluirConta()
+                    }
+                }
+            }
+            val cancelou = (resultado as? Resultado.Falha)?.erro == ErroApp.Cancelado
+            _estado.update {
+                it.copy(
+                    ocupado = false,
+                    mensagem = if (resultado is Resultado.Falha && !cancelou) MensagemPerfil.ERRO_EXCLUIR else null,
+                )
+            }
+        }
+    }
 
     fun mensagemConsumida() = _estado.update { it.copy(mensagem = null) }
 }

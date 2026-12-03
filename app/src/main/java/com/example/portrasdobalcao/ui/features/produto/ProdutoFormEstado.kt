@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.produto
 
+import androidx.annotation.StringRes
 import com.example.portrasdobalcao.domain.model.Categoria
 import com.example.portrasdobalcao.domain.model.Fornecedor
 import com.example.portrasdobalcao.domain.model.Papel
@@ -40,6 +41,8 @@ data class ProdutoFormUiState(
     val original: Produto? = null,
     // Endereço da foto escolhida e ainda não salva.
     val fotoNova: String? = null,
+    // Aviso quando a foto escolhida não pôde ser guardada no aparelho.
+    @StringRes val erroFoto: Int? = null,
     // Foto salva no aparelho que ainda não subiu.
     val fotoPendente: String? = null,
     val categorias: List<Categoria> = emptyList(),

@@ -42,6 +42,11 @@ data class PedidoUiState(
     val linhas: List<LinhaPedido> = emptyList(),
     val produtos: List<Produto> = emptyList(),
     @StringRes val erro: Int? = null,
+    // A sessão ou a leitura falhou; a tela oferece "Tentar de novo".
+    val erroCarregar: Boolean = false,
+    // A leitura terminou e não há pedido com este código.
+    val naoEncontrado: Boolean = false,
+    val arquivo: ArquivoGerado? = null,
 ) {
     // Só rascunho pode ser editado.
     val editavel: Boolean get() = pedido?.status == StatusPedido.RASCUNHO
@@ -92,6 +97,7 @@ class PedidoViewModel(
                         val mudouStatus = pedido?.status != atual.pedido?.status
                         atual.copy(
                             pedido = pedido,
+                            naoEncontrado = pedido == null,
                             fornecedor = quem.firstOrNull { it.id == pedido?.fornecedorId }?.nome.orEmpty(),
                             linhas = if (primeira || mudouStatus) pedido.linhas() else atual.linhas,
                             produtos = semAgrupadores(itens).sortedBy { normalizar(it.nome) },

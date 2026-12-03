@@ -143,7 +143,19 @@ private fun CartaoMembro(
                     selecionado = membro.papel,
                     onSelecionar = { onMudarPapel(membro, it) },
                 )
-                TextButton(onClick = { onRemover(membro) }) { Text(stringResource(R.string.equipe_remover)) }
+                // Passar a propriedade é o que deixa o dono atual sair da loja depois.
+                var passando by rememberSaveable { mutableStateOf(false) }
+                if (passando) {
+                    DialogoConfirmacao(
+                        titulo = stringResource(R.string.equipe_dono_titulo),
+                        texto = stringResource(R.string.equipe_dono_texto, membro.nome),
+                        rotuloConfirmar = stringResource(R.string.equipe_dono),
+                        onConfirmar = { passando = false; onMudarPapel(membro, Papel.DONO) },
+                        onCancelar = { passando = false },
+                    )
+                }
+                BotaoTexto(stringResource(R.string.equipe_dono), { passando = true })
+                BotaoTexto(stringResource(R.string.equipe_remover), { onRemover(membro) }, perigo = true)
             }
         }
     }

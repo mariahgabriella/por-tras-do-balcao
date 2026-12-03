@@ -52,6 +52,8 @@ data class RecebimentoUiState(
     val numeroNota: String = "",
     @StringRes val erro: Int? = null,
     val concluido: Boolean = false,
+    // Para mostrar a foto de cada item.
+    val produtos: List<Produto> = emptyList(),
 )
 
 /*
@@ -105,7 +107,7 @@ class RecebimentoViewModel(
                             val produto = itens.firstOrNull { it.id == linha.produtoId }
                             linha.copy(custoAtualCentavos = produto?.precoCustoCentavos)
                         }
-                        atual.copy(pedido = pedido, linhas = linhas, locais = onde)
+                        atual.copy(carregando = false, pedido = pedido, linhas = linhas, locais = onde, produtos = itens)
                     }
                 }
         }

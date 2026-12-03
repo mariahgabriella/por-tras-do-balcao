@@ -454,11 +454,9 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                     onBuscaChange = vm::onBuscaChange,
                     onNovoProduto = { navController.navigate(NavTarget.ProdutoNovo.route) },
                     onEditarProduto = { id -> navController.navigate(NavTarget.ProdutoEditar.criarRota(id)) },
-                    onAbrirRelatorio = { navController.irParaAba(NavTarget.Relatorio.route) },
-                    onSolicitarExclusao = vm::solicitarExclusao,
-                    onConfirmarExclusao = vm::confirmarExclusao,
-                    onCancelarExclusao = vm::cancelarExclusao,
-                    onDesfazerExclusao = vm::desfazerExclusao,
+                    onFiltrosChange = vm::onFiltrosChange,
+                    onArquivar = vm::arquivar,
+                    onRestaurar = vm::restaurar,
                     onSnackbarConsumida = vm::snackbarConsumida,
                     onTentarDeNovo = vm::carregar,
                 )
@@ -481,8 +479,15 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                 val estado by vm.estado.collectAsState()
                 RelatorioScreen(
                     estado = estado,
-                    onVoltar = { navController.popBackStack() },
-                    onTentarDeNovo = vm::carregar,
+                    onPeriodoChange = vm::onPeriodoChange,
+                    analises = listOf(
+                        R.string.abc_titulo to { navController.navigate(NavTarget.CurvaAbc.route) },
+                        R.string.giro_titulo to { navController.navigate(NavTarget.Giro.route) },
+                        R.string.parados_titulo to { navController.navigate(NavTarget.Parados.route) },
+                        R.string.exportar_titulo to { navController.navigate(NavTarget.Exportar.route) },
+                    ),
+                    onTentarDeNovo = vm::tentarDeNovo,
+                    onVoltouParaATela = vm::voltouParaATela,
                 )
             }
 
@@ -492,8 +497,10 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                     factory = fabrica {
                         EstoqueViewModel(
                             container.sessaoRepository,
+                            container.authRepository,
                             container.catalogoRepository,
                             container.localRepository,
+                            container.aplicarMovimento,
                         )
                     }
                 )
@@ -512,6 +519,9 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                     avisos = avisos,
                     onFiltrosChange = vm::onFiltrosChange,
                     onItemClick = { movimentar.abrir(it.produto.id) },
+                    onUmaUnidade = { item, entrada -> vm.ajustarUmaUnidade(item.produto, entrada) },
+                    onDesfazer = vm::desfazer,
+                    onAvisoConsumido = vm::avisoConsumido,
                     onHistorico = { navController.navigate(NavTarget.Movimentacoes.criarRota()) },
                     onInventario = { navController.navigate(NavTarget.Inventarios.route) },
                     onCompras = { navController.navigate(NavTarget.Compras.route) },
@@ -529,10 +539,12 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                             container.lojaRepository,
                             container.produtoRepository,
                             container.preferenciasRepository,
+                            container.equipeRepository,
                         )
                     }
                 )
                 val estado by vm.estado.collectAsState()
+                val atividade = LocalActivity.current
                 val importacao = rememberImportacao(container)
                 val estadoImportacao by importacao.estado.collectAsState()
                 LaunchedEffect(Unit) { importacao.verificarDisponivel() }
@@ -559,6 +571,10 @@ fun NavGraph(container: AppContainer, destino: String?, onDestinoUsado: () -> Un
                     onAbrirSobre = { navController.navigate(NavTarget.About.route) },
                     onPedirSair = vm::pedirSair,
                     onConfirmarSair = vm::confirmarSair,
+                    onPedirSairDaLoja = vm::pedirSairDaLoja,
+                    onConfirmarSairDaLoja = vm::confirmarSairDaLoja,
+                    onPedirExcluirConta = vm::pedirExcluirConta,
+                    onConfirmarExcluirConta = { atividade?.let(vm::confirmarExcluirConta) },
                     onFecharDialogo = vm::fecharDialogo,
                     onEditNomeLojaChange = vm::onEditNomeLojaChange,
                     onEditCategoriaChange = vm::onEditCategoriaChange,

@@ -14,6 +14,14 @@
     <string name="perfil_secao_app">App</string>
     <string name="perfil_sobre">Sobre o app</string>
     <string name="perfil_sair">Sair</string>
+    <string name="perfil_sair_loja">Sair da loja</string>
+    <string name="perfil_sair_loja_titulo">Sair desta loja?</string>
+    <string name="perfil_sair_loja_texto">Você perde o acesso aos dados dela. Para voltar, precisará de um novo convite. O histórico que você registrou continua na loja.</string>
+    <string name="perfil_excluir_conta">Excluir minha conta</string>
+    <string name="perfil_excluir_titulo">Excluir a conta?</string>
+    <string name="perfil_excluir_texto">Seus dados de acesso e sua participação na loja são apagados e a conta deixa de existir. As vendas e movimentações que você registrou continuam no histórico da loja, com o seu nome. O Google vai pedir que você confirme a conta.</string>
+    <string name="perfil_dono_precisa_passar">Você é o único dono. Passe a propriedade para outra pessoa em Equipe antes de sair.</string>
+    <string name="perfil_erro_excluir">Não deu para excluir a conta. Confira a internet, escolha a mesma conta e tente de novo.</string>
     <string name="perfil_sair_titulo">Sair da conta?</string>
     <string name="perfil_sair_texto">Você precisará entrar novamente com o Google.</string>
     <string name="perfil_editar_titulo">Editar dados da loja</string>

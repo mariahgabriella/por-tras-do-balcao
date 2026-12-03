@@ -2,7 +2,9 @@ package com.example.portrasdobalcao.ui.features.produto
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
+import com.example.portrasdobalcao.domain.Resultado
 import com.example.portrasdobalcao.data.firebase.SessaoRepository
 import com.example.portrasdobalcao.domain.model.Autor
 import com.example.portrasdobalcao.domain.model.EstadoSessao
@@ -191,10 +193,28 @@ class ProdutoFormViewModel(
         s.copy(campos = novos, erros = s.erros.filterKeys { it in validado })
     }
 
-    fun confirmarExclusao() {
-        val id = produtoId ?: return
-        if (_estado.value.salvando) return
-        _estado.update { it.copy(confirmandoExclusao = false, salvando = true) }
+    private fun cadastroDe(s: ProdutoFormUiState) = CadastroProduto(
+        id = s.original?.id,
+        nome = s.campos.nome,
+        sku = s.campos.sku,
+        codigoBarras = s.campos.codigoBarras,
+        categoriaId = s.campos.categoriaId,
+        custo = s.campos.custo,
+        venda = s.campos.venda,
+        minima = s.campos.minima,
+        quantidadeInicial = s.campos.quantidadeInicial.takeIf { s.original == null },
+    )
+
+    fun onFotoEscolhida(uri: String) = _estado.update { it.copy(fotoNova = uri, erroFoto = null) }
+
+    // ── Nova categoria ──
+    fun onNovaCategoriaChange(texto: String?) = _estado.update { it.copy(novaCategoria = texto) }
+
+    // Cria a categoria, ou escolhe a que já existe com o mesmo nome.
+    fun confirmarNovaCategoria() {
+        val atual = loja ?: return
+        val nome = _estado.value.novaCategoria?.trim().orEmpty()
+        if (nome.isEmpty()) return
         viewModelScope.launch {
             repo.excluir(id).fold(
                 onSuccess = { _estado.update { it.copy(salvando = false, concluido = ConclusaoForm.EXCLUIDO) } },
@@ -236,6 +256,12 @@ class ProdutoFormViewModel(
         if (s.salvando) return
         _estado.update { it.copy(salvando = true) }
         viewModelScope.launch {
+            // A foto vai primeiro: se não puder ser guardada, nada é salvo e a pessoa vê o aviso.
+            val foto = s.fotoNova?.let { fotos.guardarEEnviar(atual.lojaId, produto.id, it) }
+            if (foto is Resultado.Falha) {
+                _estado.update { it.copy(salvando = false, erroFoto = R.string.produto_erro_foto) }
+                return@launch
+            }
             val custoMudou = s.original != null && s.original.precoCustoCentavos != produto.precoCustoCentavos
             produtos.salvar(atual.lojaId, autor, produto, novo, custoMudou)
             val inicial = campos.quantidadeInicial.toIntOrNull() ?: 0
@@ -243,6 +269,7 @@ class ProdutoFormViewModel(
                 val pedido = PedidoMovimento(produto, TipoMovimento.ENTRADA, inicial, ID_LOCAL_PADRAO)
                 aplicarMovimento(atual.lojaId, autor, pedido)
             }
+            _estado.update { it.copy(concluido = true) }
         }
     }
 

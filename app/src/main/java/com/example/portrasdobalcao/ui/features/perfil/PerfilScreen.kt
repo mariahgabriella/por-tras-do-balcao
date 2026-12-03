@@ -78,6 +78,10 @@ fun PerfilScreen(
     onImportar: () -> Unit,
     onPedirSair: () -> Unit,
     onConfirmarSair: () -> Unit,
+    onPedirSairDaLoja: () -> Unit,
+    onConfirmarSairDaLoja: () -> Unit,
+    onPedirExcluirConta: () -> Unit,
+    onConfirmarExcluirConta: () -> Unit,
     onFecharDialogo: () -> Unit,
     onEditNomeLojaChange: (String) -> Unit,
     onEditCategoriaChange: (String) -> Unit,
@@ -95,6 +99,8 @@ fun PerfilScreen(
         val texto = when (mensagem) {
             MensagemPerfil.DADOS_SALVOS -> contexto.getString(R.string.perfil_dados_salvos)
             MensagemPerfil.ERRO_SALVAR -> contexto.getString(R.string.perfil_erro_salvar)
+            MensagemPerfil.DONO_PRECISA_PASSAR -> contexto.getString(R.string.perfil_dono_precisa_passar)
+            MensagemPerfil.ERRO_EXCLUIR -> contexto.getString(R.string.perfil_erro_excluir)
         }
         snackbarHostState.showSnackbar(texto)
         onMensagemConsumida()
@@ -107,9 +113,7 @@ fun PerfilScreen(
     ) { padding ->
         val usuario = estado.usuario
         when {
-            estado.carregando -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            estado.carregando || estado.ocupado -> EstadoCarregando(Modifier.padding(padding))
 
             estado.erro || usuario == null -> Column(
                 Modifier.padding(padding).fillMaxSize().padding(24.dp),
@@ -215,15 +219,24 @@ fun PerfilScreen(
                 Spacer(Modifier.height(20.dp))
                 OutlinedButton(
                     onClick = onPedirSair,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.perfil_sair), fontWeight = FontWeight.Bold)
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    perigo = true,
+                    icone = Icons.AutoMirrored.Filled.Logout,
+                )
+
+                // ── Conta: saídas que não se desfazem ──
+                BotaoTexto(
+                    texto = stringResource(R.string.perfil_sair_loja),
+                    onClick = onPedirSairDaLoja,
+                    modifier = Modifier.fillMaxWidth(),
+                    perigo = true,
+                )
+                BotaoTexto(
+                    texto = stringResource(R.string.perfil_excluir_conta),
+                    onClick = onPedirExcluirConta,
+                    modifier = Modifier.fillMaxWidth(),
+                    perigo = true,
+                )
             }
         }
     }
@@ -241,6 +254,24 @@ fun PerfilScreen(
                 }
             },
             dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
+        )
+
+        DialogoPerfil.SAIR_DA_LOJA -> DialogoConfirmacao(
+            titulo = stringResource(R.string.perfil_sair_loja_titulo),
+            texto = stringResource(R.string.perfil_sair_loja_texto),
+            rotuloConfirmar = stringResource(R.string.perfil_sair_loja),
+            onConfirmar = onConfirmarSairDaLoja,
+            onCancelar = onFecharDialogo,
+            perigo = true,
+        )
+
+        DialogoPerfil.EXCLUIR_CONTA -> DialogoConfirmacao(
+            titulo = stringResource(R.string.perfil_excluir_titulo),
+            texto = stringResource(R.string.perfil_excluir_texto),
+            rotuloConfirmar = stringResource(R.string.perfil_excluir_conta),
+            onConfirmar = onConfirmarExcluirConta,
+            onCancelar = onFecharDialogo,
+            perigo = true,
         )
 
         DialogoPerfil.EDITAR_DADOS -> AlertDialog(
@@ -324,8 +355,9 @@ private val estadoPreview = PerfilUiState(
 private fun PerfilPreviewConteudo() {
     PerfilScreen(
         estado = estadoPreview,
-        onTemaChange = {}, onAbrirEditarDados = {}, onAbrirEquipe = {}, onAbrirSobre = {}, mostrarImportacao = false, onImportar = {}, onPedirSair = {},
-        onConfirmarSair = {}, onFecharDialogo = {}, onEditNomeLojaChange = {}, onEditCategoriaChange = {},
+        onTemaChange = {}, onAbrirEditarDados = {}, onAbrirEquipe = {}, onAbrirSobre = {}, mostrarImportacao = false, onImportar = {}, cadastros = emptyList(), onPedirSair = {},
+        onConfirmarSair = {}, onPedirSairDaLoja = {}, onConfirmarSairDaLoja = {}, onPedirExcluirConta = {},
+        onConfirmarExcluirConta = {}, onFecharDialogo = {}, onEditNomeLojaChange = {}, onEditCategoriaChange = {}, onEditDiasParadoChange = {},
         onSalvarDados = {}, onMensagemConsumida = {}, onTentarDeNovo = {},
     )
 }

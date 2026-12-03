@@ -2,6 +2,7 @@
 <resources>
     <!-- Comuns -->
     <string name="comum_voltar">Voltar</string>
+    <string name="comum_mais">Mais</string>
     <string name="comum_cancelar">Cancelar</string>
     <string name="comum_salvar">Salvar</string>
     <string name="comum_excluir">Excluir</string>

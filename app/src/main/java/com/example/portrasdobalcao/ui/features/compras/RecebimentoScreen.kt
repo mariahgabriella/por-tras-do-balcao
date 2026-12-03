@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -23,7 +23,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.CampoDinheiro
+import com.example.portrasdobalcao.ui.components.EstadoVazio
+import com.example.portrasdobalcao.ui.components.FotoDoProduto
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.MenuOpcoes
@@ -47,6 +52,19 @@ fun RecebimentoScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { BarraTopo(titulo = stringResource(R.string.recebimento_titulo), onVoltar = onVoltar) },
     ) { padding ->
+        if (estado.carregando || estado.erroCarregar) {
+            val modificador = Modifier.padding(padding)
+            if (estado.erroCarregar) {
+                EstadoErro(stringResource(R.string.comum_erro_carregar), onTentarDeNovo, modificador)
+            } else {
+                EstadoCarregando(modificador)
+            }
+            return@Scaffold
+        }
+        if (estado.pedido == null) {
+            EstadoVazio(stringResource(R.string.pedido_nao_encontrado), Modifier.padding(padding))
+            return@Scaffold
+        }
         Column(
             Modifier
                 .padding(padding)
@@ -56,6 +74,7 @@ fun RecebimentoScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text(stringResource(R.string.recebimento_frase), color = MaterialTheme.colorScheme.onSurfaceVariant)
             CampoComRotulo(
                 rotulo = stringResource(R.string.recebimento_nota),
                 valor = estado.numeroNota,
@@ -67,24 +86,28 @@ fun RecebimentoScreen(
                 selecionado = estado.localId,
                 onSelecionar = onLocalChange,
             )
-            estado.linhas.forEach { Linha(it, onLinhaChange) }
-            estado.erro?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            Button(
-                onClick = onConfirmar,
-                enabled = estado.pedido != null && !estado.concluido,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.recebimento_confirmar))
+            estado.linhas.forEach { linha ->
+                Linha(linha, estado.produtos.firstOrNull { it.id == linha.produtoId }, onLinhaChange)
             }
+            estado.erro?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            BotaoPrimario(
+                texto = stringResource(R.string.recebimento_confirmar),
+                onClick = onConfirmar,
+                enabled = !estado.concluido,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
 
 @Composable
-private fun Linha(linha: LinhaRecebimento, onChange: (LinhaRecebimento) -> Unit) {
+private fun Linha(linha: LinhaRecebimento, produto: Produto?, onChange: (LinhaRecebimento) -> Unit) {
     CartaoApp(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Text(linha.nome, style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (produto != null) FotoDoProduto(produto, Modifier.size(48.dp))
+                Text(linha.nome, style = MaterialTheme.typography.titleMedium)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CampoComRotulo(
                     rotulo = stringResource(R.string.recebimento_quantidade),
@@ -93,12 +116,11 @@ private fun Linha(linha: LinhaRecebimento, onChange: (LinhaRecebimento) -> Unit)
                     modifier = Modifier.weight(1f),
                     teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.pedido_custo),
+                CampoDinheiro(
                     valor = linha.custo,
                     onValorChange = { onChange(linha.copy(custo = it)) },
+                    rotulo = stringResource(R.string.pedido_custo),
                     modifier = Modifier.weight(1f),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

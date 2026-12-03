@@ -10,10 +10,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,9 +31,34 @@ import com.example.portrasdobalcao.ui.UiState
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.EstadoTela
-import com.example.portrasdobalcao.ui.components.MenuOpcoes
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoSecundario
 import com.example.portrasdobalcao.util.formatarCentavos
 import com.example.portrasdobalcao.util.formatarDataHora
+
+// "Novo pedido": o botão abre a lista de fornecedores, e escolher um já abre o pedido.
+@Composable
+private fun BotaoNovoPedido(fornecedores: List<Pair<String, String>>, onNovo: (String) -> Unit) {
+    var aberto by rememberSaveable { mutableStateOf(false) }
+    Box {
+        BotaoPrimario(
+            stringResource(R.string.compras_novo_pedido),
+            { aberto = true },
+            Modifier.fillMaxWidth(),
+            icone = Icons.Default.Add,
+        )
+        DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.compras_novo), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                onClick = {},
+                enabled = false,
+            )
+            fornecedores.forEach { (id, nome) ->
+                DropdownMenuItem(text = { Text(nome) }, onClick = { aberto = false; onNovo(id) })
+            }
+        }
+    }
+}
 
 @get:StringRes
 val StatusPedido.rotulo: Int
@@ -67,22 +100,14 @@ fun ComprasScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
-                    OutlinedButton(onClick = onReposicao, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.reposicao_titulo))
-                    }
-                }
-                item {
                     if (ativos.isEmpty()) {
                         Text(stringResource(R.string.compras_sem_fornecedor))
                     } else {
-                        // Escolher o fornecedor já abre o pedido novo.
-                        MenuOpcoes(
-                            rotulo = stringResource(R.string.compras_novo),
-                            opcoes = ativos.map { it.id to it.nome },
-                            selecionado = null,
-                            onSelecionar = onNovo,
-                        )
+                        BotaoNovoPedido(ativos.map { it.id to it.nome }, onNovo)
                     }
+                }
+                item {
+                    BotaoSecundario(stringResource(R.string.reposicao_titulo), onReposicao, Modifier.fillMaxWidth())
                 }
                 if (lista.pedidos.isEmpty()) {
                     item { Text(stringResource(R.string.compras_vazio)) }

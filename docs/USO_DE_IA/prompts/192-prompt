@@ -1,0 +1,3 @@
+# Prompt 192 — ui/features/compras/PedidoScreen.kt
+
+Refaz as telas de Compras: botão Novo pedido à vista, frase no topo de O que comprar e do Receber, foto nos itens, uma ação principal por pedido com o resto em Mais, confirmação para cancelar e aviso quando o pedido não existe.

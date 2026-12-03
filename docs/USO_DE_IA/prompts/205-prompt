@@ -1,0 +1,3 @@
+# Prompt 205 — ui/features/principal/ProdutoViewModel.kt
+
+Mostrar de novo um produto oculto precisa conferir se o SKU e o código de barras ainda estão livres, para não criar duplicata.
