@@ -3,6 +3,8 @@ package com.example.portrasdobalcao.ui.navigation
 sealed class NavTarget(val route: String) {
     data object Splash : NavTarget("splash")
     data object Login : NavTarget("login")
+    data object SemLoja : NavTarget("sem_loja")
+    data object Equipe : NavTarget("equipe")
     data object Principal : NavTarget("principal")
     data object ProdutoNovo : NavTarget("produto/novo")
     data object ProdutoEditar : NavTarget("produto/{id}") {

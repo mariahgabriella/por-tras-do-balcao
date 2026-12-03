@@ -1,11 +1,5 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,15 +16,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,84 +38,64 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.data.local.TemaApp
+import com.example.portrasdobalcao.domain.model.Papel
+import com.example.portrasdobalcao.domain.podeEditarLoja
+import com.example.portrasdobalcao.domain.podeGerirEquipe
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.DivisorFino
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
 import com.example.portrasdobalcao.ui.components.TituloSecao
+import com.example.portrasdobalcao.ui.components.rotulo
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 import com.example.portrasdobalcao.util.formatarMoeda
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
+// Desenha o Perfil; o que cada pessoa vê depende do papel.
 @Composable
 fun PerfilScreen(
     estado: PerfilUiState,
-    onFotoEscolhida: (Uri) -> Unit,
     onTemaChange: (TemaApp) -> Unit,
     onAbrirEditarDados: () -> Unit,
-    onAbrirAlterarSenha: () -> Unit,
+    onAbrirEquipe: () -> Unit,
     onAbrirSobre: () -> Unit,
+    mostrarImportacao: Boolean,
+    onImportar: () -> Unit,
     onPedirSair: () -> Unit,
     onConfirmarSair: () -> Unit,
     onFecharDialogo: () -> Unit,
     onEditNomeLojaChange: (String) -> Unit,
-    onEditGestorChange: (String) -> Unit,
     onEditCategoriaChange: (String) -> Unit,
     onSalvarDados: () -> Unit,
-    onSenhaAtualChange: (String) -> Unit,
-    onSenhaNovaChange: (String) -> Unit,
-    onSenhaConfirmarChange: (String) -> Unit,
-    onSalvarSenha: () -> Unit,
     onMensagemConsumida: () -> Unit,
-    onIrParaLogin: () -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val contexto = LocalContext.current
-    val irParaLogin by rememberUpdatedState(onIrParaLogin)
-
-    LaunchedEffect(estado.irParaLogin) {
-        if (estado.irParaLogin) irParaLogin()
-    }
 
     LaunchedEffect(estado.mensagem) {
         val mensagem = estado.mensagem ?: return@LaunchedEffect
         val texto = when (mensagem) {
             MensagemPerfil.DADOS_SALVOS -> contexto.getString(R.string.perfil_dados_salvos)
-            MensagemPerfil.SENHA_ALTERADA -> contexto.getString(R.string.perfil_senha_alterada)
             MensagemPerfil.ERRO_SALVAR -> contexto.getString(R.string.perfil_erro_salvar)
-            MensagemPerfil.ERRO_FOTO -> contexto.getString(R.string.perfil_erro_foto)
         }
         snackbarHostState.showSnackbar(texto)
         onMensagemConsumida()
-    }
-
-    val seletorFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) onFotoEscolhida(uri)
     }
 
     Scaffold(
@@ -155,19 +128,12 @@ fun PerfilScreen(
             ) {
                 // Cabeçalho
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Avatar(
-                        fotoPath = usuario.fotoPath,
-                        iniciais = usuario.iniciais,
-                        onClick = {
-                            seletorFoto.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
-                    )
+                    Avatar(usuario.iniciais)
                     Spacer(Modifier.height(12.dp))
                     Text(usuario.nomeLoja, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     Text(
-                        "${usuario.nomeGestor} · ${usuario.categoria}",
+                        "${usuario.nomeUsuario} · ${usuario.categoria} · ${stringResource(estado.papel.rotulo)}",
+                        textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -189,27 +155,35 @@ fun PerfilScreen(
                                 fontWeight = FontWeight.ExtraBold,
                             )
                         }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.perfil_resumo_investido),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                formatarMoeda(estado.totalInvestido),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
+                        if (estado.papel.podeVerCusto()) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.perfil_resumo_investido),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    formatarMoeda(estado.totalInvestido),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_conta))
-                CartaoApp(Modifier.fillMaxWidth()) {
-                    LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
-                    DivisorFino()
-                    LinhaMenu(Icons.Outlined.VpnKey, stringResource(R.string.perfil_alterar_senha), onAbrirAlterarSenha)
+                if (estado.papel.podeEditarLoja() || estado.papel.podeGerirEquipe()) {
+                    Spacer(Modifier.height(20.dp))
+                    TituloSecao(stringResource(R.string.perfil_secao_conta))
+                    CartaoApp(Modifier.fillMaxWidth()) {
+                        if (estado.papel.podeEditarLoja()) {
+                            LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
+                        }
+                        if (estado.papel.podeGerirEquipe()) {
+                            DivisorFino()
+                            LinhaMenu(Icons.Outlined.Group, stringResource(R.string.equipe_titulo), onAbrirEquipe)
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(20.dp))
@@ -227,6 +201,10 @@ fun PerfilScreen(
                 Spacer(Modifier.height(20.dp))
                 TituloSecao(stringResource(R.string.perfil_secao_app))
                 CartaoApp(Modifier.fillMaxWidth()) {
+                    if (mostrarImportacao) {
+                        LinhaMenu(Icons.Outlined.Download, stringResource(R.string.importacao_menu), onImportar)
+                        DivisorFino()
+                    }
                     LinhaMenu(Icons.Outlined.Info, stringResource(R.string.perfil_sobre), onAbrirSobre)
                 }
 
@@ -267,92 +245,28 @@ fun PerfilScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     CampoComRotulo(
-                        rotulo = stringResource(R.string.login_nome_loja),
+                        rotulo = stringResource(R.string.loja_nome),
                         valor = estado.editNomeLoja,
                         onValorChange = onEditNomeLojaChange,
-                        isError = estado.erroNomeLoja != null,
-                        mensagemErro = mensagemDe(estado.erroNomeLoja),
+                        isError = estado.nomeLojaVazio,
+                        mensagemErro = if (estado.nomeLojaVazio) stringResource(R.string.comum_campo_vazio) else null,
                     )
                     Spacer(Modifier.height(12.dp))
                     CampoComRotulo(
-                        rotulo = stringResource(R.string.login_nome_gestor),
-                        valor = estado.editGestor,
-                        onValorChange = onEditGestorChange,
-                        isError = estado.erroGestor != null,
-                        mensagemErro = mensagemDe(estado.erroGestor),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.login_categoria),
+                        rotulo = stringResource(R.string.loja_categoria),
                         valor = estado.editCategoria,
                         onValorChange = onEditCategoriaChange,
-                        isError = estado.erroCategoria != null,
-                        mensagemErro = mensagemDe(estado.erroCategoria),
+                        isError = estado.categoriaVazia,
+                        mensagemErro = if (estado.categoriaVazia) stringResource(R.string.comum_campo_vazio) else null,
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = onSalvarDados, enabled = !estado.salvando) {
-                    Text(stringResource(R.string.comum_salvar))
-                }
-            },
-            dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
-        )
-
-        DialogoPerfil.ALTERAR_SENHA -> AlertDialog(
-            onDismissRequest = onFecharDialogo,
-            title = { Text(stringResource(R.string.perfil_alterar_senha)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_atual),
-                        valor = estado.senhaAtual,
-                        onValorChange = onSenhaAtualChange,
-                        isError = estado.erroSenhaAtual != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaAtual),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_nova),
-                        valor = estado.senhaNova,
-                        onValorChange = onSenhaNovaChange,
-                        isError = estado.erroSenhaNova != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaNova),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_confirmar),
-                        valor = estado.senhaConfirmar,
-                        onValorChange = onSenhaConfirmarChange,
-                        isError = estado.erroSenhaConfirmar != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaConfirmar),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onSalvarSenha, enabled = !estado.salvando) {
-                    Text(stringResource(R.string.comum_salvar))
-                }
+                TextButton(onClick = onSalvarDados) { Text(stringResource(R.string.comum_salvar)) }
             },
             dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
         )
     }
-}
-
-@Composable
-private fun mensagemDe(erro: ErroPerfil?): String? = when (erro) {
-    null -> null
-    ErroPerfil.VAZIO -> stringResource(R.string.comum_campo_vazio)
-    ErroPerfil.LOJA_DUPLICADA -> stringResource(R.string.comum_erro_loja_duplicada)
-    ErroPerfil.SENHA_CURTA -> stringResource(R.string.comum_erro_senha_curta)
-    ErroPerfil.SENHA_ATUAL_INCORRETA -> stringResource(R.string.perfil_erro_senha_atual)
-    ErroPerfil.CONFIRMACAO_DIFERENTE -> stringResource(R.string.perfil_erro_confirmacao)
 }
 
 @Composable
@@ -375,71 +289,29 @@ private fun LinhaMenu(icone: ImageVector, texto: String, onClick: () -> Unit) {
     }
 }
 
-/** Foto de perfil; sem foto, mostra as iniciais sobre a cor primária. */
+// Iniciais da loja sobre a cor primária.
 @Composable
-private fun Avatar(fotoPath: String?, iniciais: String, onClick: () -> Unit) {
-    val imagem by produceState<ImageBitmap?>(initialValue = null, fotoPath) {
-        value = if (fotoPath.isNullOrBlank()) null else withContext(Dispatchers.IO) { carregarBitmap(fotoPath) }
+private fun Avatar(iniciais: String) {
+    Box(
+        Modifier
+            .size(96.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            iniciais,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
     }
-
-    Box(Modifier.size(96.dp)) {
-        Box(
-            Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            val bitmap = imagem
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Text(
-                    iniciais,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        }
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .size(30.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.tertiary)
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Default.CameraAlt,
-                contentDescription = stringResource(R.string.perfil_trocar_foto),
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onTertiary,
-            )
-        }
-    }
-}
-
-/** Lê a imagem já reduzida (no máximo ~1024px) para não estourar a memória. */
-private fun carregarBitmap(caminho: String, maxLado: Int = 512): ImageBitmap? {
-    val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(caminho, limites)
-    var amostra = 1
-    while (limites.outWidth / amostra > maxLado * 2 || limites.outHeight / amostra > maxLado * 2) amostra *= 2
-    val opcoes = BitmapFactory.Options().apply { inSampleSize = amostra }
-    return BitmapFactory.decodeFile(caminho, opcoes)?.asImageBitmap()
 }
 
 private val estadoPreview = PerfilUiState(
     carregando = false,
     usuario = UsuarioUi("HangHigh", "Nico Bellic", "Roupas", null),
+    papel = Papel.DONO,
     totalProdutos = 1,
     totalInvestido = 200.0,
 )
@@ -448,11 +320,9 @@ private val estadoPreview = PerfilUiState(
 private fun PerfilPreviewConteudo() {
     PerfilScreen(
         estado = estadoPreview,
-        onFotoEscolhida = {}, onTemaChange = {}, onAbrirEditarDados = {}, onAbrirAlterarSenha = {},
-        onAbrirSobre = {}, onPedirSair = {}, onConfirmarSair = {}, onFecharDialogo = {},
-        onEditNomeLojaChange = {}, onEditGestorChange = {}, onEditCategoriaChange = {}, onSalvarDados = {},
-        onSenhaAtualChange = {}, onSenhaNovaChange = {}, onSenhaConfirmarChange = {}, onSalvarSenha = {},
-        onMensagemConsumida = {}, onIrParaLogin = {}, onTentarDeNovo = {},
+        onTemaChange = {}, onAbrirEditarDados = {}, onAbrirEquipe = {}, onAbrirSobre = {}, mostrarImportacao = false, onImportar = {}, onPedirSair = {},
+        onConfirmarSair = {}, onFecharDialogo = {}, onEditNomeLojaChange = {}, onEditCategoriaChange = {},
+        onSalvarDados = {}, onMensagemConsumida = {}, onTentarDeNovo = {},
     )
 }
 

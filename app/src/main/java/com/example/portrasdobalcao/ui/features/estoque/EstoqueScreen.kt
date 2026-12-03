@@ -4,11 +4,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.*
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -25,18 +27,15 @@ import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.model.ResultadoOperacao
 import com.example.portrasdobalcao.model.TipoMovimentacao
 import com.example.portrasdobalcao.ui.UiState
+import com.example.portrasdobalcao.ui.mensagemRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EstoqueScreen(
     estado: EstoqueUiState,
-    onFiltroBaixoChange: (Boolean) -> Unit,
-    onItemClick: (ProdutoItem) -> Unit,
-    onFecharMovimentacao: () -> Unit,
-    onTipoChange: (TipoMovimentacao) -> Unit,
-    onQuantidadeChange: (String) -> Unit,
-    onConfirmar: () -> Unit,
-    onResultadoConsumido: () -> Unit,
+    avisos: SnackbarHostState,
+    onFiltrosChange: (FiltrosEstoque) -> Unit,
+    onItemClick: (ItemEstoque) -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -55,7 +54,8 @@ fun EstoqueScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(avisos) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.titulo_estoque)) },
@@ -88,7 +88,7 @@ fun EstoqueScreen(
 
                 is UiState.Erro -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(atual.mensagem)
+                        Text(stringResource(atual.erro.mensagemRes()))
                         Spacer(Modifier.height(8.dp))
                         Button(onClick = onTentarDeNovo) { Text("Tentar de novo") }
                     }

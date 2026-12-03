@@ -7,6 +7,7 @@ import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.model.ResultadoOperacao
 import com.example.portrasdobalcao.model.TipoMovimentacao
 import com.example.portrasdobalcao.ui.UiState
+import com.example.portrasdobalcao.ui.erroDeLeitura
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 // O que faz: guarda o estado da tela de estoque, usando os 4 estados do UiState pra carregamento.
 // Por que existe: reaproveita o mesmo UiState da tela Principal, em vez de manter dois padrões diferentes no app.
@@ -60,10 +60,8 @@ class EstoqueViewModel(private val repo: ProdutoRepository) : ViewModel() {
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
-                _estado.update { it.copy(tela = UiState.Erro("Sem conexão. Verifique a internet e tente novamente.")) }
             } catch (e: Exception) {
-                _estado.update { it.copy(tela = UiState.Erro("Não foi possível carregar os dados.")) }
+                _estado.update { it.copy(tela = UiState.Erro(erroDeLeitura(e))) }
             }
         }
     }

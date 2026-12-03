@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Importação da v1.0 -->
+    <string name="importacao_titulo">Importar dados antigos</string>
+    <string name="importacao_pergunta">Encontramos %1$d produtos da versão anterior. Importar para esta loja?</string>
+    <string name="importacao_importar">Importar</string>
+    <string name="importacao_agora_nao">Agora não</string>
+    <string name="importacao_concluida">Importação concluída: %1$d produtos.</string>
+    <string name="importacao_erro">Não foi possível importar. Tente novamente.</string>
+    <string name="importacao_menu">Importar dados da versão anterior</string>
+</resources>

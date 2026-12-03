@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.ui.UiState
+import com.example.portrasdobalcao.ui.mensagemRes
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
@@ -147,7 +148,7 @@ fun PrincipalScreen(
                         Modifier.align(Alignment.Center),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(atual.mensagem, textAlign = TextAlign.Center)
+                        Text(stringResource(atual.erro.mensagemRes()), textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
                     }

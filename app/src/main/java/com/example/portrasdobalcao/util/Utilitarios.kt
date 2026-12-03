@@ -2,20 +2,11 @@ package com.example.portrasdobalcao.util
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import java.text.NumberFormat
-import java.text.Normalizer
-import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Formata um valor em reais, ex.: 35.0 -> "R$ 35,00". */
 fun formatarMoeda(valor: Double): String =
     NumberFormat.getCurrencyInstance(Locale("pt", "BR")).format(valor)
-
-/** Minúsculas e sem acentos, usado na busca por nome. */
-fun String.semAcentoMinusculo(): String =
-    Normalizer.normalize(this, Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
-        .lowercase()
 
 /** Executa uma operação de banco sem deixar a exceção derrubar o app. */
 suspend fun <T> operacaoSegura(bloco: suspend () -> T): Result<T> =

@@ -49,8 +49,11 @@ import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 @Composable
 fun ProdutoFormScreen(
     estado: ProdutoFormUiState,
-    onCampoChange: (CampoForm, String) -> Unit,
-    onCampoPerdeuFoco: (CampoForm) -> Unit,
+    avisos: SnackbarHostState,
+    onCamposChange: (CamposProduto) -> Unit,
+    onNovaCategoriaChange: (String?) -> Unit,
+    onConfirmarNovaCategoria: () -> Unit,
+    onFotoEscolhida: (String) -> Unit,
     onSalvar: () -> Unit,
     onCancelar: () -> Unit,
     onPedirExclusao: () -> Unit,
@@ -79,6 +82,7 @@ fun ProdutoFormScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(avisos) },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             BarraTopo(
