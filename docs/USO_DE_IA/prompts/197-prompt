@@ -1,0 +1,3 @@
+# Prompt 197 — docs/checklist-final.md
+
+Fecha o redesenho com a verificação final e um checklist. Roda assembleDebug e lintDebug, confere as regras do CLAUDE.md por busca no código (Firebase fora de data, dinheiro, escrita sem await, segredos) e junta num arquivo o que ainda precisa de teste em aparelho.

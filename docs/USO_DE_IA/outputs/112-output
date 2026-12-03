@@ -1,0 +1,7 @@
+# Saída 112 — ui/features/estoque/EstoqueScreen.kt
+
+- Prompt correspondente: Prompt 112
+- Membro: Ian
+- ID do plano: F5-3
+
+Mostro o saldo do local escolhido ou o total. O produto pai fica de fora porque não tem estoque.

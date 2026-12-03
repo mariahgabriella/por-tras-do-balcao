@@ -1,223 +1,151 @@
 package com.example.portrasdobalcao.ui.features.estoque
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.model.ProdutoItem
-import com.example.portrasdobalcao.model.ResultadoOperacao
-import com.example.portrasdobalcao.model.TipoMovimentacao
-import com.example.portrasdobalcao.ui.UiState
+import com.example.portrasdobalcao.domain.podeGerirCatalogo
+import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoEscanear
+import com.example.portrasdobalcao.ui.components.CartaoApp
+import com.example.portrasdobalcao.ui.components.EstadoTela
+import com.example.portrasdobalcao.ui.components.MenuOpcoes
+import com.example.portrasdobalcao.ui.components.SeloStatus
+import com.example.portrasdobalcao.ui.components.rotulo
 
-@OptIn(ExperimentalMaterial3Api::class)
+/*
+ * O que faz: mostra o saldo de cada produto, por local ou no total.
+ * Por que existe: é a aba Estoque.
+ * O que quebra se sumir: não há onde consultar nem movimentar o estoque.
+ */
 @Composable
 fun EstoqueScreen(
     estado: EstoqueUiState,
-    onFiltroBaixoChange: (Boolean) -> Unit,
-    onItemClick: (ProdutoItem) -> Unit,
-    onFecharMovimentacao: () -> Unit,
-    onTipoChange: (TipoMovimentacao) -> Unit,
-    onQuantidadeChange: (String) -> Unit,
-    onConfirmar: () -> Unit,
-    onResultadoConsumido: () -> Unit,
+    onFiltrosChange: (FiltrosEstoque) -> Unit,
+    onItemClick: (ItemEstoque) -> Unit,
+    onHistorico: () -> Unit,
+    onInventario: () -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(estado.resultado) {
-        val res = estado.resultado ?: return@LaunchedEffect
-        val msg = when (res) {
-            ResultadoOperacao.Sucesso -> context.getString(R.string.movimentacao_sucesso)
-            ResultadoOperacao.QuantidadeInvalida -> context.getString(R.string.quantidade_invalida)
-            is ResultadoOperacao.EstoqueInsuficiente -> context.getString(R.string.erro_estoque_insuficiente)
-            ResultadoOperacao.Erro -> "Erro ao realizar operação"
-        }
-        snackbarHostState.showSnackbar(msg)
-        onResultadoConsumido()
-    }
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.titulo_estoque)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            BarraTopo(
+                titulo = stringResource(R.string.titulo_estoque),
+                acoes = {
+                    // Inventário é só para quem gere o catálogo.
+                    if (estado.papel.podeGerirCatalogo()) {
+                        IconButton(onClick = onInventario) {
+                            Icon(Icons.Outlined.Checklist, stringResource(R.string.inventario_titulo))
+                        }
+                    }
+                    IconButton(onClick = onHistorico) {
+                        Icon(Icons.Outlined.History, stringResource(R.string.historico_titulo))
+                    }
+                    BotaoEscanear { onFiltrosChange(estado.filtros.copy(codigo = it)) }
+                },
             )
-        }
+        },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = estado.filtroApenasBaixo,
-                    onCheckedChange = onFiltroBaixoChange
-                )
-                Text("Ver apenas estoque baixo", modifier = Modifier.clickable { onFiltroBaixoChange(!estado.filtroApenasBaixo) })
-            }
-
-            // O que faz: desenha a tela de estoque de acordo com o UiState atual.
-            // Por que existe: cada estado precisa de um desenho diferente, e o estoque baixo precisa de um filtro por cima.
-            // O que quebra se sumir: a tela volta a decidir o que desenhar com if/else soltos, sem o compilador avisar se esquecer um caso.
-            when (val atual = estado.tela) {
-                is UiState.Carregando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            Filtros(estado, onFiltrosChange)
+            EstadoTela(
+                estado = estado.tela,
+                textoVazio = stringResource(R.string.estoque_vazio),
+                onTentarDeNovo = onTentarDeNovo,
+            ) { itens ->
+                if (itens.isEmpty()) {
+                    Text(stringResource(R.string.estoque_sem_resultado), Modifier.padding(24.dp))
                 }
-
-                is UiState.Erro -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(atual.mensagem)
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = onTentarDeNovo) { Text("Tentar de novo") }
-                    }
-                }
-
-                is UiState.Vazio -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum produto encontrado.")
-                }
-
-                is UiState.Sucesso -> {
-                    if (estado.listaFiltrada.isEmpty()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Nenhum produto encontrado.")
-                        }
-                    } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(estado.listaFiltrada) { item ->
-                                ItemEstoque(item = item, onClick = { onItemClick(item) })
-                            }
-                        }
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(itens, key = { it.produto.id }) { item ->
+                        LinhaEstoque(item, onClick = { onItemClick(item) })
                     }
                 }
             }
         }
     }
+}
 
-    if (estado.produtoEmMovimentacao != null) {
-        DialogoMovimentacao(
-            produto = estado.produtoEmMovimentacao,
-            tipo = estado.tipoMovimentacao,
-            quantidade = estado.quantidadeInput,
-            onTipoChange = onTipoChange,
-            onQuantidadeChange = onQuantidadeChange,
-            onFechar = onFecharMovimentacao,
-            onConfirmar = onConfirmar
-        )
+// Seletor de local (só com mais de um), estoque baixo e o código lido.
+@Composable
+private fun Filtros(estado: EstoqueUiState, onChange: (FiltrosEstoque) -> Unit) {
+    val filtros = estado.filtros
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        if (estado.locais.size > 1) {
+            val todos: String? = null
+            MenuOpcoes(
+                rotulo = stringResource(R.string.estoque_local),
+                opcoes = listOf(todos to stringResource(R.string.estoque_todos_locais)) +
+                    estado.locais.map { it.id as String? to it.nome },
+                selecionado = filtros.localId,
+                onSelecionar = { onChange(filtros.copy(localId = it)) },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = filtros.soEstoqueBaixo,
+                onClick = { onChange(filtros.copy(soEstoqueBaixo = !filtros.soEstoqueBaixo)) },
+                label = { Text(stringResource(R.string.estoque_so_baixo)) },
+            )
+            filtros.codigo?.let { codigo ->
+                // O "✕" não diz nada em voz alta.
+                val remover = stringResource(R.string.estoque_remover_codigo, codigo)
+                InputChip(
+                    modifier = Modifier.semantics { contentDescription = remover },
+                    selected = true,
+                    onClick = { onChange(filtros.copy(codigo = null)) },
+                    label = { Text(stringResource(R.string.estoque_codigo_lido, codigo)) },
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ItemEstoque(item: ProdutoItem, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+private fun LinhaEstoque(item: ItemEstoque, onClick: () -> Unit) {
+    val produto = item.produto
+    CartaoApp(Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(produto.nome, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = item.nome,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
+                    stringResource(R.string.estoque_minimo, produto.quantidadeMinima),
+                    style = MaterialTheme.typography.bodySmall,
                 )
-                if (item.estoqueBaixo) {
-                    Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFD32F2F))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        stringResource(R.string.estoque_baixo),
-                        color = Color(0xFFD32F2F),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
+                if (produto.estoqueBaixo) SeloStatus(com.example.portrasdobalcao.domain.model.StatusEstoque.ACABANDO)
             }
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Qtd. Atual: ${item.quantidade}", style = MaterialTheme.typography.bodyMedium)
-                Text("Mínimo: ${item.quantidadeMinima}", style = MaterialTheme.typography.bodySmall)
-            }
-            Spacer(Modifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = { item.progressoEstoque },
-                modifier = Modifier.fillMaxWidth(),
-                color = if (item.estoqueBaixo) Color(0xFFD32F2F) else MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            Text(
+                "${item.saldo} ${stringResource(produto.unidade.rotulo)}",
+                style = MaterialTheme.typography.titleLarge,
             )
         }
     }
-}
-
-@Composable
-private fun DialogoMovimentacao(
-    produto: ProdutoItem,
-    tipo: TipoMovimentacao,
-    quantidade: String,
-    onTipoChange: (TipoMovimentacao) -> Unit,
-    onQuantidadeChange: (String) -> Unit,
-    onFechar: () -> Unit,
-    onConfirmar: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onFechar,
-        title = { Text("Movimentar Estoque") },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(produto.nome, fontWeight = FontWeight.Bold)
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = tipo == TipoMovimentacao.ENTRADA,
-                        onClick = { onTipoChange(TipoMovimentacao.ENTRADA) },
-                        label = { Text("Entrada") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = tipo == TipoMovimentacao.SAIDA,
-                        onClick = { onTipoChange(TipoMovimentacao.SAIDA) },
-                        label = { Text("Saída") },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                OutlinedTextField(
-                    value = quantidade,
-                    onValueChange = onQuantidadeChange,
-                    label = { Text("Quantidade") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = onConfirmar, enabled = quantidade.isNotBlank()) {
-                Text("Confirmar")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onFechar) {
-                Text("Cancelar")
-            }
-        }
-    )
 }

@@ -30,7 +30,20 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = BalcaoCream,
     surfaceVariant = BalcaoDarkSurface,
     onSurfaceVariant = BalcaoDarkMutedText,
-    outlineVariant = BalcaoDarkOutline
+    outline = BalcaoDarkBorder,
+    outlineVariant = BalcaoDarkOutline,
+    error = PerigoEscuro,
+    onError = Color(0xFF690005),
+    errorContainer = PerigoContainerEscuro,
+    onErrorContainer = SobrePerigoContainerEscuro,
+    surfaceContainerLowest = BalcaoPlum,
+    surfaceContainerLow = BalcaoPlum,
+    surfaceContainer = BalcaoDarkSurface,
+    surfaceContainerHigh = BalcaoDarkSurface,
+    surfaceContainerHighest = BalcaoDarkSurfaceHigh,
+    inverseSurface = BalcaoCream,
+    inverseOnSurface = BalcaoPlum,
+    inversePrimary = BalcaoPlum,
 )
 
 // Esquema claro da marca: fundo creme, texto ameixa e destaques amarelos.
@@ -53,7 +66,20 @@ private val LightColorScheme = lightColorScheme(
     onSurface = BalcaoPlum,
     surfaceVariant = BalcaoLightSurface,
     onSurfaceVariant = BalcaoMutedText,
-    outlineVariant = BalcaoLightOutline
+    outline = BalcaoLightBorder,
+    outlineVariant = BalcaoLightOutline,
+    error = PerigoClaro,
+    onError = Color.White,
+    errorContainer = PerigoContainerClaro,
+    onErrorContainer = SobrePerigoContainerClaro,
+    surfaceContainerLowest = BalcaoCream,
+    surfaceContainerLow = BalcaoCream,
+    surfaceContainer = BalcaoLightSurface,
+    surfaceContainerHigh = BalcaoLightSurface,
+    surfaceContainerHighest = BalcaoLightSurfaceHigh,
+    inverseSurface = BalcaoPlum,
+    inverseOnSurface = BalcaoCream,
+    inversePrimary = BalcaoYellow,
 )
 
 // Tema do app. dynamicColor fica desligado por padrão para que as cores do papel de parede

@@ -4,11 +4,14 @@
 
 package com.example.portrasdobalcao.ui
 
-import com.example.portrasdobalcao.model.ProdutoItem
+import androidx.annotation.StringRes
+import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.domain.ErroApp
+import java.io.IOException
 
-sealed interface UiState {
-    data object Carregando : UiState
-    data object Vazio : UiState
-    data class Erro(val mensagem: String) : UiState
-    data class Sucesso(val itens: List<ProdutoItem>) : UiState
+sealed interface UiState<out T> {
+    data object Carregando : UiState<Nothing>
+    data object Vazio : UiState<Nothing>
+    data class Erro(val erro: ErroApp) : UiState<Nothing>
+    data class Sucesso<T>(val itens: T) : UiState<T>
 }

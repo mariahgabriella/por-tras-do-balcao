@@ -1,0 +1,3 @@
+# Prompt 184 — ui/features/produto/ProdutoFormScreen.kt
+
+Refaz o cadastro e a edição de produto em seções: Básico, Preços, Estoque e Mais opções, com o Salvar fixo embaixo. Ao sair com alterações não salvas, pergunta antes de descartar.

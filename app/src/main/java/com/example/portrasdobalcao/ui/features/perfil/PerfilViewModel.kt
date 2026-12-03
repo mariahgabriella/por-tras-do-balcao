@@ -4,11 +4,17 @@ import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.data.local.TemaApp
-import com.example.portrasdobalcao.data.local.TemaPreferences
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
-import com.example.portrasdobalcao.data.repository.UsuarioRepository
-import com.example.portrasdobalcao.data.local.SessaoManager
+import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
+import com.example.portrasdobalcao.data.firebase.LojaRepository
+import com.example.portrasdobalcao.data.firebase.SessaoRepository
+import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
+import com.example.portrasdobalcao.data.prefs.TemaApp
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.semAgrupadores
+import com.example.portrasdobalcao.domain.Resultado
+import com.example.portrasdobalcao.domain.model.EstadoSessao
+import com.example.portrasdobalcao.ui.esperarLoja
+import com.example.portrasdobalcao.domain.model.Papel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,12 +91,22 @@ class PerfilViewModel(
         if (usuarioId != null) observar(usuarioId)
     }
 
-    private fun observar(id: Long) {
+    // Quem está logado e em qual loja; null durante a saída.
+    private fun sessaoAtual() = sessao.estado.value as? EstadoSessao.ComLoja
+
+    // Espera a sessão trazer a loja (até 10 s) e então observa os dados; sem loja, mostra o erro.
+    private fun observar() {
         job?.cancel()
         _estado.update { it.copy(carregando = true, erro = false) }
         job = viewModelScope.launch {
-            combine(usuarioRepo.observarPorId(id), produtoRepo.observarItens()) { usuario, itens ->
-                usuario to itens
+            val atual = sessao.esperarLoja()
+            if (atual == null) {
+                _estado.update { it.copy(carregando = false, erro = true) }
+                return@launch
+            }
+            _estado.update { it.copy(papel = atual.papel) }
+            combine(lojas.observar(atual.lojaId), produtoRepo.observarAtivos(atual.lojaId)) { loja, itens ->
+                loja to semAgrupadores(itens)
             }
                 .catch { _estado.update { s -> s.copy(carregando = false, erro = true) } }
                 .collect { (usuario, itens) ->

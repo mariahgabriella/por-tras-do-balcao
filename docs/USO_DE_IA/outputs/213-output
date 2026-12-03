@@ -1,0 +1,7 @@
+# Saída 213 — docs/USO_DE_IA/INDICE.md
+
+- Prompt correspondente: Prompt 213
+- Membro: Ian
+- ID do plano: Q4-2 (proposto)
+
+Li o título de cada `prompts/NN-prompt` e o campo Membro de cada `outputs/NN-output` e acrescentei ao `INDICE.md` as linhas que faltavam (47 a 64 e 68 a 213), no mesmo formato da tabela, com Ferramenta, Data no Git e os links em branco. Os registros 47 a 50 têm nomes e formato fora do padrão; entraram como "registro antigo" com membro "a confirmar", porque não consegui saber quem os fez e a regra manda perguntar. Não mexi nas linhas antigas, que ainda trazem a ferramenta informada pelo grupo. Escrevi no topo do índice o que mudou nessas linhas novas.

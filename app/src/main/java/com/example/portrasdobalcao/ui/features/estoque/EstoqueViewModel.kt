@@ -2,109 +2,91 @@ package com.example.portrasdobalcao.ui.features.estoque
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
-import com.example.portrasdobalcao.model.ProdutoItem
-import com.example.portrasdobalcao.model.ResultadoOperacao
-import com.example.portrasdobalcao.model.TipoMovimentacao
+import com.example.portrasdobalcao.data.firebase.SessaoRepository
+import com.example.portrasdobalcao.domain.model.Local
+import com.example.portrasdobalcao.domain.model.Papel
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.domain.repository.LocalRepository
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.semAgrupadores
 import com.example.portrasdobalcao.ui.UiState
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
+import com.example.portrasdobalcao.ui.observarDaLoja
+import com.example.portrasdobalcao.util.normalizar
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import java.io.IOException
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
-// O que faz: guarda o estado da tela de estoque, usando os 4 estados do UiState pra carregamento.
-// Por que existe: reaproveita o mesmo UiState da tela Principal, em vez de manter dois padrões diferentes no app.
-// O que quebra se sumir: a tela volta a usar carregando/erro soltos, sem a checagem do compilador.
+// Um produto e o saldo mostrado: do local escolhido ou o total.
+data class ItemEstoque(val produto: Produto, val saldo: Int)
+
+// O que foi escolhido na tela.
+data class FiltrosEstoque(
+    val localId: String? = null,
+    val soEstoqueBaixo: Boolean = false,
+    // Preenchido pelo leitor de código de barras.
+    val codigo: String? = null,
+)
+
 data class EstoqueUiState(
-    val tela: UiState = UiState.Carregando,
-    val filtroApenasBaixo: Boolean = false,
-    /** ID do produto que está sendo movimentado no diálogo. */
-    val produtoEmMovimentacao: ProdutoItem? = null,
-    val tipoMovimentacao: TipoMovimentacao = TipoMovimentacao.ENTRADA,
-    val quantidadeInput: String = "",
-    val resultado: ResultadoOperacao? = null,
-) {
-    val listaFiltrada: List<ProdutoItem>
-        get() {
-            val itens = (tela as? UiState.Sucesso)?.itens ?: return emptyList()
-            return if (filtroApenasBaixo) itens.filter { it.estoqueBaixo } else itens
-        }
-}
+    val tela: UiState<List<ItemEstoque>> = UiState.Carregando,
+    val locais: List<Local> = emptyList(),
+    val papel: Papel = Papel.FUNCIONARIO,
+    val filtros: FiltrosEstoque = FiltrosEstoque(),
+)
 
-class EstoqueViewModel(private val repo: ProdutoRepository) : ViewModel() {
-    private val _estado = MutableStateFlow(EstoqueUiState())
-    val estado: StateFlow<EstoqueUiState> = _estado.asStateFlow()
+private data class Dados(val papel: Papel, val produtos: List<Produto>, val locais: List<Local>)
 
-    private var job: Job? = null
+/*
+ * O que faz: monta a lista de saldos da aba Estoque.
+ * Por que existe: a tela só desenha o estado.
+ * O que quebra se sumir: a aba Estoque não abre.
+ */
+class EstoqueViewModel(
+    sessao: SessaoRepository,
+    produtos: ProdutoRepository,
+    locais: LocalRepository,
+) : ViewModel() {
+    private val tentativa = MutableStateFlow(0)
+    private val filtros = MutableStateFlow(FiltrosEstoque())
 
-    init {
-        carregar()
-    }
-
-    // O que faz: decide qual UiState mostrar na tela de estoque.
-    // Por que existe: segue o mesmo padrão de try/catch da tela Principal.
-    // O que quebra se sumir: a tela fica sem saber se está carregando, vazia, com erro ou com sucesso.
-    fun carregar() {
-        job?.cancel()
-        _estado.update { it.copy(tela = UiState.Carregando) }
-        job = viewModelScope.launch {
-            try {
-                repo.observarItens().collect { lista ->
-                    _estado.update {
-                        it.copy(tela = if (lista.isEmpty()) UiState.Vazio else UiState.Sucesso(lista))
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                _estado.update { it.copy(tela = UiState.Erro("Sem conexão. Verifique a internet e tente novamente.")) }
-            } catch (e: Exception) {
-                _estado.update { it.copy(tela = UiState.Erro("Não foi possível carregar os dados.")) }
-            }
+    private val dados = sessao.observarDaLoja(tentativa) { loja ->
+        combine(produtos.observarAtivos(loja.lojaId), locais.observar(loja.lojaId)) { lista, onde ->
+            // O produto que agrupa variações não tem estoque.
+            Dados(loja.papel, semAgrupadores(lista), onde)
         }
     }
 
-    fun onFiltroBaixoChange(apenasBaixo: Boolean) {
-        _estado.update { it.copy(filtroApenasBaixo = apenasBaixo) }
-    }
+    val estado: StateFlow<EstoqueUiState> = combine(dados, filtros, ::montar)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstoqueUiState())
 
-    fun abrirMovimentacao(produto: ProdutoItem) {
-        _estado.update { it.copy(produtoEmMovimentacao = produto, quantidadeInput = "", resultado = null) }
-    }
-
-    fun fecharMovimentacao() {
-        _estado.update { it.copy(produtoEmMovimentacao = null) }
-    }
-
-    fun onTipoChange(tipo: TipoMovimentacao) {
-        _estado.update { it.copy(tipoMovimentacao = tipo) }
-    }
-
-    fun onQuantidadeChange(valor: String) {
-        if (valor.all { it.isDigit() }) {
-            _estado.update { it.copy(quantidadeInput = valor) }
+    private fun montar(dados: UiState<Dados>, escolha: FiltrosEstoque): EstoqueUiState {
+        if (dados !is UiState.Sucesso) {
+            val outro: UiState<List<ItemEstoque>> = if (dados is UiState.Erro) dados else UiState.Carregando
+            return EstoqueUiState(tela = outro, filtros = escolha)
         }
+        val loja = dados.itens
+        // Um local removido deixa de valer como filtro.
+        val localId = escolha.localId?.takeIf { id -> loja.locais.any { it.id == id } }
+        val itens = loja.produtos
+            .filter { !escolha.soEstoqueBaixo || it.estoqueBaixo }
+            .filter { escolha.codigo == null || it.codigoBarras == escolha.codigo }
+            .sortedBy { normalizar(it.nome) }
+            .map { ItemEstoque(it, if (localId == null) it.quantidadeTotal else it.estoquePorLocal[localId] ?: 0) }
+        return EstoqueUiState(
+            tela = if (loja.produtos.isEmpty()) UiState.Vazio else UiState.Sucesso(itens),
+            locais = loja.locais,
+            papel = loja.papel,
+            filtros = escolha.copy(localId = localId),
+        )
     }
 
-    fun confirmar() {
-        val s = _estado.value
-        val produtoId = s.produtoEmMovimentacao?.id ?: return
-        val qtd = s.quantidadeInput.toIntOrNull() ?: 0
-
-        viewModelScope.launch {
-            val res = repo.movimentar(produtoId, s.tipoMovimentacao, qtd)
-            _estado.update { it.copy(resultado = res) }
-            if (res is ResultadoOperacao.Sucesso) {
-                fecharMovimentacao()
-            }
-        }
+    fun onFiltrosChange(novos: FiltrosEstoque) {
+        filtros.value = novos
     }
 
-    fun resultadoConsumido() {
-        _estado.update { it.copy(resultado = null) }
+    fun tentarDeNovo() {
+        tentativa.value++
     }
 }

@@ -1,0 +1,3 @@
+# Prompt 177 — ui/FluxoDaLoja.kt e os 7 ViewModels de sessão
+
+Troca a leitura única da sessão nos sete ViewModels (Perfil, formulário de produto, Vender, Movimentações, Pedido, Recebimento e Equipe) por uma espera com prazo de 10 segundos. Se a sessão não chegar, a tela mostra erro com Tentar de novo, em vez de ficar carregando para sempre.

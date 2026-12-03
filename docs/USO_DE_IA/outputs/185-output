@@ -1,0 +1,7 @@
+# Saída 185 — ui/features/produto/ProdutoDetalheScreen.kt
+
+- Prompt correspondente: Prompt 185
+- Membro: Ian
+- ID do plano: R3-3 (proposto)
+
+Criei a rota produto_detalhe/{id} e a ProdutoDetalheScreen. Ela mostra foto, nome, categoria, saldo com o selo de situação, códigos, preço de venda e, só para quem vê custo, custo, margem e fornecedores. O pai com variações mostra a soma do saldo e a lista de variações. As ações: Editar (quem gere o catálogo), Registrar entrada ou saída (quem ajusta estoque), histórico, histórico de custo e Ocultar com confirmação. Reaproveitei o ProdutoFormViewModel, que já traz produto, variações e papel, em vez de criar outro. A lista de Produtos, os produtos de um fornecedor e as variações agora abrem o detalhe. O aviso Produto salvo, que o formulário manda ao voltar, passou a aparecer no detalhe.

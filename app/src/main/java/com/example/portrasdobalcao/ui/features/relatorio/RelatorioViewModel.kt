@@ -18,7 +18,7 @@ import java.io.IOException
 // Por que existe: evita guardar totais calculados separados da lista, que podem ficar dessincronizados.
 // O que quebra se sumir: a tela volta a mostrar carregando/erro soltos, e os totais voltam a ser guardados à parte.
 data class RelatorioUiState(
-    val tela: UiState = UiState.Carregando,
+    val tela: UiState<List<ProdutoItem>> = UiState.Carregando,
 )
 
 class RelatorioViewModel(private val repo: ProdutoRepository) : ViewModel() {

@@ -1,0 +1,7 @@
+# Saída 101 — domain/usecase/ValidarProduto.kt
+
+- Prompt correspondente: Prompt 101
+- Membro: Ian
+- ID do plano: F4-8
+
+Criei as validações, com SKU e código únicos. A conferência usa a lista em memória.

@@ -1,5 +1,10 @@
 package com.example.portrasdobalcao.ui.components
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,8 +54,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.ui.theme.Raio
 
-private val FormaCartao = RoundedCornerShape(16.dp)
+private val FormaCartao = RoundedCornerShape(Raio.Medio)
 
 @Composable
 fun DivisorFino(modifier: Modifier = Modifier) {
@@ -105,7 +111,7 @@ fun CartaoApp(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val cores = CardDefaults.cardColors(containerColor = containerColor)
-    val borda = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val borda = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     if (onClick == null) {
         Card(modifier = modifier, shape = FormaCartao, colors = cores, border = borda, content = content)
     } else {
@@ -183,34 +189,8 @@ fun CampoComRotulo(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             ),
-        )
-    }
-}
-
-/** Selo "Estoque baixo" usado na Principal e no Estoque. */
-@Composable
-fun SeloEstoqueBaixo(modifier: Modifier = Modifier) {
-    Row(
-        modifier
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Default.Warning,
-            contentDescription = null,
-            modifier = Modifier.size(12.dp),
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            stringResource(R.string.comum_estoque_baixo),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
         )
     }
 }
@@ -229,8 +209,10 @@ fun <T> SeletorSegmentado(
             .fillMaxWidth()
             .clip(forma)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, forma)
-            .padding(4.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outline, forma)
+            .padding(4.dp)
+            // Diz ao TalkBack que só uma opção fica marcada.
+            .selectableGroup(),
     ) {
         opcoes.forEach { (valor, rotulo) ->
             val marcado = valor == selecionado
@@ -247,6 +229,7 @@ fun <T> SeletorSegmentado(
                     rotulo,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (marcado) FontWeight.Bold else FontWeight.Normal,
+                    textAlign = TextAlign.Center,
                     color = if (marcado) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
