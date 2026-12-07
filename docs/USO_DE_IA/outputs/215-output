@@ -1,0 +1,7 @@
+# Saída 215 — ui/features/perfil/PerfilViewModel.kt
+
+- Prompt correspondente: Prompt 215
+- Membro: Pedro
+- ID do plano: Q2-6 (proposto)
+
+Em `PerfilViewModel.confirmarExcluirConta`, os dois últimos passos (apagar os dados e excluir a conta) agora rodam dentro de `withContext(NonCancellable)`. Quando os dados saem, a sessão vira "sem loja", o NavGraph limpa a pilha e o ViewModel é descartado, o que cancelaria a coroutine antes de `excluirConta()`. Com `NonCancellable` ela termina mesmo assim. A confirmação de identidade, que vem antes, continua cancelável, porque até ali nada foi apagado. Deixei o motivo em comentário e acrescentei ao checklist a conferência no console do Firebase.

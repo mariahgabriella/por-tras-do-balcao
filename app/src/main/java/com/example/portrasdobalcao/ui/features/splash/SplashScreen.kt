@@ -34,16 +34,16 @@ import kotlinx.coroutines.delay
 
 private const val DURACAO_SPLASH_MS = 1800L
 
+// Mostra a marca e só sai quando a animação terminou e a sessão já foi descoberta.
 @Composable
 fun SplashScreen(
-    logado: Boolean,
-    onIrParaPrincipal: () -> Unit,
-    onIrParaLogin: () -> Unit,
+    sessaoPronta: Boolean,
+    onPronto: () -> Unit,
 ) {
-    val irParaPrincipal by rememberUpdatedState(onIrParaPrincipal)
-    val irParaLogin by rememberUpdatedState(onIrParaLogin)
+    val aoFicarPronto by rememberUpdatedState(onPronto)
 
     var visivel by remember { mutableStateOf(false) }
+    var tempoMinimoPassou by remember { mutableStateOf(false) }
     val alfa by animateFloatAsState(
         targetValue = if (visivel) 1f else 0f,
         animationSpec = tween(durationMillis = 800),
@@ -53,7 +53,10 @@ fun SplashScreen(
     LaunchedEffect(Unit) {
         visivel = true
         delay(DURACAO_SPLASH_MS)
-        if (logado) irParaPrincipal() else irParaLogin()
+        tempoMinimoPassou = true
+    }
+    LaunchedEffect(tempoMinimoPassou, sessaoPronta) {
+        if (tempoMinimoPassou && sessaoPronta) aoFicarPronto()
     }
 
     val corTexto = MaterialTheme.colorScheme.onPrimary
@@ -98,11 +101,11 @@ fun SplashScreen(
 @Preview(name = "Splash claro", showSystemUi = true)
 @Composable
 private fun SplashClaroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = false) { SplashScreen(logado = false, onIrParaPrincipal = {}, onIrParaLogin = {}) }
+    PorTrasDoBalcaoTheme(darkTheme = false) { SplashScreen(sessaoPronta = false, onPronto = {}) }
 }
 
 @Preview(name = "Splash escuro", showSystemUi = true)
 @Composable
 private fun SplashEscuroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = true) { SplashScreen(logado = false, onIrParaPrincipal = {}, onIrParaLogin = {}) }
+    PorTrasDoBalcaoTheme(darkTheme = true) { SplashScreen(sessaoPronta = false, onPronto = {}) }
 }

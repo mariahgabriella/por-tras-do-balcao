@@ -1,0 +1,3 @@
+# Prompt 204 — ui/features/estoque/EstoqueViewModel.kt
+
+Conserta o Estoque: o botão menos em Todos os locais precisa tirar do local que tem saldo, o número e o selo não podem contar histórias diferentes, e a tela precisa de busca por nome.

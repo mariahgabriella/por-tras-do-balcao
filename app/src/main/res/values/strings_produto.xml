@@ -8,14 +8,24 @@
     <string name="principal_vazio">Nenhum produto cadastrado ainda. Toque em \'+\' para começar.</string>
     <string name="principal_cadastrar">Cadastrar produto</string>
     <string name="principal_sem_resultado">Nada encontrado para %1$s</string>
-    <string name="principal_dica">Dica: deslize um item para a esquerda para excluir.</string>
-    <string name="principal_excluir_titulo">Excluir produto?</string>
-    <string name="principal_excluir_texto">\"%1$s\" será removido do estoque.</string>
-    <string name="principal_excluido">\"%1$s\" excluído</string>
     <string name="principal_desfazer">Desfazer</string>
     <string name="principal_salvo">Produto salvo.</string>
-    <string name="principal_excluido_simples">Produto excluído.</string>
-    <string name="principal_erro_desfazer">Não foi possível desfazer. Tente novamente.</string>
+
+    <string name="principal_nao_restaurado">Não deu para mostrar de novo: outro produto já usa o mesmo SKU ou código.</string>
+    <string name="principal_arquivado">\"%1$s\" ocultado</string>
+    <string name="principal_filtro_vazio">Nenhum produto com esses filtros.</string>
+    <string name="ordem_nome">A a Z</string>
+    <string name="ordem_quantidade">Quantidade</string>
+    <string name="ordem_valor">Valor investido</string>
+    <string name="ordem_atualizacao">Última atualização</string>
+    <string name="filtro_arquivados">Ocultos</string>
+    <string name="principal_cadastrar_primeiro">Cadastrar primeiro produto</string>
+    <string name="filtro_categoria_titulo">Categoria</string>
+    <string name="filtro_todas_categorias">Todas as categorias</string>
+    <string name="produto_erro_foto">Não consegui guardar a foto. Escolha outra ou tente de novo.</string>
+    <string name="produto_arquivar">Ocultar</string>
+    <string name="produto_arquivado">Oculto</string>
+    <string name="produto_restaurar">Mostrar de novo</string>
 
     <!-- Produto (cadastro / edição) -->
     <string name="produto_titulo_novo">Novo produto</string>
@@ -36,9 +46,14 @@
     <!-- Relatório -->
     <string name="relatorio_titulo">Relatório</string>
     <string name="relatorio_total_investido">Total investido</string>
+    <string name="relatorio_total_investido_ajuda">Preço de custo do que está no estoque agora</string>
+    <string name="relatorio_secao_estoque">Estoque agora</string>
+    <string name="relatorio_loja_vazia">Ainda não há produtos nem vendas. Cadastre um produto e faça uma venda para ver o resumo.</string>
     <string name="relatorio_produtos">Produtos</string>
     <string name="relatorio_itens">Itens em estoque</string>
     <string name="relatorio_por_valor">Por valor investido</string>
     <string name="relatorio_item_detalhe">%1$d × %2$s</string>
     <string name="relatorio_vazio">Nenhum produto cadastrado ainda.</string>
+    <string name="produto_historico">Histórico deste produto</string>
+    <string name="produto_margem">Lucro por unidade: %1$s · Fica de lucro: %2$s</string>
 </resources>

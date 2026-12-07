@@ -1,0 +1,7 @@
+# Saída 206 — ui/features/venda/VendaScreen.kt
+
+- Prompt correspondente: Prompt 206
+- Membro: Pedro
+- ID do plano: Q2-3 (proposto)
+
+Tirei o `imePadding()` da lista (`LazyColumn`) e deixei na barra do total. O Scaffold já empurra o conteúdo pela altura da barra, que sobe com o teclado, então a lista encolhe sozinha. Deixei um comentário dizendo o motivo.

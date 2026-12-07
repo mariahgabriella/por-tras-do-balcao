@@ -1,14 +1,22 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
-import android.database.sqlite.SQLiteConstraintException
-import android.net.Uri
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import com.example.portrasdobalcao.domain.ErroApp
+import com.example.portrasdobalcao.data.firebase.EquipeRepository
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.portrasdobalcao.data.local.TemaApp
-import com.example.portrasdobalcao.data.local.TemaPreferences
+import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
+import com.example.portrasdobalcao.data.firebase.LojaRepository
+import com.example.portrasdobalcao.data.firebase.SessaoRepository
+import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
+import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.data.repository.ProdutoRepository
-import com.example.portrasdobalcao.data.repository.UsuarioRepository
-import com.example.portrasdobalcao.data.local.SessaoManager
+import com.example.portrasdobalcao.domain.Resultado
+import com.example.portrasdobalcao.domain.model.EstadoSessao
+import com.example.portrasdobalcao.domain.model.Papel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +28,9 @@ import kotlinx.coroutines.launch
 
 data class UsuarioUi(
     val nomeLoja: String,
-    val nomeGestor: String,
+    val nomeUsuario: String,
     val categoria: String,
-    val fotoPath: String?,
+    val fotoUrl: String?,
 ) {
     /** Primeira letra das duas primeiras palavras do nome da loja. */
     val iniciais: String
@@ -30,114 +38,91 @@ data class UsuarioUi(
             .joinToString("") { it.first().uppercase() }
 }
 
-enum class DialogoPerfil { NENHUM, EDITAR_DADOS, ALTERAR_SENHA, SAIR }
-enum class ErroPerfil { VAZIO, LOJA_DUPLICADA, SENHA_CURTA, SENHA_ATUAL_INCORRETA, CONFIRMACAO_DIFERENTE }
-enum class MensagemPerfil { DADOS_SALVOS, SENHA_ALTERADA, ERRO_SALVAR, ERRO_FOTO }
+enum class DialogoPerfil { NENHUM, EDITAR_DADOS, SAIR, SAIR_DA_LOJA, EXCLUIR_CONTA }
+enum class MensagemPerfil { DADOS_SALVOS, ERRO_SALVAR, DONO_PRECISA_PASSAR, ERRO_EXCLUIR }
 
 data class PerfilUiState(
     val carregando: Boolean = true,
     val erro: Boolean = false,
     val usuario: UsuarioUi? = null,
+    val papel: Papel = Papel.FUNCIONARIO,
     val totalProdutos: Int = 0,
     val totalInvestido: Double = 0.0,
     val tema: TemaApp = TemaApp.SISTEMA,
     val dialogo: DialogoPerfil = DialogoPerfil.NENHUM,
-    val salvando: Boolean = false,
-    // editar dados
+    // editar dados da loja
     val editNomeLoja: String = "",
-    val editGestor: String = "",
     val editCategoria: String = "",
-    val erroNomeLoja: ErroPerfil? = null,
-    val erroGestor: ErroPerfil? = null,
-    val erroCategoria: ErroPerfil? = null,
-    // alterar senha
-    val senhaAtual: String = "",
-    val senhaNova: String = "",
-    val senhaConfirmar: String = "",
-    val erroSenhaAtual: ErroPerfil? = null,
-    val erroSenhaNova: ErroPerfil? = null,
-    val erroSenhaConfirmar: ErroPerfil? = null,
+    val nomeLojaVazio: Boolean = false,
+    val categoriaVazia: Boolean = false,
     val mensagem: MensagemPerfil? = null,
-    /** true = a tela deve voltar ao Login (sair, ou sem sessão). */
-    val irParaLogin: Boolean = false,
+    // Excluindo a conta: a tela mostra só o carregando até terminar.
+    val ocupado: Boolean = false,
 )
 
+/*
+ * O que faz: junta loja, conta e preferências para a tela de Perfil.
+ * Por que existe: a tela só desenha o estado.
+ * O que quebra se sumir: o Perfil não abre.
+ */
 class PerfilViewModel(
-    private val usuarioRepo: UsuarioRepository,
+    private val sessao: SessaoRepository,
+    private val auth: GoogleAuthRepository,
+    private val lojas: LojaRepository,
     private val produtoRepo: ProdutoRepository,
-    private val temaPrefs: TemaPreferences,
-    private val sessao: SessaoManager,
+    private val preferencias: PreferenciasRepository,
+    private val equipe: EquipeRepository,
 ) : ViewModel() {
-    private val usuarioId: Long? = sessao.getUsuarioId()
-
-    private val _estado = MutableStateFlow(
-        PerfilUiState(
-            carregando = usuarioId != null,
-            tema = temaPrefs.tema.value,
-            irParaLogin = usuarioId == null, // id nulo: vai para o Login
-        )
-    )
+    private val _estado = MutableStateFlow(PerfilUiState())
     val estado: StateFlow<PerfilUiState> = _estado.asStateFlow()
 
     private var job: Job? = null
 
     init {
-        if (usuarioId != null) observar(usuarioId)
+        observar()
+        // Mantém o seletor de tema igual ao que está salvo.
+        viewModelScope.launch {
+            preferencias.tema.collect { tema -> _estado.update { it.copy(tema = tema) } }
+        }
     }
 
-    private fun observar(id: Long) {
+    // Quem está logado e em qual loja; null durante a saída.
+    private fun sessaoAtual() = sessao.estado.value as? EstadoSessao.ComLoja
+
+    private fun observar() {
+        val atual = sessaoAtual() ?: return
         job?.cancel()
-        _estado.update { it.copy(carregando = true, erro = false) }
+        _estado.update { it.copy(carregando = true, erro = false, papel = atual.papel) }
         job = viewModelScope.launch {
-            combine(usuarioRepo.observarPorId(id), produtoRepo.observarItens()) { usuario, itens ->
-                usuario to itens
-            }
+            combine(lojas.observar(atual.lojaId), produtoRepo.observarItens()) { loja, itens -> loja to itens }
                 .catch { _estado.update { s -> s.copy(carregando = false, erro = true) } }
-                .collect { (usuario, itens) ->
-                    if (usuario == null) {
-                        _estado.update { it.copy(carregando = false, irParaLogin = true) }
-                    } else {
-                        _estado.update {
-                            it.copy(
-                                carregando = false,
-                                erro = false,
-                                usuario = UsuarioUi(
-                                    nomeLoja = usuario.nomeLoja,
-                                    nomeGestor = usuario.nomeGestor,
-                                    categoria = usuario.categoriaLoja,
-                                    fotoPath = usuario.fotoPerfilPath,
-                                ),
-                                totalProdutos = itens.size,
-                                totalInvestido = itens.sumOf { i -> i.subtotal },
-                            )
-                        }
+                .collect { (loja, itens) ->
+                    val conta = auth.usuarioAtual
+                    _estado.update {
+                        it.copy(
+                            carregando = false,
+                            erro = loja == null,
+                            usuario = loja?.let { l ->
+                                UsuarioUi(l.nome, conta?.nome.orEmpty(), l.categoria, conta?.fotoUrl)
+                            },
+                            totalProdutos = itens.size,
+                            totalInvestido = itens.sumOf { i -> i.subtotal },
+                        )
                     }
                 }
         }
     }
 
-    fun tentarDeNovo() {
-        usuarioId?.let { observar(it) }
-    }
+    fun tentarDeNovo() = observar()
 
-    // ---------- Foto ----------
-    fun onFotoEscolhida(uri: Uri) {
-        val id = usuarioId ?: return
-        viewModelScope.launch {
-            usuarioRepo.salvarFoto(id, uri).onFailure {
-                _estado.update { it.copy(mensagem = MensagemPerfil.ERRO_FOTO) }
-            }
-        }
-    }
-
-    // ---------- Tema ----------
+    // Salva a escolha; a tela se atualiza pelo Flow das preferências.
     fun onTemaChange(tema: TemaApp) {
         temaPrefs.salvar(tema)
         _estado.update { it.copy(tema = tema) }
     }
 
-    // ---------- Diálogos ----------
-    fun fecharDialogo() = _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM, salvando = false) }
+    // ── Diálogos ──
+    fun fecharDialogo() = _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM) }
 
     fun abrirEditarDados() {
         val u = _estado.value.usuario ?: return
@@ -145,124 +130,94 @@ class PerfilViewModel(
             it.copy(
                 dialogo = DialogoPerfil.EDITAR_DADOS,
                 editNomeLoja = u.nomeLoja,
-                editGestor = u.nomeGestor,
                 editCategoria = u.categoria,
-                erroNomeLoja = null, erroGestor = null, erroCategoria = null,
+                nomeLojaVazio = false,
+                categoriaVazia = false,
             )
         }
     }
 
-    fun onEditNomeLojaChange(v: String) = _estado.update { it.copy(editNomeLoja = v, erroNomeLoja = null) }
-    fun onEditGestorChange(v: String) = _estado.update { it.copy(editGestor = v, erroGestor = null) }
-    fun onEditCategoriaChange(v: String) = _estado.update { it.copy(editCategoria = v, erroCategoria = null) }
+    fun onEditNomeLojaChange(v: String) = _estado.update { it.copy(editNomeLoja = v, nomeLojaVazio = false) }
+    fun onEditCategoriaChange(v: String) = _estado.update { it.copy(editCategoria = v, categoriaVazia = false) }
 
+    // Valida e grava nome e categoria da loja (funciona offline).
     fun salvarDados() {
-        val id = usuarioId ?: return
-        val s = _estado.value
-        if (s.salvando) return
-        val loja = s.editNomeLoja.trim()
-        val gestor = s.editGestor.trim()
-        val categoria = s.editCategoria.trim()
-
-        if (loja.isEmpty() || gestor.isEmpty() || categoria.isEmpty()) {
-            _estado.update {
-                it.copy(
-                    erroNomeLoja = if (loja.isEmpty()) ErroPerfil.VAZIO else null,
-                    erroGestor = if (gestor.isEmpty()) ErroPerfil.VAZIO else null,
-                    erroCategoria = if (categoria.isEmpty()) ErroPerfil.VAZIO else null,
-                )
-            }
+        val atual = sessaoAtual() ?: return
+        val nome = _estado.value.editNomeLoja.trim()
+        val categoria = _estado.value.editCategoria.trim()
+        if (nome.isEmpty() || categoria.isEmpty()) {
+            _estado.update { it.copy(nomeLojaVazio = nome.isEmpty(), categoriaVazia = categoria.isEmpty()) }
             return
         }
-
-        _estado.update { it.copy(salvando = true) }
-        viewModelScope.launch {
-            usuarioRepo.atualizarDados(id, loja, gestor, categoria).fold(
-                onSuccess = {
-                    _estado.update {
-                        it.copy(salvando = false, dialogo = DialogoPerfil.NENHUM, mensagem = MensagemPerfil.DADOS_SALVOS)
-                    }
-                },
-                onFailure = { e ->
-                    if (e is SQLiteConstraintException) {
-                        _estado.update { it.copy(salvando = false, erroNomeLoja = ErroPerfil.LOJA_DUPLICADA) }
-                    } else {
-                        _estado.update { it.copy(salvando = false, mensagem = MensagemPerfil.ERRO_SALVAR) }
-                    }
-                },
-            )
-        }
+        lojas.atualizar(atual.lojaId, nome, categoria)
+        _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM, mensagem = MensagemPerfil.DADOS_SALVOS) }
     }
 
-    fun abrirAlterarSenha() {
-        _estado.update {
-            it.copy(
-                dialogo = DialogoPerfil.ALTERAR_SENHA,
-                senhaAtual = "", senhaNova = "", senhaConfirmar = "",
-                erroSenhaAtual = null, erroSenhaNova = null, erroSenhaConfirmar = null,
-            )
-        }
-    }
-
-    fun onSenhaAtualChange(v: String) = _estado.update { it.copy(senhaAtual = v, erroSenhaAtual = null) }
-    fun onSenhaNovaChange(v: String) = _estado.update { it.copy(senhaNova = v, erroSenhaNova = null) }
-    fun onSenhaConfirmarChange(v: String) = _estado.update { it.copy(senhaConfirmar = v, erroSenhaConfirmar = null) }
-
-    fun salvarSenha() {
-        val id = usuarioId ?: return
-        val s = _estado.value
-        if (s.salvando) return
-
-        val erroAtual = if (s.senhaAtual.isEmpty()) ErroPerfil.VAZIO else null
-        val erroNova = when {
-            s.senhaNova.isEmpty() -> ErroPerfil.VAZIO
-            s.senhaNova.length < TAMANHO_MINIMO_SENHA -> ErroPerfil.SENHA_CURTA
-            else -> null
-        }
-        val erroConfirmar = when {
-            s.senhaConfirmar.isEmpty() -> ErroPerfil.VAZIO
-            s.senhaConfirmar != s.senhaNova -> ErroPerfil.CONFIRMACAO_DIFERENTE
-            else -> null
-        }
-        if (erroAtual != null || erroNova != null || erroConfirmar != null) {
-            _estado.update {
-                it.copy(erroSenhaAtual = erroAtual, erroSenhaNova = erroNova, erroSenhaConfirmar = erroConfirmar)
-            }
-            return
-        }
-
-        _estado.update { it.copy(salvando = true) }
-        viewModelScope.launch {
-            usuarioRepo.alterarSenha(id, s.senhaAtual, s.senhaNova).fold(
-                onSuccess = { confere ->
-                    if (confere) {
-                        _estado.update {
-                            it.copy(
-                                salvando = false,
-                                dialogo = DialogoPerfil.NENHUM,
-                                mensagem = MensagemPerfil.SENHA_ALTERADA,
-                            )
-                        }
-                    } else {
-                        _estado.update { it.copy(salvando = false, erroSenhaAtual = ErroPerfil.SENHA_ATUAL_INCORRETA) }
-                    }
-                },
-                onFailure = { _estado.update { it.copy(salvando = false, mensagem = MensagemPerfil.ERRO_SALVAR) } },
-            )
-        }
-    }
-
-    // ---------- Sair ----------
+    // ── Sair ──
     fun pedirSair() = _estado.update { it.copy(dialogo = DialogoPerfil.SAIR) }
 
+    // Sai da conta; a navegação volta ao login pelo estado da sessão.
     fun confirmarSair() {
-        sessao.encerrarSessao()
-        _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM, irParaLogin = true) }
+        fecharDialogo()
+        viewModelScope.launch { auth.sair() }
+    }
+
+    // ── Sair da loja e excluir a conta ──
+    // O dono só pode sair se houver outro dono; senão a loja ficaria sem ninguém que a administre.
+    private fun pedir(dialogo: DialogoPerfil) {
+        val atual = sessaoAtual() ?: return
+        viewModelScope.launch {
+            if (atual.papel == Papel.DONO) {
+                val membros = equipe.observarMembros(atual.lojaId).first()
+                val outroDono = membros.any { it.papel == Papel.DONO && it.uid != atual.uid }
+                if (!outroDono) {
+                    _estado.update { it.copy(mensagem = MensagemPerfil.DONO_PRECISA_PASSAR) }
+                    return@launch
+                }
+            }
+            _estado.update { it.copy(dialogo = dialogo) }
+        }
+    }
+
+    fun pedirSairDaLoja() = pedir(DialogoPerfil.SAIR_DA_LOJA)
+
+    fun pedirExcluirConta() = pedir(DialogoPerfil.EXCLUIR_CONTA)
+
+    // Sai da loja; a sessão passa a "sem loja" e a navegação leva à tela de criar ou entrar.
+    fun confirmarSairDaLoja() {
+        val atual = sessaoAtual() ?: return
+        fecharDialogo()
+        equipe.sairDaLoja(atual.lojaId, atual.uid)
+    }
+
+    // Confirma a identidade, apaga os dados da pessoa e exclui a conta. A ordem importa: se a
+    // confirmação falhar nada foi apagado. Ao fim, o login some e a navegação volta ao início.
+    fun confirmarExcluirConta(activity: Activity) {
+        val atual = sessaoAtual() ?: return
+        fecharDialogo()
+        _estado.update { it.copy(ocupado = true) }
+        viewModelScope.launch {
+            val identidade = auth.confirmarIdentidade(activity)
+            val resultado = when {
+                identidade is Resultado.Falha -> identidade
+                // Depois de apagar os dados a sessão vira "sem loja" e a navegação descarta esta tela,
+                // cancelando a coroutine. NonCancellable garante que a conta seja excluída até o fim.
+                else -> withContext(NonCancellable) {
+                    when (val dados = equipe.apagarDadosDoUsuario(atual.uid, atual.lojaId)) {
+                        is Resultado.Falha -> dados
+                        is Resultado.Sucesso -> auth.excluirConta()
+                    }
+                }
+            }
+            val cancelou = (resultado as? Resultado.Falha)?.erro == ErroApp.Cancelado
+            _estado.update {
+                it.copy(
+                    ocupado = false,
+                    mensagem = if (resultado is Resultado.Falha && !cancelou) MensagemPerfil.ERRO_EXCLUIR else null,
+                )
+            }
+        }
     }
 
     fun mensagemConsumida() = _estado.update { it.copy(mensagem = null) }
-
-    private companion object {
-        const val TAMANHO_MINIMO_SENHA = 4
-    }
 }

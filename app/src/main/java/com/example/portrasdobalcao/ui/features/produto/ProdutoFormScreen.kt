@@ -42,6 +42,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.model.Unidade
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.usecase.CampoProduto
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
@@ -49,16 +53,22 @@ import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 @Composable
 fun ProdutoFormScreen(
     estado: ProdutoFormUiState,
-    onCampoChange: (CampoForm, String) -> Unit,
-    onCampoPerdeuFoco: (CampoForm) -> Unit,
+    avisos: SnackbarHostState,
+    onCamposChange: (CamposProduto) -> Unit,
+    onNovaCategoriaChange: (String?) -> Unit,
+    onConfirmarNovaCategoria: () -> Unit,
+    onFotoEscolhida: (String) -> Unit,
     onSalvar: () -> Unit,
-    onCancelar: () -> Unit,
-    onPedirExclusao: () -> Unit,
-    onConfirmarExclusao: () -> Unit,
-    onCancelarExclusao: () -> Unit,
-    onMensagemConsumida: () -> Unit,
-    onConcluido: (ConclusaoForm) -> Unit,
-    onTentarCarregarDeNovo: () -> Unit,
+    onVoltar: () -> Unit,
+    onMovimentar: () -> Unit,
+    onHistorico: () -> Unit,
+    onHistoricoCusto: () -> Unit,
+    onAbrirVariacao: (String) -> Unit,
+    onAdicionarVariacao: () -> Unit,
+    onConfirmarArquivarChange: (Boolean) -> Unit,
+    onArquivar: () -> Unit,
+    onConcluido: () -> Unit,
+    onTentarDeNovo: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val contexto = LocalContext.current
@@ -79,6 +89,7 @@ fun ProdutoFormScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(avisos) },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             BarraTopo(
@@ -121,71 +132,32 @@ fun ProdutoFormScreen(
                     mensagemErro = mensagemDe(estado.erroNome),
                     onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.NOME) },
                 )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_categoria),
-                    valor = estado.categoria,
-                    onValorChange = { onCampoChange(CampoForm.CATEGORIA, it) },
-                    isError = estado.erroCategoria != null,
-                    mensagemErro = mensagemDe(estado.erroCategoria),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CATEGORIA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_quantidade),
-                    valor = estado.quantidade,
-                    onValorChange = { onCampoChange(CampoForm.QUANTIDADE, it) },
-                    isError = estado.erroQuantidade != null,
-                    mensagemErro = mensagemDe(estado.erroQuantidade),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.QUANTIDADE) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_minima),
-                    valor = estado.minima,
-                    onValorChange = { onCampoChange(CampoForm.MINIMA, it) },
-                    isError = estado.erroMinima != null,
-                    mensagemErro = mensagemDe(estado.erroMinima),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.MINIMA) },
-                )
-                Spacer(Modifier.height(16.dp))
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_custo),
-                    valor = estado.custo,
-                    onValorChange = { onCampoChange(CampoForm.CUSTO, it) },
-                    prefixo = stringResource(R.string.produto_prefixo_moeda),
-                    isError = estado.erroCusto != null,
-                    mensagemErro = mensagemDe(estado.erroCusto),
-                    teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.CUSTO) },
-                )
-
-                Spacer(Modifier.height(28.dp))
-                Button(
-                    onClick = onSalvar,
-                    enabled = !estado.salvando,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    if (estado.salvando) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            strokeWidth = 2.dp,
-                            color = LocalContentColor.current,
-                        )
-                    } else {
-                        Text(stringResource(R.string.comum_salvar), fontWeight = FontWeight.Bold)
+                estado.erroFoto?.let {
+                    Text(
+                        stringResource(it),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
+                }
+                Cadastro(estado, onCamposChange, onNovaCategoriaChange)
+                if (estado.paiId != null || estado.original?.produtoPaiId != null) {
+                    CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
+                }
+                SecaoFornecedores(estado, onCamposChange)
+                // O produto pai não tem quantidade própria.
+                if (!estado.ehPai) Quantidade(estado, onCamposChange, onMovimentar)
+                SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao)
+                // O produto pai não se movimenta, então não tem histórico.
+                if (estado.original != null && !estado.ehPai) {
+                    TextButton(onClick = onHistorico) {
+                        Text(stringResource(R.string.produto_historico))
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = onCancelar,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Text(stringResource(R.string.comum_cancelar))
+                if (estado.original != null && estado.papel.podeVerCusto()) {
+                    TextButton(onClick = onHistoricoCusto) { Text(stringResource(R.string.custo_titulo)) }
+                }
+                if (estado.podeEditar) {
+                    BotoesDeFoto(onFotoEscolhida)
                 }
                 if (estado.editando) {
                     Spacer(Modifier.height(12.dp))

@@ -1,0 +1,7 @@
+# Saída 204 — ui/features/estoque/EstoqueViewModel.kt
+
+- Prompt correspondente: Prompt 204
+- Membro: Pedro
+- ID do plano: Q2-1 (proposto)
+
+Em `EstoqueViewModel`, sem local filtrado, a saída passou a sair do local padrão se ele tiver estoque e, senão, do primeiro local com saldo (`localDoToque`); a entrada continua no padrão. O Desfazer usa o mesmo local do toque. O selo já usava o total da loja, que é a base do mínimo; no filtro por local, a linha agora diz "Avisar quando restar N · total M", para o número grande (do local) e o selo (do total) não parecerem contraditórios. Acrescentei `busca` aos filtros e um campo de busca na tela, que usa `combinaCom` (nome, SKU e código, sem acento), o mesmo da aba Produtos.

@@ -1,0 +1,7 @@
+# Saída 205 — ui/features/principal/ProdutoViewModel.kt
+
+- Prompt correspondente: Prompt 205
+- Membro: Pedro
+- ID do plano: Q2-2 (proposto)
+
+Criei `repeteSkuOuCodigo` ao lado da validação do cadastro, usando o mesmo `repetido` (sem acento e sem diferença de maiúscula). `ProdutoViewModel.restaurar` lê o produto e os ativos, e se houver conflito mostra a mensagem nova `principal_nao_restaurado` e não restaura. O Desfazer do ocultar passa pelo mesmo caminho. Na revisão eu tinha apontado também o estoque sumindo de um produto que vira pai; conferi e a tela de variações já bloqueia criar a primeira variação com saldo maior que zero (`variacao_zere_estoque`), então não mexi nisso.
