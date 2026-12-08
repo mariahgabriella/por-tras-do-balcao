@@ -1,5 +1,9 @@
 package com.example.portrasdobalcao.domain.repository
 
+import androidx.compose.material.icons.automirrored.outlined.List
+import com.example.portrasdobalcao.domain.model.ProdutoAtualizadoImportado
+import com.example.portrasdobalcao.domain.model.ProdutoNovoImportado
+import com.example.portrasdobalcao.domain.model.RegistroCusto
 import com.example.portrasdobalcao.domain.Resultado
 import com.example.portrasdobalcao.domain.model.Autor
 import com.example.portrasdobalcao.domain.model.Produto
@@ -39,4 +43,19 @@ interface ProdutoRepository {
     suspend fun arquivar(lojaId: String, autor: Autor, id: String): Resultado<Unit>
 
     suspend fun restaurar(lojaId: String, autor: Autor, id: String): Resultado<Unit>
+
+    // Leitura única dos ativos, para o trabalho em segundo plano.
+    suspend fun buscarAtivos(lojaId: String): Resultado<List<Produto>>
+
+    // Exclusão lógica: o documento continua existindo para o histórico.
+    // Do mais novo para o mais antigo.
+    fun observarHistoricoCusto(lojaId: String, produtoId: String): Flow<List<RegistroCusto>>
+
+    // Grava um lote da importação de CSV, sem esperar o servidor.
+    fun gravarImportados(
+        lojaId: String,
+        autor: Autor,
+        novos: List<ProdutoNovoImportado>,
+        atualizados: List<ProdutoAtualizadoImportado>,
+    )
 }

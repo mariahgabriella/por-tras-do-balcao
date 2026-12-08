@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.produto
 
 import android.content.Context
+import com.example.portrasdobalcao.ui.theme.Espaco
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -40,7 +41,7 @@ fun BotoesDeFoto(onFotoEscolhida: (String) -> Unit) {
         if (uri != null) onFotoEscolhida(uri.toString())
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
         OutlinedButton(onClick = {
             val uri = novoArquivoDaCamera(contexto)
             destino = uri.toString()

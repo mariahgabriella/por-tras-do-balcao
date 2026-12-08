@@ -1,0 +1,3 @@
+# Prompt 193 — ui/features/inventario/ContagemScreen.kt
+
+Refaz Conferir estoque: texto de vazio de verdade, frase e progresso na contagem, foto nos produtos, botões com verbo na revisão. E faz o leitor de código avisar quando falha ou não existe, em vez de calar ou sumir.

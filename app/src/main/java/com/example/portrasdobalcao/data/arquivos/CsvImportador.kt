@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.data.arquivos
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.domain.model.LeituraCsv
 import com.example.portrasdobalcao.domain.model.LinhaComErro
 import com.example.portrasdobalcao.domain.model.LinhaImportada

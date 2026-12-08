@@ -1,5 +1,10 @@
 package com.example.portrasdobalcao.data.firebase
 
+import androidx.compose.material.icons.automirrored.outlined.List
+import com.example.portrasdobalcao.domain.model.ProdutoAtualizadoImportado
+import com.example.portrasdobalcao.domain.model.ProdutoNovoImportado
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.tasks.await
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.DocumentSnapshot
 import com.example.portrasdobalcao.domain.model.RegistroCusto
@@ -144,4 +149,30 @@ class FirestoreProdutoRepository(
             .enviar(erros)
         return Resultado.Sucesso(Unit)
     }
+
+    override suspend fun buscarAtivos(lojaId: String): Resultado<List<Produto>> = try {
+        // Usa o servidor e, sem internet, o cache.
+        val consulta = produtos(lojaId).whereEqualTo("ativo", true).get().await()
+        Resultado.Sucesso(consulta.documents.mapNotNull { it.paraProduto() })
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Resultado.Falha(MapeadorErro.de(e))
+    }
+
+    override fun observarHistoricoCusto(lojaId: String, produtoId: String): Flow<List<RegistroCusto>> =
+        produtos(lojaId).document(produtoId).collection("historicoCusto")
+            .orderBy("criadoEm", Query.Direction.DESCENDING)
+            .comoFlow()
+            .map { consulta ->
+                consulta.documents.map {
+                    val estimativa = DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    RegistroCusto(
+                        id = it.id,
+                        custoCentavos = it.getLong("precoCustoCentavos") ?: 0,
+                        uid = it.getString("uid").orEmpty(),
+                        criadoEm = it.getTimestamp("criadoEm", estimativa)?.toDate()?.time ?: 0,
+                    )
+                }
+            }
 }

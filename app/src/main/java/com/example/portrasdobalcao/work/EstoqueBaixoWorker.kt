@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.work
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker

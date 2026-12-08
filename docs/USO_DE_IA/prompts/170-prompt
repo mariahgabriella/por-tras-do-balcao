@@ -1,0 +1,7 @@
+# Prompt 170 — docs/redesign/AUDITORIA.md
+
+Redesenha a interface inteira do app para um dono de loja, sem
+jargão, e procura e corrige bugs. Antes de mexer no código, faz o
+inventário de todas as telas, a auditoria de cada uma e um plano
+com riscos, e espera a aprovação. Sem commit, dividindo o trabalho
+entre os quatro, com mais itens para Pedro e Ian.

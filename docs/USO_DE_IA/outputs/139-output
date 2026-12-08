@@ -1,0 +1,7 @@
+# Saída 139 — app/src/main/res/xml/file_paths.xml
+
+- Prompt correspondente: Prompt 139
+- Membro: Ian
+- ID do plano: F8-3
+
+Acrescentei só a pasta necessária. O FileProvider não expõe o resto do cache.

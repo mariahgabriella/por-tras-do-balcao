@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,8 @@ import com.example.portrasdobalcao.domain.usecase.Recebimento
 import com.example.portrasdobalcao.ui.mensagemRes
 import com.example.portrasdobalcao.util.centavosParaTexto
 import com.example.portrasdobalcao.util.parseCentavos
+import com.example.portrasdobalcao.ui.esperarLoja
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +54,9 @@ data class RecebimentoUiState(
     val localId: String = ID_LOCAL_PADRAO,
     val numeroNota: String = "",
     @StringRes val erro: Int? = null,
+    val carregando: Boolean = true,
+    // A sessão ou a leitura falhou; a tela oferece "Tentar de novo".
+    val erroCarregar: Boolean = false,
     val concluido: Boolean = false,
     // Para mostrar a foto de cada item.
     val produtos: List<Produto> = emptyList(),
@@ -76,19 +82,30 @@ class RecebimentoViewModel(
 
     private fun lojaAtual() = (sessao.estado.value as? EstadoSessao.ComLoja)?.takeIf { it.papel.podeGerirCatalogo() }
 
+    private var leitura: Job? = null
+
     init {
         carregar()
     }
 
+    fun tentarDeNovo() = carregar()
+
+    // Espera a sessão (até 10 s) e observa pedidos, produtos e locais; sem loja ou sem permissão, mostra o erro.
     private fun carregar() {
-        val loja = lojaAtual() ?: return
-        viewModelScope.launch {
+        leitura?.cancel()
+        _estado.update { it.copy(carregando = true, erroCarregar = false) }
+        leitura = viewModelScope.launch {
+            val loja = sessao.esperarLoja()?.takeIf { it.papel.podeGerirCatalogo() }
+            if (loja == null) {
+                _estado.update { it.copy(carregando = false, erroCarregar = true) }
+                return@launch
+            }
             combine(
                 pedidos.observarTodos(loja.lojaId),
                 produtos.observarAtivos(loja.lojaId),
                 locais.observar(loja.lojaId),
             ) { todos, itens, onde -> Triple(todos.firstOrNull { it.id == pedidoId }, itens, onde) }
-                .catch { _estado.update { it.copy(erro = R.string.comum_erro_carregar) } }
+                .catch { _estado.update { it.copy(carregando = false, erroCarregar = true) } }
                 .collect { (pedido, itens, onde) ->
                     catalogo = itens
                     _estado.update { atual ->

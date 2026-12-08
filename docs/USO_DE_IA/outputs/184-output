@@ -1,0 +1,7 @@
+# Saída 184 — ui/features/produto/ProdutoFormScreen.kt
+
+- Prompt correspondente: Prompt 184
+- Membro: Ian
+- ID do plano: R3-2 (proposto)
+
+Dividi o formulário em seções. Básico tem nome, categoria e unidade; Preços usa o CampoDinheiro (custo e venda) e a margem do que está digitado; Estoque tem a quantidade inicial ou o saldo atual com o atalho de entrada e saída, mais o aviso de mínimo. Em Mais opções, recolhidas, ficam o código, o código de barras, as variações, os históricos e o Ocultar; a seção abre sozinha para quem só consulta, para o pai com variações e quando um código tem erro. O Salvar foi para a barra de baixo. Guardei no estado os campos como abriram (camposIniciais) e criei temAlteracoes; com ela, o botão voltar e a seta da barra abrem o diálogo Descartar alterações?. Troquei os botões e diálogos pelos componentes do sistema (BotaoPrimario, BotaoTexto, DialogoConfirmacao, EstadoErro). Movi as seções para ProdutoFormSecoes.kt para o arquivo da tela não passar de 300 linhas.

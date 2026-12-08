@@ -1,0 +1,7 @@
+# Saída 194 — ui/features/categorias/CategoriasScreen.kt
+
+- Prompt correspondente: Prompt 194
+- Membro: Mariah
+- ID do plano: R3-12 (proposto)
+
+Em Categorias e Locais, os dois ícones sem texto viraram os botões Renomear e Excluir, com ícone e rótulo. Excluir abre um diálogo com o nome do item e o verbo Excluir; quando o botão está desativado, a linha de cima diz o motivo (Em uso por produtos, Tem produtos em estoque, Local padrão). Na folha do fornecedor, Ocultar fornecedor agora pede confirmação, Salvar é o botão principal, e a lista não mostra mais uma linha de telefone vazia. Na Equipe, trocar o papel de alguém mostra um aviso (Fulano agora é Gerente), apagar o convite pede confirmação, remover o membro e os demais botões usam os componentes do sistema. O erro de carregar já tinha o Tentar de novo desde o R2-1. As confirmações não têm Desfazer, que não existe nesses repositórios.

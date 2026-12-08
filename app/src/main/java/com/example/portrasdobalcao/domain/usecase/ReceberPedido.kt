@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.domain.usecase
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.ErroApp
 import com.example.portrasdobalcao.domain.Resultado

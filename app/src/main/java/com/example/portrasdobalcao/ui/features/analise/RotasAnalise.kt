@@ -1,5 +1,8 @@
 package com.example.portrasdobalcao.ui.features.analise
 
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.ui.res.pluralStringResource
+import com.example.portrasdobalcao.ui.components.rotulo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -8,7 +11,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.portrasdobalcao.AppContainer
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.ui.UiState
-import com.example.portrasdobalcao.ui.components.rotulo
 import com.example.portrasdobalcao.util.fabrica
 import com.example.portrasdobalcao.util.formatarCentavos
 import com.example.portrasdobalcao.util.formatarDecimal
@@ -80,9 +82,10 @@ fun RotaGiro(container: AppContainer, onVoltar: () -> Unit) {
             LinhaAnalise(
                 id = it.produto.id,
                 titulo = it.produto.nome,
-                detalhe = stringResource(R.string.giro_detalhe, it.vendido, formatarDecimal(it.estoqueMedio)),
-                // Sem estoque no período não há giro.
-                destaque = it.giro?.let(::formatarDecimal) ?: "—",
+                // Sem estoque no período não há giro, então não há percentual para dizer.
+                detalhe = it.giro?.let { giro -> stringResource(R.string.giro_percentual, formatarPercentual(giro * 100)) }
+                    ?: stringResource(R.string.giro_sem_estoque),
+                destaque = stringResource(R.string.giro_detalhe, it.vendido, formatarDecimal(it.estoqueMedio)),
             )
         },
         onVoltar = onVoltar,
@@ -108,7 +111,7 @@ fun RotaParados(container: AppContainer, onVoltar: () -> Unit) {
     val dias by vm.dias.collectAsStateWithLifecycle()
     AnaliseScreen(
         titulo = stringResource(R.string.parados_titulo),
-        explicacao = stringResource(R.string.parados_explicacao, dias),
+        explicacao = pluralStringResource(R.plurals.parados_explicacao, dias, dias),
         estado = estado.emLinhas {
             LinhaAnalise(
                 id = it.id,

@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.data.firebase
 
+import com.example.portrasdobalcao.domain.model.ID_LOCAL_PADRAO
 import com.example.portrasdobalcao.domain.ErroApp
 import com.example.portrasdobalcao.domain.Resultado
 import com.example.portrasdobalcao.domain.model.Loja
@@ -92,9 +93,9 @@ class LojaRepository(
     }
 
     // Muda nome e categoria. Funciona offline.
-    fun atualizar(lojaId: String, nome: String, categoria: String) {
+    fun atualizar(lojaId: String, nome: String, categoria: String, diasParado: Int) {
         firestore.batch()
-            .update(referencia(lojaId), mapOf("nome" to nome, "categoria" to categoria))
+            .update(referencia(lojaId), mapOf("nome" to nome, "categoria" to categoria, "diasParado" to diasParado))
             .enviar(erros)
     }
 }

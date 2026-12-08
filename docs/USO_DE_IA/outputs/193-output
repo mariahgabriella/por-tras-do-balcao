@@ -1,0 +1,7 @@
+# Saída 193 — ui/features/inventario/ContagemScreen.kt
+
+- Prompt correspondente: Prompt 193
+- Membro: Ian
+- ID do plano: R3-11 (proposto)
+
+Na lista de conferências, o vazio deixou de repetir o título e passou a dizer para escolher o local e começar; Começar a conferir usa o BotaoPrimario. Na contagem, o vazio deixou de dizer Registro não encontrado e diz Esta conferência não existe mais. Em conferência aberta, uma frase explica o que fazer e que o saldo do app fica escondido, e uma linha com barra mostra 12 de 40 contados. Cada produto mostra a foto. A revisão usa botões com verbo, Concluir conferência e Voltar. No BotaoEscanear, a falha do leitor mostra um aviso pedindo para tentar de novo ou digitar; sem o Google Play Services o botão não some mais, e tocar nele explica que o leitor não está disponível e manda digitar o código. Cancelar a leitura continua sem aviso.

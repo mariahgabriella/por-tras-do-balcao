@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.data.firebase
 
+import com.example.portrasdobalcao.domain.model.UsuarioAuth
 import com.example.portrasdobalcao.data.auth.GoogleAuthRepository
 import com.example.portrasdobalcao.domain.ErroApp
 import com.example.portrasdobalcao.domain.model.EstadoSessao

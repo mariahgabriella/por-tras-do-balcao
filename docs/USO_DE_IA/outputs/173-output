@@ -1,0 +1,7 @@
+# Saída 173 — ui/components/CardProduto.kt
+
+- Prompt correspondente: Prompt 173
+- Membro: Ian
+- ID do plano: R1-2 (proposto)
+
+Criei Botoes, Chips, SeloStatus, DialogoConfirmacao, Aviso e CardProduto, e a regra única de status do estoque (Em dia, Acabando, Zerado). Reescrevi EstadoTela para aceitar um botão no estado vazio. Troquei o selo antigo de estoque baixo pelo novo nas duas telas que o usavam. Os cartões e campos passaram a usar a borda com contraste.

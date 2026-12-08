@@ -1,0 +1,3 @@
+# Prompt 187 — ui/features/venda/VendaScreen.kt
+
+Refaz a tela Vender: resultados da busca com foto, bloco Mais vendidos, total e botão fixos embaixo, erro mostrado uma vez só e confirmação antes de finalizar.

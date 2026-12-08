@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.domain.repository
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.domain.model.Fornecedor
 import kotlinx.coroutines.flow.Flow
 

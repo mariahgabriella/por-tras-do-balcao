@@ -1,5 +1,10 @@
 package com.example.portrasdobalcao.data.legado
 
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Update
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 

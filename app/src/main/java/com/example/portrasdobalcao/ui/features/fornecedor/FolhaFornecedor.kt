@@ -1,6 +1,8 @@
 package com.example.portrasdobalcao.ui.features.fornecedor
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.ui.semantics.semantics
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,14 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,7 +33,10 @@ import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.ui.components.TituloSecao
 import androidx.compose.material3.TextButton
 import com.example.portrasdobalcao.domain.usecase.CampoFornecedor
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
+import com.example.portrasdobalcao.ui.components.DialogoConfirmacao
 
 /*
  * O que faz: folha com os dados de um fornecedor.
@@ -48,6 +55,7 @@ fun FolhaFornecedor(
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val dados = edicao.dados
+    var confirmandoOcultar by rememberSaveable { mutableStateOf(false) }
     ModalBottomSheet(
         onDismissRequest = onFechar,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -56,7 +64,7 @@ fun FolhaFornecedor(
             Modifier
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                .padding(start = Espaco.Grande, end = Espaco.Grande, bottom = Espaco.Grande),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -80,16 +88,28 @@ fun FolhaFornecedor(
                 KeyboardType.Email,
             ) { onChange(dados.copy(email = it)) }
             Campo(R.string.fornecedor_documento, dados.documento, null) { onChange(dados.copy(documento = it)) }
-            Button(onClick = onSalvar, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.comum_salvar))
-            }
+            BotaoPrimario(stringResource(R.string.comum_salvar), onSalvar, Modifier.fillMaxWidth())
+            // Ocultar tira o fornecedor da lista, então pede confirmação.
             if (dados.id.isNotEmpty()) {
-                OutlinedButton(onClick = onArquivar, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.fornecedor_arquivar))
-                }
+                BotaoTexto(
+                    stringResource(R.string.fornecedor_arquivar),
+                    { confirmandoOcultar = true },
+                    Modifier.fillMaxWidth(),
+                    perigo = true,
+                )
             }
             extra()
         }
+    }
+    if (confirmandoOcultar) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.fornecedor_ocultar_titulo),
+            texto = stringResource(R.string.fornecedor_ocultar_texto, dados.nome),
+            rotuloConfirmar = stringResource(R.string.fornecedor_arquivar),
+            onConfirmar = { confirmandoOcultar = false; onArquivar() },
+            onCancelar = { confirmandoOcultar = false },
+            perigo = true,
+        )
     }
 }
 

@@ -35,7 +35,7 @@ import com.example.portrasdobalcao.work.conferirEstoqueAgora
 private val CORES = ColorProviders(light = LightColorScheme, dark = DarkColorScheme)
 
 /*
- * O que faz: mostra na tela inicial quantos produtos estão em estoque baixo.
+ * O que faz: mostra na tela inicial quantos produtos estão acabando.
  * Por que existe: o dono vê o que falta sem abrir o app.
  * O que quebra se sumir: o widget deixa de existir.
  */
@@ -53,6 +53,8 @@ class EstoqueBaixoWidget : GlanceAppWidget() {
 private fun Conteudo(resumo: ResumoEstoqueBaixo?) {
     val contexto = LocalContext.current
     val cor = GlanceTheme.colors.onSurface
+    // Texto de apoio (título e nomes) em tom mais suave, vindo do tema.
+    val corSuave = GlanceTheme.colors.onSurfaceVariant
     Column(
         GlanceModifier
             .fillMaxSize()
@@ -60,7 +62,7 @@ private fun Conteudo(resumo: ResumoEstoqueBaixo?) {
             .padding(12.dp)
             .clickable(actionStartActivity(intentParaDestino(contexto, NavTarget.EstoqueBaixo))),
     ) {
-        Text(contexto.getString(R.string.widget_titulo), style = TextStyle(color = cor, fontSize = 12.sp))
+        Text(contexto.getString(R.string.widget_titulo), style = TextStyle(color = corSuave, fontSize = 12.sp))
         if (resumo == null) {
             // Ainda não houve conferência, ou ninguém está em uma loja.
             Text(contexto.getString(R.string.widget_sem_dados), style = TextStyle(color = cor))
@@ -71,7 +73,7 @@ private fun Conteudo(resumo: ResumoEstoqueBaixo?) {
             style = TextStyle(color = cor, fontSize = 28.sp, fontWeight = FontWeight.Bold),
         )
         resumo.primeirosNomes.forEach {
-            Text(it, maxLines = 1, style = TextStyle(color = cor, fontSize = 12.sp))
+            Text(it, maxLines = 1, style = TextStyle(color = corSuave, fontSize = 12.sp))
         }
     }
 }

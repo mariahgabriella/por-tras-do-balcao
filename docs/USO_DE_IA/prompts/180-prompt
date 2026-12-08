@@ -1,0 +1,3 @@
+# Prompt 180 — ui/features/venda/VendaScreen.kt e ui/navigation/NavGraph.kt
+
+Faz o aviso Venda registrada e o aviso de movimentação aparecerem de verdade, sem sumir na hora. E, ao ocultar um produto pelo formulário, mostra Produto ocultado com Desfazer, não Produto salvo.

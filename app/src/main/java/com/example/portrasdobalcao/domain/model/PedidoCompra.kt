@@ -1,4 +1,5 @@
 package com.example.portrasdobalcao.domain.model
+import androidx.compose.material.icons.automirrored.outlined.List
 
 /*
  * O que faz: representa um pedido de compra a um fornecedor.

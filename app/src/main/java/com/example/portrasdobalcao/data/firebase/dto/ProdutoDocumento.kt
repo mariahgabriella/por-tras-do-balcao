@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.data.firebase.dto
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.domain.model.Autor
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.domain.model.Unidade

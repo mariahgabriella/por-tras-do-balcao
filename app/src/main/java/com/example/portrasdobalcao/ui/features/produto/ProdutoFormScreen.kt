@@ -1,54 +1,59 @@
 package com.example.portrasdobalcao.ui.features.produto
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.domain.model.Produto
+import com.example.portrasdobalcao.domain.podeVerCusto
+import com.example.portrasdobalcao.domain.usecase.CampoProduto
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
-import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
+import com.example.portrasdobalcao.ui.components.DialogoConfirmacao
+import com.example.portrasdobalcao.ui.components.EstadoErro
+import com.example.portrasdobalcao.ui.components.FotoProduto
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 
+/*
+ * O que faz: formulário de produto em seções (Básico, Preços, Estoque, Mais opções) com Salvar fixo;
+ * para funcionário, é o detalhe só de leitura.
+ * Por que existe: é onde o catálogo é cadastrado e consultado.
+ * O que quebra se sumir: as rotas de produto ficam sem tela.
+ */
 @Composable
 fun ProdutoFormScreen(
     estado: ProdutoFormUiState,
+    avisos: SnackbarHostState,
     onCamposChange: (CamposProduto) -> Unit,
     onNovaCategoriaChange: (String?) -> Unit,
     onConfirmarNovaCategoria: () -> Unit,
@@ -57,160 +62,165 @@ fun ProdutoFormScreen(
     onVoltar: () -> Unit,
     onMovimentar: () -> Unit,
     onHistorico: () -> Unit,
+    onHistoricoCusto: () -> Unit,
     onAbrirVariacao: (String) -> Unit,
     onAdicionarVariacao: () -> Unit,
     onConfirmarArquivarChange: (Boolean) -> Unit,
     onArquivar: () -> Unit,
-    onConcluido: () -> Unit,
+    onConcluido: (Produto?) -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val contexto = LocalContext.current
     val concluir by rememberUpdatedState(onConcluido)
-
     LaunchedEffect(estado.concluido) {
-        estado.concluido?.let { concluir(it) }
+        if (estado.concluido) concluir(estado.arquivado)
     }
 
-    LaunchedEffect(estado.mensagem) {
-        val mensagem = estado.mensagem ?: return@LaunchedEffect
-        val texto = when (mensagem) {
-            MensagemForm.ERRO_SALVAR -> contexto.getString(R.string.produto_erro_salvar)
-            MensagemForm.ERRO_EXCLUIR -> contexto.getString(R.string.comum_erro_excluir)
-        }
-        snackbarHostState.showSnackbar(texto)
-        onMensagemConsumida()
+    // Sair com algo digitado pergunta antes; sem alterações, volta direto.
+    var confirmandoSaida by rememberSaveable { mutableStateOf(false) }
+    val perguntaAntesDeSair = estado.podeEditar && estado.temAlteracoes && !estado.concluido
+    val tentarSair = { if (perguntaAntesDeSair) confirmandoSaida = true else onVoltar() }
+    BackHandler(enabled = perguntaAntesDeSair) { confirmandoSaida = true }
+
+    val titulo = when {
+        !estado.editando -> R.string.produto_titulo_novo
+        estado.podeEditar -> R.string.produto_titulo_editar
+        else -> R.string.produto_titulo_detalhe
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(avisos) },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            BarraTopo(
-                titulo = stringResource(
-                    if (estado.editando) R.string.produto_titulo_editar else R.string.produto_titulo_novo
-                ),
-                onVoltar = onCancelar,
-            )
+        topBar = { BarraTopo(titulo = stringResource(titulo), onVoltar = tentarSair) },
+        // O Salvar fica sempre à vista, fora da rolagem.
+        bottomBar = {
+            if (estado.podeEditar && !estado.carregando && !estado.erroCarregar) {
+                Surface(tonalElevation = 2.dp) {
+                    BotaoPrimario(
+                        texto = stringResource(R.string.comum_salvar),
+                        onClick = onSalvar,
+                        enabled = !estado.salvando,
+                        modifier = Modifier.fillMaxWidth().larguraDeFormulario().imePadding().padding(16.dp),
+                    )
+                }
+            }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         when {
             estado.carregando -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
 
-            estado.erroCarregar -> Column(
-                Modifier.padding(padding).fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(stringResource(R.string.comum_erro_carregar), textAlign = TextAlign.Center)
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = onTentarCarregarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
-            }
+            estado.erroCarregar -> EstadoErro(
+                stringResource(R.string.comum_erro_carregar),
+                onTentarDeNovo,
+                Modifier.padding(padding),
+            )
 
             else -> Column(
                 Modifier
                     .padding(padding)
                     .fillMaxSize()
-                    .imePadding()
+                    .larguraDeFormulario()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                Cadastro(estado, onCamposChange, onNovaCategoriaChange)
+                // ── foto ──
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    FotoProduto(estado.fotoMostrada, estado.campos.nome, Modifier.size(120.dp))
+                    estado.erroFoto?.let {
+                        Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (estado.podeEditar) BotoesDeFoto(onFotoEscolhida)
+                }
+                SecaoBasico(estado, onCamposChange, onNovaCategoriaChange)
+                // Uma variação mostra os pares atributo e valor, como "Tamanho: M".
                 if (estado.paiId != null || estado.original?.produtoPaiId != null) {
-                    CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
+                    Column { CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange) }
                 }
-                // O produto pai não tem quantidade própria.
-                if (!estado.ehPai) Quantidade(estado, onCamposChange, onMovimentar)
-                SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao)
-                // O produto pai não se movimenta, então não tem histórico.
-                if (estado.original != null && !estado.ehPai) {
-                    TextButton(onClick = onHistorico) {
-                        Text(stringResource(R.string.produto_historico))
-                    }
-                }
-                if (estado.podeEditar) {
-                    if (estado.fotoNova != null) Text(stringResource(R.string.foto_escolhida))
-                    BotoesDeFoto(onFotoEscolhida)
-                }
-                if (estado.podeEditar) {
-                    Button(
-                        onClick = onSalvar,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(R.string.comum_excluir), fontWeight = FontWeight.Bold)
-                    }
+                SecaoPrecos(estado, onCamposChange)
+                SecaoEstoque(estado, onCamposChange, onMovimentar)
+                SecaoFornecedores(estado, onCamposChange)
+                MaisOpcoes(estado, onCamposChange, onHistorico, onHistoricoCusto, onAbrirVariacao, onAdicionarVariacao) {
+                    onConfirmarArquivarChange(true)
                 }
             }
         }
     }
 
-    if (estado.confirmandoExclusao) {
+    if (confirmandoSaida) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.produto_descartar_titulo),
+            texto = stringResource(R.string.produto_descartar_texto),
+            rotuloConfirmar = stringResource(R.string.produto_descartar),
+            onConfirmar = { confirmandoSaida = false; onVoltar() },
+            onCancelar = { confirmandoSaida = false },
+            perigo = true,
+        )
+    }
+
+    estado.novaCategoria?.let { texto ->
         AlertDialog(
-            onDismissRequest = onCancelarExclusao,
-            title = { Text(stringResource(R.string.produto_excluir_titulo)) },
-            text = { Text(stringResource(R.string.produto_excluir_texto)) },
-            confirmButton = {
-                TextButton(onClick = onConfirmarExclusao) {
-                    Text(stringResource(R.string.comum_excluir), color = MaterialTheme.colorScheme.error)
-                }
+            onDismissRequest = { onNovaCategoriaChange(null) },
+            title = { Text(stringResource(R.string.produto_nova_categoria)) },
+            text = {
+                CampoComRotulo(stringResource(R.string.produto_nome), texto, { onNovaCategoriaChange(it) })
             },
+            confirmButton = { BotaoTexto(stringResource(R.string.comum_salvar), onConfirmarNovaCategoria) },
             dismissButton = {
-                TextButton(onClick = onCancelarExclusao) { Text(stringResource(R.string.comum_cancelar)) }
+                BotaoTexto(stringResource(R.string.comum_cancelar), { onNovaCategoriaChange(null) })
             },
         )
     }
 
-    if (estado.naoEncontrado) {
-        AlertDialog(
-            onDismissRequest = onCancelar,
-            text = { Text(stringResource(R.string.produto_nao_encontrado)) },
-            confirmButton = {
-                TextButton(onClick = onCancelar) { Text(stringResource(R.string.comum_ok)) }
-            },
+    if (estado.confirmandoArquivar) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.produto_arquivar_titulo),
+            texto = stringResource(R.string.produto_arquivar_texto),
+            rotuloConfirmar = stringResource(R.string.produto_arquivar),
+            onConfirmar = onArquivar,
+            onCancelar = { onConfirmarArquivarChange(false) },
+            perigo = true,
         )
     }
 }
 
+// Seção recolhida com o que se usa pouco: códigos, variações, históricos e ocultar.
+// Abre sozinha para quem só consulta, para o pai com variações e quando um código tem erro.
 @Composable
-private fun mensagemDe(erro: ErroCampo?): String? = when (erro) {
-    null -> null
-    ErroCampo.VAZIO -> stringResource(R.string.comum_campo_vazio)
-    ErroCampo.CUSTO_INVALIDO -> stringResource(R.string.produto_erro_custo)
-    ErroCampo.QUANTIDADE_INVALIDA -> stringResource(R.string.produto_erro_quantidade)
-}
-
-@Composable
-private fun FormPreviewConteudo() {
-    ProdutoFormScreen(
-        estado = ProdutoFormUiState(
-            editando = true,
-            nome = "Caderno 96 folhas",
-            categoria = "Papelaria",
-            quantidade = "10",
-            minima = "",
-            custo = "0",
-            erroMinima = ErroCampo.VAZIO,
-            erroCusto = ErroCampo.CUSTO_INVALIDO,
-        ),
-        onCampoChange = { _, _ -> }, onCampoPerdeuFoco = {}, onSalvar = {}, onCancelar = {},
-        onPedirExclusao = {}, onConfirmarExclusao = {}, onCancelarExclusao = {},
-        onMensagemConsumida = {}, onConcluido = {}, onTentarCarregarDeNovo = {},
+private fun MaisOpcoes(
+    estado: ProdutoFormUiState,
+    onChange: (CamposProduto) -> Unit,
+    onHistorico: () -> Unit,
+    onHistoricoCusto: () -> Unit,
+    onAbrirVariacao: (String) -> Unit,
+    onAdicionarVariacao: () -> Unit,
+    onOcultar: () -> Unit,
+) {
+    var aberto by rememberSaveable { mutableStateOf(false) }
+    val abertoSempre = !estado.podeEditar || estado.ehPai ||
+        CampoProduto.SKU in estado.erros || CampoProduto.CODIGO in estado.erros
+    val visivel = aberto || abertoSempre
+    HorizontalDivider()
+    BotaoTexto(
+        texto = stringResource(if (visivel) R.string.produto_menos_opcoes else R.string.produto_mais_opcoes),
+        onClick = { aberto = !aberto },
+        enabled = !abertoSempre,
     )
-}
-
-@Preview(name = "Produto claro", showSystemUi = true)
-@Composable
-private fun FormClaroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = false) { FormPreviewConteudo() }
-}
-
-@Preview(name = "Produto escuro", showSystemUi = true)
-@Composable
-private fun FormEscuroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = true) { FormPreviewConteudo() }
+    if (!visivel) return
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        CamposDeCodigo(estado, onChange)
+        Column { SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao) }
+        // O produto pai não se movimenta, então não tem histórico.
+        if (estado.original != null && !estado.ehPai) {
+            BotaoTexto(stringResource(R.string.produto_historico), onHistorico)
+        }
+        if (estado.original != null && estado.papel.podeVerCusto()) {
+            BotaoTexto(stringResource(R.string.custo_titulo), onHistoricoCusto)
+        }
+        // Um pai com variações ativas não pode ser ocultado.
+        if (estado.podeEditar && estado.original?.ativo == true && !estado.ehPai) {
+            BotaoTexto(stringResource(R.string.produto_arquivar), onOcultar, perigo = true)
+        }
+    }
 }

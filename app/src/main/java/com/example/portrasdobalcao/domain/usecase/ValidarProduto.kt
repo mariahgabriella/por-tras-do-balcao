@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.domain.usecase
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.util.normalizar
@@ -57,6 +58,13 @@ fun validarProduto(cadastro: CadastroProduto, ativos: List<Produto>): Map<CampoP
         erros[CampoProduto.CODIGO] = R.string.produto_erro_codigo_repetido
     }
     return erros
+}
+
+// Diz se o SKU ou o código de barras do produto já está em outro produto ativo.
+// Usada ao mostrar de novo um produto oculto, que não passa pelo formulário.
+fun repeteSkuOuCodigo(produto: Produto, ativos: List<Produto>): Boolean {
+    val outros = ativos.filter { it.id != produto.id }
+    return repetido(produto.sku, outros.map { it.sku }) || repetido(produto.codigoBarras, outros.map { it.codigoBarras })
 }
 
 // Obrigatório e inteiro, 0 ou maior.

@@ -1,5 +1,13 @@
 package com.example.portrasdobalcao.ui.features.equipe
 
+import com.example.portrasdobalcao.ui.components.EstadoCarregando
+import com.example.portrasdobalcao.ui.components.EstadoErro
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.portrasdobalcao.ui.components.BotaoTexto
+import com.example.portrasdobalcao.ui.components.DialogoConfirmacao
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,18 +57,19 @@ fun EquipeScreen(
     onPapelDoConviteChange: (Papel) -> Unit,
     onGerarConvite: () -> Unit,
     onApagarConvite: () -> Unit,
+    onTentarDeNovo: () -> Unit,
 ) {
+    var apagandoConvite by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { BarraTopo(titulo = stringResource(R.string.equipe_titulo), onVoltar = onVoltar) },
     ) { padding ->
         if (estado.carregando || estado.erro) {
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (estado.carregando) {
-                    CircularProgressIndicator()
-                } else {
-                    Text(stringResource(R.string.comum_erro_carregar))
-                }
+            val modificador = Modifier.padding(padding)
+            if (estado.erro) {
+                EstadoErro(stringResource(R.string.comum_erro_carregar), onTentarDeNovo, modificador)
+            } else {
+                EstadoCarregando(modificador)
             }
             return@Scaffold
         }
@@ -69,12 +78,23 @@ fun EquipeScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { Convite(estado, onPapelDoConviteChange, onGerarConvite, onApagarConvite) }
+            item { Convite(estado, onPapelDoConviteChange, onGerarConvite, { apagandoConvite = true }) }
             item { TituloSecao(stringResource(R.string.equipe_membros)) }
             items(estado.membros, key = { it.uid }) { membro ->
                 CartaoMembro(membro, onMudarPapel, onPedirRemocao)
             }
         }
+    }
+
+    if (apagandoConvite) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.equipe_apagar_titulo),
+            texto = stringResource(R.string.equipe_apagar_texto),
+            rotuloConfirmar = stringResource(R.string.equipe_apagar_convite),
+            onConfirmar = { apagandoConvite = false; onApagarConvite() },
+            onCancelar = { apagandoConvite = false },
+            perigo = true,
+        )
     }
 
     estado.removendo?.let { membro ->

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash -->
-    <string name="splash_slogan">Seu estoque, sem papel e sem calculadora.</string>
-
-    <!-- Login / Cadastro -->
     <string name="login_titulo_criar">Criar conta</string>
     <string name="login_titulo_entrar">Entrar</string>
     <string name="login_subtitulo_criar">Cadastre sua loja para começar.</string>
@@ -19,5 +15,4 @@
     <string name="login_botao_criar">Criar conta</string>
     <string name="login_botao_entrar">Entrar</string>
     <string name="login_erro_senha_incorreta">Senha incorreta. Tente novamente.</string>
-    <string name="login_erro_generico">Algo deu errado. Tente novamente.</string>
 </resources>

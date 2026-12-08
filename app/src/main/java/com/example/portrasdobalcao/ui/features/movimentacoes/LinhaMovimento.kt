@@ -1,6 +1,8 @@
 package com.example.portrasdobalcao.ui.features.movimentacoes
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.annotation.StringRes
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +19,7 @@ import com.example.portrasdobalcao.domain.model.RegistroMovimento
 import com.example.portrasdobalcao.domain.model.TipoMovimento
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.util.formatarData
-import com.example.portrasdobalcao.util.formatarDataHora
+import com.example.portrasdobalcao.util.formatarHora
 
 @get:StringRes
 val TipoMovimento.rotulo: Int
@@ -50,14 +52,14 @@ fun LinhaMovimento(registro: RegistroMovimento, locais: List<Local>, nota: Strin
         else -> registro.quantidade.toString()
     }
     CartaoApp(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Espaco.Medio)) {
             Row {
                 Text(registro.produtoNome, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Text(quantidade, style = MaterialTheme.typography.titleMedium)
             }
             Text("${stringResource(registro.tipo.rotulo)} · $onde")
             Text(
-                "${formatarDataHora(registro.criadoEm)} · ${registro.usuarioNome}",
+                "${formatarHora(registro.criadoEm)} · ${registro.usuarioNome}",
                 style = MaterialTheme.typography.bodySmall,
             )
             nota?.let {

@@ -18,4 +18,7 @@ sealed interface ErroApp {
     data object NaoEncontrado : ErroApp
     data class Validacao(@StringRes val mensagem: Int) : ErroApp
     data object Desconhecido : ErroApp
+
+    // O usuário fechou a janela do Google: não é um erro para mostrar.
+    data object Cancelado : ErroApp
 }

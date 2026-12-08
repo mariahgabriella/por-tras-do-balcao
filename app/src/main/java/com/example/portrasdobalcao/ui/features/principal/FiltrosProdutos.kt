@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.principal
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi

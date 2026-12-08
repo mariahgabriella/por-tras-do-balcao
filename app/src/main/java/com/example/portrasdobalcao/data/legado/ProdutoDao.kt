@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.data.legado
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert

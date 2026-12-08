@@ -1,0 +1,7 @@
+# Saída 188 — ui/features/movimentacoes/MovimentacoesScreen.kt
+
+- Prompt correspondente: Prompt 188
+- Membro: Mariah
+- ID do plano: R3-6 (proposto)
+
+Criei o CabecalhoDoDia e, em util/Datas.kt, formatarHora e inicioDoDia. Movimentações e Vendas feitas agrupam por dia no fuso do aparelho; a linha e o cartão passam a mostrar só a hora. Na movimentação, o tipo virou uma fileira de chips (ChipApp), e o erro e o Carregar mais usam o BotaoSecundario. Em Vendas, tirei o texto de vazio repetido (o EstadoTela já mostra) e a linha de custo agora traz também o lucro da venda, total menos custo. No histórico de custo, o LinhaCusto ganhou diferencaCentavos e a linha diz Subiu, Baixou ou Igual ao anterior, com o valor e o percentual, ou Primeiro custo registrado.

@@ -1,8 +1,11 @@
 package com.example.portrasdobalcao.ui.features.splash
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.animation.core.animateFloatAsState
+import com.example.portrasdobalcao.ui.theme.Espaco
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,12 +36,9 @@ import com.example.portrasdobalcao.ui.components.LogoApp
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 import kotlinx.coroutines.delay
 
-private const val DURACAO_SPLASH_MS = 1800L
-// Quanto esperamos a sessão antes de mostrar o erro.
 private const val PRAZO_DA_SESSAO_MS = 10_000L
+private const val DURACAO_SPLASH_MS = 1800L
 
-// Mostra a marca e só sai quando a animação terminou e a sessão já foi descoberta.
-// Se a sessão der erro ou passar de 10 s sem resposta, mostra o erro com "Tentar de novo".
 @Composable
 fun SplashScreen(
     sessaoPronta: Boolean,
@@ -48,8 +46,7 @@ fun SplashScreen(
     sessaoComErro: Boolean = false,
     onTentarDeNovo: () -> Unit = {},
 ) {
-    val irParaPrincipal by rememberUpdatedState(onIrParaPrincipal)
-    val irParaLogin by rememberUpdatedState(onIrParaLogin)
+    val pronto by rememberUpdatedState(onPronto)
 
     var visivel by remember { mutableStateOf(false) }
     val alfa by animateFloatAsState(
@@ -58,7 +55,7 @@ fun SplashScreen(
         label = "splashAlfa",
     )
 
-    // Cada "Tentar de novo" recomeça a contagem dos 10 s.
+    // Sem resposta no prazo, a splash mostra o erro em vez de girar para sempre.
     var tentativa by remember { mutableStateOf(0) }
     var estourou by remember { mutableStateOf(false) }
     LaunchedEffect(tentativa) {
@@ -68,10 +65,14 @@ fun SplashScreen(
     }
     val deuErro = sessaoComErro || (estourou && !sessaoPronta)
 
+    var animou by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visivel = true
         delay(DURACAO_SPLASH_MS)
-        if (logado) irParaPrincipal() else irParaLogin()
+        animou = true
+    }
+    LaunchedEffect(animou, sessaoPronta, sessaoComErro) {
+        if (animou && sessaoPronta && !sessaoComErro) pronto()
     }
 
     val corTexto = MaterialTheme.colorScheme.onPrimary
@@ -85,7 +86,7 @@ fun SplashScreen(
         Column(
             Modifier
                 .alpha(alfa)
-                .padding(32.dp),
+                .padding(Espaco.MuitoGrande),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -94,7 +95,7 @@ fun SplashScreen(
                 fundo = corTexto.copy(alpha = 0.15f),
                 conteudo = corTexto,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
@@ -102,7 +103,7 @@ fun SplashScreen(
                 color = corTexto,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espaco.Pequeno))
             Text(
                 text = stringResource(R.string.splash_slogan),
                 style = MaterialTheme.typography.bodyLarge,
@@ -110,7 +111,7 @@ fun SplashScreen(
                 textAlign = TextAlign.Center,
             )
             if (deuErro) {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(Espaco.Grande))
                 Text(
                     text = stringResource(R.string.comum_erro_carregar),
                     style = MaterialTheme.typography.bodyLarge,
@@ -134,11 +135,11 @@ fun SplashScreen(
 @Preview(name = "Splash claro", showSystemUi = true)
 @Composable
 private fun SplashClaroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = false) { SplashScreen(logado = false, onIrParaPrincipal = {}, onIrParaLogin = {}) }
+    PorTrasDoBalcaoTheme(darkTheme = false) { SplashScreen(sessaoPronta = false, onPronto = {}) }
 }
 
 @Preview(name = "Splash escuro", showSystemUi = true)
 @Composable
 private fun SplashEscuroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = true) { SplashScreen(logado = false, onIrParaPrincipal = {}, onIrParaLogin = {}) }
+    PorTrasDoBalcaoTheme(darkTheme = true) { SplashScreen(sessaoPronta = false, onPronto = {}) }
 }

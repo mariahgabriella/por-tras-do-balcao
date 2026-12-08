@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Exportar e compartilhar -->
-    <string name="exportar_titulo">Exportar</string>
-    <string name="exportar_produtos">Produtos (CSV)</string>
-    <string name="exportar_movimentos">Movimentações do período (CSV)</string>
-    <string name="exportar_vendas">Vendas do período (CSV)</string>
-    <string name="exportar_relatorio">Números do relatório (CSV)</string>
+    <string name="exportar_titulo">Compartilhar</string>
+    <string name="exportar_produtos">Lista de produtos</string>
+    <string name="exportar_movimentos">Histórico de movimentações</string>
+    <string name="exportar_vendas">Vendas feitas</string>
+    <string name="exportar_relatorio">Números do resumo</string>
     <string name="arquivo_pronto">Arquivo pronto</string>
     <string name="arquivo_salvo">Arquivo salvo</string>
     <string name="arquivo_erro">Não foi possível gerar o arquivo.</string>
-
-    <!-- Importar CSV -->
-    <string name="csv_titulo">Importar produtos (CSV)</string>
-    <string name="csv_explicacao">Preencha o modelo e escolha o arquivo. Nada é gravado antes de você conferir a prévia.</string>
-    <string name="csv_baixar_modelo">Baixar modelo</string>
+    <string name="csv_titulo">Trazer produtos de uma planilha</string>
+    <string name="csv_explicacao">Preencha a planilha modelo e escolha o arquivo. Nada é salvo antes de você conferir.</string>
+    <string name="csv_baixar_modelo">Baixar planilha modelo</string>
     <string name="csv_escolher">Escolher arquivo</string>
     <string name="csv_previa">%1$d linhas válidas, %2$d com erro</string>
     <string name="csv_linha_erro">Linha %1$d: %2$s</string>
@@ -24,21 +21,18 @@
     <string name="csv_erro_quantidade">quantidade inválida</string>
     <string name="csv_erro_minimo">mínimo inválido</string>
     <string name="csv_erro_codigo">código de barras repetido no arquivo</string>
-    <string name="csv_erro_sku">SKU repetido no arquivo</string>
     <string name="csv_arquivo_ilegivel">Não foi possível ler a planilha, ou ela é grande demais.</string>
     <string name="csv_arquivo_utf8">Salve a planilha como “CSV UTF-8” e tente de novo.</string>
     <string name="csv_arquivo_colunas">O cabeçalho precisa ter as colunas “nome” e “custo”.</string>
-    <string name="csv_arquivo_grande">O arquivo passa de 2000 linhas.</string>
-    <string name="csv_arquivo_vazio">O arquivo não tem produtos.</string>
+    <string name="csv_arquivo_grande">A planilha passa de 2000 linhas.</string>
+    <string name="csv_arquivo_vazio">A planilha não tem produtos.</string>
     <string name="csv_modo_novos">Só criar novos</string>
     <string name="csv_modo_atualizar">Criar novos e atualizar existentes</string>
     <string name="csv_importar">Importar</string>
     <string name="csv_concluido">Importação enviada: %1$d produtos criados, %2$d atualizados.</string>
     <string name="csv_falhou">Não foi possível importar.</string>
-
-    <!-- PDF -->
-    <string name="exportar_relatorio_pdf">Relatório do período (PDF)</string>
-    <string name="pdf_relatorio_titulo">Relatório</string>
+    <string name="exportar_relatorio_pdf">Resumo do período</string>
+    <string name="pdf_relatorio_titulo">Resumo</string>
     <string name="pdf_gerado_em">Gerado em %1$s</string>
     <string name="pdf_periodo">Período: %1$s a %2$s</string>
     <string name="pdf_ate">Até %1$s</string>
@@ -46,10 +40,35 @@
     <string name="pdf_investido">Investido</string>
     <string name="pdf_produto">Produto</string>
     <string name="pdf_quantidade">Quantidade</string>
-    <string name="exportar_produtos_pdf">Lista de produtos com estoque (PDF)</string>
+    <string name="exportar_produtos_pdf">Produtos com estoque</string>
     <string name="pedido_pdf">Gerar PDF</string>
     <string name="pdf_produtos_titulo">Estoque atual</string>
-    <string name="pdf_sku">SKU</string>
+    <string name="pdf_sku">Código</string>
     <string name="pdf_fornecedor">Fornecedor: %1$s</string>
     <string name="pdf_subtotal">Subtotal</string>
+    <string name="compartilhar_pedido">Pedido de compra: %1$s</string>
+    <string name="compartilhar_item">- %1$s: %2$s</string>
+    <string name="compartilhar_convite">Meu convite para a loja no app Por Trás do Balcão: %1$s</string>
+    <plurals name="csv_linhas_validas">
+        <item quantity="one">%1$d linha válida</item>
+        <item quantity="other">%1$d linhas válidas</item>
+    </plurals>
+    <plurals name="csv_linhas_com_erro">
+        <item quantity="one">%1$d linha com erro</item>
+        <item quantity="other">%1$d linhas com erro</item>
+    </plurals>
+    <plurals name="csv_criados">
+        <item quantity="one">%1$d produto criado</item>
+        <item quantity="other">%1$d produtos criados</item>
+    </plurals>
+    <plurals name="csv_atualizados">
+        <item quantity="one">%1$d produto atualizado</item>
+        <item quantity="other">%1$d produtos atualizados</item>
+    </plurals>
+    <string name="csv_erro_sku">SKU repetido no arquivo</string>
+    <string name="exportar_explicacao">Gera um arquivo e abre o menu para você enviar ou salvar. O período vale para vendas, histórico e resumo.</string>
+    <string name="exportar_grupo_planilhas">Planilhas</string>
+    <string name="exportar_grupo_planilhas_ajuda">Abrem no Excel ou no Planilhas do Google, para você filtrar e somar.</string>
+    <string name="exportar_grupo_pdf">PDF</string>
+    <string name="exportar_grupo_pdf_ajuda">Prontos para ler ou imprimir.</string>
 </resources>

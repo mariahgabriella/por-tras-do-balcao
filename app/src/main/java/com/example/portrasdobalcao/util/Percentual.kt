@@ -13,3 +13,7 @@ fun formatarPercentual(valor: Double): String =
 // Com o sinal na frente, para mostrar se subiu.
 fun formatarVariacao(valor: Double): String =
     if (valor > 0) "+${formatarPercentual(valor)}" else formatarPercentual(valor)
+
+// Número com no máximo duas casas, no formato do aparelho.
+fun formatarDecimal(valor: Double): String =
+    NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(valor)
