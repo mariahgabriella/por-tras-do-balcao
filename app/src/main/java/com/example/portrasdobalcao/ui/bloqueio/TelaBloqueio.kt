@@ -10,11 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.text.style.TextAlign
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 import com.example.portrasdobalcao.ui.components.rememberPedidoDeAutenticacao
 
 /*
@@ -36,7 +37,11 @@ import com.example.portrasdobalcao.ui.components.rememberPedidoDeAutenticacao
  */
 @Composable
 fun TelaBloqueio(onDesbloquear: () -> Unit, onSair: () -> Unit) {
-    val autenticar = rememberPedidoDeAutenticacao(onDesbloquear)
+    var falhou by rememberSaveable { mutableStateOf(false) }
+    val autenticar = rememberPedidoDeAutenticacao(onErro = { falhou = true }) {
+        falhou = false
+        onDesbloquear()
+    }
     // O pedido abre sozinho uma vez; depois de cancelar, só pelo botão.
     var jaPediu by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -56,7 +61,10 @@ fun TelaBloqueio(onDesbloquear: () -> Unit, onSair: () -> Unit) {
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
-        Button(onClick = autenticar) { Text(stringResource(R.string.bloqueio_desbloquear)) }
-        TextButton(onClick = onSair) { Text(stringResource(R.string.perfil_sair)) }
+        if (falhou) {
+            Text(stringResource(R.string.bloqueio_erro), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+        }
+        BotaoPrimario(stringResource(R.string.bloqueio_desbloquear), autenticar)
+        BotaoTexto(stringResource(R.string.perfil_sair), onSair)
     }
 }

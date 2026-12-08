@@ -1,0 +1,7 @@
+# Saída 207 — data/auth/GoogleAuthRepository.kt
+
+- Prompt correspondente: Prompt 207
+- Membro: Heitor
+- ID do plano: Q2-4 (proposto)
+
+Nas regras, qualquer membro pode apagar o próprio documento de membro. O app é quem impede o dono de sair sozinho, porque a regra não consegue contar donos. No `EquipeRepository`, `sairDaLoja` apaga o membro e remove `lojaAtualId` do usuário em um lote sem esperar (funciona offline). `apagarDadosDoUsuario` apaga o membro e o `usuarios/{uid}` e usa `await()` de propósito, porque a conta só pode ser excluída depois da confirmação do servidor. No `GoogleAuthRepository` extraí `tokenDoGoogle` de `entrar`, criei `confirmarIdentidade` (reautentica com a conta escolhida) e `excluirConta` (apaga no Firebase Authentication e limpa a credencial). Nada disso aparece ainda na tela; isso é o Q2-5.

@@ -9,7 +9,7 @@ App Android de controle de produtos e estoque, desenvolvido em equipe.
 ## Tecnologias (use somente estas)
 - Linguagem: Kotlin. NÃO gerar código em Java.
 - Interface: Jetpack Compose com Material 3 e Navigation Compose. Sem layouts XML, Fragments ou ViewBinding (a exceção é o que o Android exige em XML, como recursos do widget).
-- Dados: Firebase Auth, Cloud Firestore (cache offline), Cloud Storage e DataStore. Room só para importar a v1.0.
+- Dados: Firebase Auth, Cloud Firestore (cache offline), Cloud Storage (opcional, exige Blaze; sem ele a foto fica no aparelho) e DataStore. Room só para importar a v1.0.
 - Assincronia: Coroutines e Flow. NÃO usar LiveData.
 - Arquitetura: MVVM em um sentido (UI -> ViewModel -> domínio -> dados), injeção manual pelo `AppContainer`.
 - Build: Gradle Kotlin DSL, versões em `gradle/libs.versions.toml`, KSP (nunca kapt).
@@ -31,7 +31,7 @@ Dentro de `app/src/main/java/com/example/portrasdobalcao/`:
 - Falhas viram `Resultado<T>` e `ErroApp`. Nunca engolir `CancellationException`.
 - Imports de `com.google.firebase` só em `data/` e no `AppContainer`. Composable não chama repositório.
 - Estado de tela em `StateFlow`, coletado com `collectAsStateWithLifecycle()`; ViewModels pela fábrica `fabrica { ... }`.
-- Textos em `strings*.xml`, nos três idiomas (`values/`, `values-en/`, `values-es/`). Contagem usa `plurals`.
+- Textos em `strings*.xml`, só em português do Brasil (`values/`). Não criar `values-en/` nem `values-es/`. Contagem usa `plurals`.
 - Permissões de papel só por `Permissoes.kt`.
 - Sem `Log`, Analytics, Crashlytics nem testes novos.
 

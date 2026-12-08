@@ -6,6 +6,7 @@
     <string name="comum_salvar">Salvar</string>
     <string name="comum_excluir">Excluir</string>
     <string name="comum_ok">OK</string>
+    <string name="comum_fechar">Fechar</string>
     <string name="comum_tentar_de_novo">Tentar de novo</string>
     <string name="comum_estoque_baixo">Estoque baixo</string>
     <string name="comum_unidade_abrev">unid.</string>

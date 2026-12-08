@@ -1,14 +1,8 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -30,19 +22,12 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,11 +50,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.BorderStroke
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.data.prefs.TemaApp
 import com.example.portrasdobalcao.ui.components.BarraTopo
-import com.example.portrasdobalcao.ui.components.CampoComRotulo
+import com.example.portrasdobalcao.ui.components.BotaoTexto
+import com.example.portrasdobalcao.ui.components.EstadoCarregando
+import com.example.portrasdobalcao.ui.components.EstadoErro
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.DivisorFino
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
@@ -130,19 +118,10 @@ fun PerfilScreen(
     ) { padding ->
         val usuario = estado.usuario
         when {
-            estado.carregando -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            estado.carregando -> EstadoCarregando(Modifier.padding(padding))
 
-            estado.erro || usuario == null -> Column(
-                Modifier.padding(padding).fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(stringResource(R.string.comum_erro_carregar), textAlign = TextAlign.Center)
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
-            }
+            estado.erro || usuario == null ->
+                EstadoErro(stringResource(R.string.comum_erro_carregar), onTentarDeNovo, Modifier.padding(padding))
 
             else -> Column(
                 Modifier
@@ -171,63 +150,40 @@ fun PerfilScreen(
                     )
                 }
 
-                Spacer(Modifier.height(24.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_resumo))
-                CartaoApp(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.perfil_resumo_produtos),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                estado.totalProdutos.toString(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                        }
-                        if (estado.papel.podeVerCusto()) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.perfil_resumo_investido),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    formatarCentavos(estado.totalInvestidoCentavos),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                            }
-                        }
+                // Uma linha de resumo no cabeçalho; os números completos estão na aba Resumo.
+                Text(
+                    resumoDaLoja(estado),
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+
+                // ── Minha loja: dados, equipe e cadastros num grupo só ──
+                val itensDaLoja = buildList<Triple<ImageVector, String, () -> Unit>> {
+                    if (estado.papel.podeEditarLoja()) {
+                        add(Triple(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados))
+                    }
+                    if (estado.papel.podeGerirEquipe()) {
+                        add(Triple(Icons.Outlined.Group, stringResource(R.string.equipe_titulo), onAbrirEquipe))
+                    }
+                    cadastros.forEach { (rotulo, abrir) ->
+                        add(Triple(Icons.AutoMirrored.Outlined.List, stringResource(rotulo), abrir))
                     }
                 }
-
-                if (estado.papel.podeEditarLoja() || estado.papel.podeGerirEquipe()) {
-                    Spacer(Modifier.height(20.dp))
-                    TituloSecao(stringResource(R.string.perfil_secao_conta))
+                if (itensDaLoja.isNotEmpty()) {
+                    Spacer(Modifier.height(24.dp))
+                    TituloSecao(stringResource(R.string.perfil_secao_loja))
                     CartaoApp(Modifier.fillMaxWidth()) {
-                        if (estado.papel.podeEditarLoja()) {
-                            LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
-                        }
-                        if (estado.papel.podeGerirEquipe()) {
-                            DivisorFino()
-                            LinhaMenu(Icons.Outlined.Group, stringResource(R.string.equipe_titulo), onAbrirEquipe)
+                        itensDaLoja.forEachIndexed { indice, (icone, texto, abrir) ->
+                            if (indice > 0) DivisorFino()
+                            LinhaMenu(icone, texto, abrir)
                         }
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_conta))
-                CartaoApp(Modifier.fillMaxWidth()) {
-                    LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
-                    DivisorFino()
-                    LinhaMenu(Icons.Outlined.VpnKey, stringResource(R.string.perfil_alterar_senha), onAbrirAlterarSenha)
-                }
-
-                Spacer(Modifier.height(20.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_aparencia))
+                // ── Neste aparelho: tema, avisos e segurança ──
+                Spacer(Modifier.height(24.dp))
+                TituloSecao(stringResource(R.string.perfil_secao_aparelho))
                 SeletorSegmentado(
                     opcoes = listOf(
                         TemaApp.CLARO to stringResource(R.string.perfil_tema_claro),
@@ -238,125 +194,45 @@ fun PerfilScreen(
                     onSelecionar = onTemaChange,
                 )
 
-                Spacer(Modifier.height(20.dp))
+                secoesDoAparelho()
+
+                Spacer(Modifier.height(24.dp))
                 TituloSecao(stringResource(R.string.perfil_secao_app))
                 CartaoApp(Modifier.fillMaxWidth()) {
                     LinhaMenu(Icons.Outlined.Info, stringResource(R.string.perfil_sobre), onAbrirSobre)
                 }
 
-                Spacer(Modifier.height(20.dp))
-                OutlinedButton(
+                Spacer(Modifier.height(24.dp))
+                BotaoTexto(
+                    texto = stringResource(R.string.perfil_sair),
                     onClick = onPedirSair,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.perfil_sair), fontWeight = FontWeight.Bold)
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    perigo = true,
+                    icone = Icons.AutoMirrored.Filled.Logout,
+                )
             }
         }
     }
 
-    when (estado.dialogo) {
-        DialogoPerfil.NENHUM -> Unit
+    DialogosDoPerfil(
+        estado = estado,
+        onConfirmarSair = onConfirmarSair,
+        onConfirmarSairDaLoja = onConfirmarSairDaLoja,
+        onConfirmarExcluirConta = onConfirmarExcluirConta,
+        onFecharDialogo = onFecharDialogo,
+        onEditNomeLojaChange = onEditNomeLojaChange,
+        onEditCategoriaChange = onEditCategoriaChange,
+        onEditDiasParadoChange = onEditDiasParadoChange,
+        onSalvarDados = onSalvarDados,
+    )
+}
 
-        DialogoPerfil.SAIR -> AlertDialog(
-            onDismissRequest = onFecharDialogo,
-            title = { Text(stringResource(R.string.perfil_sair_titulo)) },
-            text = { Text(stringResource(R.string.perfil_sair_texto)) },
-            confirmButton = {
-                TextButton(onClick = onConfirmarSair) {
-                    Text(stringResource(R.string.perfil_sair), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
-        )
-
-        DialogoPerfil.EDITAR_DADOS -> AlertDialog(
-            onDismissRequest = onFecharDialogo,
-            title = { Text(stringResource(R.string.perfil_editar_titulo)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.login_nome_loja),
-                        valor = estado.editNomeLoja,
-                        onValorChange = onEditNomeLojaChange,
-                        isError = estado.erroNomeLoja != null,
-                        mensagemErro = mensagemDe(estado.erroNomeLoja),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.login_nome_gestor),
-                        valor = estado.editGestor,
-                        onValorChange = onEditGestorChange,
-                        isError = estado.erroGestor != null,
-                        mensagemErro = mensagemDe(estado.erroGestor),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.login_categoria),
-                        valor = estado.editCategoria,
-                        onValorChange = onEditCategoriaChange,
-                        isError = estado.erroCategoria != null,
-                        mensagemErro = mensagemDe(estado.erroCategoria),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onSalvarDados, enabled = !estado.salvando) {
-                    Text(stringResource(R.string.comum_salvar))
-                }
-            },
-            dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
-        )
-
-        DialogoPerfil.ALTERAR_SENHA -> AlertDialog(
-            onDismissRequest = onFecharDialogo,
-            title = { Text(stringResource(R.string.perfil_alterar_senha)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_atual),
-                        valor = estado.senhaAtual,
-                        onValorChange = onSenhaAtualChange,
-                        isError = estado.erroSenhaAtual != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaAtual),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_nova),
-                        valor = estado.senhaNova,
-                        onValorChange = onSenhaNovaChange,
-                        isError = estado.erroSenhaNova != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaNova),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    CampoComRotulo(
-                        rotulo = stringResource(R.string.perfil_senha_confirmar),
-                        valor = estado.senhaConfirmar,
-                        onValorChange = onSenhaConfirmarChange,
-                        isError = estado.erroSenhaConfirmar != null,
-                        mensagemErro = mensagemDe(estado.erroSenhaConfirmar),
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        transformacao = PasswordVisualTransformation(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onSalvarSenha, enabled = !estado.salvando) {
-                    Text(stringResource(R.string.comum_salvar))
-                }
-            },
-            dismissButton = { TextButton(onClick = onFecharDialogo) { Text(stringResource(R.string.comum_cancelar)) } },
-        )
-    }
+// "12 produtos · Total investido R$ 340,00"; funcionário não vê o valor.
+@Composable
+private fun resumoDaLoja(estado: PerfilUiState): String {
+    val produtos = pluralStringResource(R.plurals.perfil_produtos, estado.totalProdutos, estado.totalProdutos)
+    if (!estado.papel.podeVerCusto()) return produtos
+    return stringResource(R.string.perfil_resumo_linha, produtos, formatarCentavos(estado.totalInvestidoCentavos))
 }
 
 @Composable

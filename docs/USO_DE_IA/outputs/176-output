@@ -1,0 +1,7 @@
+# Saída 176 — redesign/ (pasta na raiz do PTDB)
+
+- Prompt correspondente: Prompt 176
+- Membro: Heitor
+- ID do plano: R0-3 (proposto)
+
+Movi AUDITORIA.md e PROXIMO_PASSO.md de por-tras-do-balcao/docs/redesign para PTDB/redesign. Atualizei o caminho no CLAUDE.md e acrescentei o local no começo dos dois documentos.

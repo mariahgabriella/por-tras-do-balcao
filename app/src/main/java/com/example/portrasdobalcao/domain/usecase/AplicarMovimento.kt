@@ -63,8 +63,8 @@ class AplicarMovimento(private val repositorio: MovimentoRepository) {
 
         // A transferência tira de um local e põe no outro: o total não muda.
         val transferencia = pedido.tipo == TipoMovimento.TRANSFERENCIA && destino != null
-        val deltas = if (transferencia) {
-            mapOf(pedido.localId to delta, destino!! to -delta)
+        val deltas = if (destino != null && pedido.tipo == TipoMovimento.TRANSFERENCIA) {
+            mapOf(pedido.localId to delta, destino to -delta)
         } else {
             mapOf(pedido.localId to delta)
         }

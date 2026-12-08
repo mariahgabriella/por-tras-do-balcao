@@ -156,49 +156,18 @@ class ProdutoFormViewModel(
 
         _estado.value = novo.copy(salvando = true)
         viewModelScope.launch {
-            repo.salvar(
-                id = produtoId,
-                nome = s.nome.trim(),
-                categoria = s.categoria.trim(),
-                quantidade = s.quantidade.toInt(),
-                minima = s.minima.toInt(),
-                custo = s.custo.replace(',', '.').toDouble(),
-            ).fold(
-                onSuccess = { _estado.update { it.copy(salvando = false, concluido = ConclusaoForm.SALVO) } },
-                // mantém o que foi digitado
-                onFailure = { _estado.update { it.copy(salvando = false, mensagem = MensagemForm.ERRO_SALVAR) } },
-            )
-        }
-    }
-
-    fun pedirExclusao() = _estado.update { it.copy(confirmandoExclusao = true) }
-    fun cancelarExclusao() = _estado.update { it.copy(confirmandoExclusao = false) }
-
-    fun confirmarExclusao() {
-        val id = produtoId ?: return
-        if (_estado.value.salvando) return
-        _estado.update { it.copy(confirmandoExclusao = false, salvando = true) }
-        viewModelScope.launch {
-            repo.excluir(id).fold(
-                onSuccess = { _estado.update { it.copy(salvando = false, concluido = ConclusaoForm.EXCLUIDO) } },
-                onFailure = { _estado.update { it.copy(salvando = false, mensagem = MensagemForm.ERRO_EXCLUIR) } },
-            )
-        }
-    }
-
-    fun mensagemConsumida() = _estado.update { it.copy(mensagem = null) }
-
-    private fun validar(campo: CampoForm, s: ProdutoFormUiState): ErroCampo? = when (campo) {
-        CampoForm.NOME -> if (s.nome.isBlank()) ErroCampo.VAZIO else null
-        CampoForm.CATEGORIA -> if (s.categoria.isBlank()) ErroCampo.VAZIO else null
-        CampoForm.QUANTIDADE -> validarInteiro(s.quantidade)
-        CampoForm.MINIMA -> validarInteiro(s.minima)
-        CampoForm.CUSTO -> {
-            if (s.custo.isBlank()) {
-                ErroCampo.VAZIO
-            } else {
-                val valor = s.custo.replace(',', '.').toDoubleOrNull()
-                if (valor == null || valor <= 0.0) ErroCampo.CUSTO_INVALIDO else null
+            // A foto vai primeiro: se não puder ser guardada, nada é salvo e a pessoa vê o aviso.
+            val foto = s.fotoNova?.let { fotos.guardarEEnviar(atual.lojaId, produto.id, it) }
+            if (foto is Resultado.Falha) {
+                _estado.update { it.copy(salvando = false, erroFoto = R.string.produto_erro_foto) }
+                return@launch
+            }
+            val custoMudou = s.original != null && s.original.precoCustoCentavos != produto.precoCustoCentavos
+            produtos.salvar(atual.lojaId, autor, produto, novo, custoMudou, s.original)
+            val inicial = campos.quantidadeInicial.toIntOrNull() ?: 0
+            if (novo && inicial > 0) {
+                val pedido = PedidoMovimento(produto, TipoMovimento.ENTRADA, inicial, ID_LOCAL_PADRAO)
+                aplicarMovimento(atual.lojaId, autor, pedido)
             }
         }
     }

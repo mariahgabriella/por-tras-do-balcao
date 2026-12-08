@@ -1,0 +1,3 @@
+# Prompt 191 — ui/features/perfil/PerfilScreen.kt
+
+Enxuga o Perfil: menos seções, com tudo da loja num grupo e tudo do aparelho em outro, estados de carregando e erro padronizados e confirmação de sair com os componentes do sistema.

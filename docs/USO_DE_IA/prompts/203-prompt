@@ -1,0 +1,3 @@
+# Prompt 203 — data/storage/UploadFotoWorker.kt
+
+Faz o envio de foto parar de tentar de novo quando o projeto não tem Storage (sem plano Blaze), já que a foto fica só no aparelho.

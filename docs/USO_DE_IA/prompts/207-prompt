@@ -1,0 +1,3 @@
+# Prompt 207 — data/auth/GoogleAuthRepository.kt
+
+Prepara a parte de dados de duas funções que faltavam: sair da loja e excluir a conta. Regras do Firestore, repositório de equipe e login com o Google.

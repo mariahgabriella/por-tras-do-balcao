@@ -29,7 +29,7 @@ flowchart LR
 - Vender e ver receita, lucro, margem, curva ABC, giro e produtos parados.
 - Exportar CSV e PDF e importar produtos por CSV.
 - Receber aviso de estoque baixo, usar widget e atalhos e bloquear o app.
-- Usar em português, inglês ou espanhol, no celular ou no tablet.
+- Usar em português do Brasil, no celular ou no tablet.
 
 Papéis: **Dono** (tudo), **Gerente** (catálogo, compras e relatórios) e **Funcionário** (consulta, movimenta e vende, sem ver custo).
 
@@ -48,7 +48,7 @@ Você precisa do JDK 25, do Android SDK 35 e de um projeto no Firebase.
    Procure `Variant: debug` e cole os dois valores em Configurações do projeto → Seus apps.
 4. Em Authentication, ative o provedor **Google**.
 5. Crie o Firestore em modo produção, na região `southamerica-east1`.
-6. Para fotos, ative o Storage. Ele exige o plano Blaze (decisão do grupo).
+6. Storage é opcional: ele exige o plano Blaze. Sem ele, a foto do produto fica só no aparelho.
 7. Baixe o `google-services.json` e coloque em `app/`. Baixe de novo depois de mudar um SHA ou um provedor. O arquivo não vai para o Git.
 8. Publique regras e índices com a Firebase CLI:
    ```bash
@@ -93,6 +93,6 @@ Grupo **Kaigang**, turma 3º ano B. Cada integrante precisa saber explicar a pr�
 | **Heitor** | Núcleo de dados, sessão, Room legado, PDFs e release |
 | **Pedro** | Login, loja e equipe, compras, avisos e widget |
 | **Ian** | Catálogo, estoque, inventário e bloqueio do app |
-| **Mariah** | Vendas, relatórios, CSV e idiomas |
+| **Mariah** | Vendas, relatórios e CSV |
 
 O projeto é feito com apoio de ferramentas de IA, sob as regras combinadas pelo grupo (pasta `docs/`).

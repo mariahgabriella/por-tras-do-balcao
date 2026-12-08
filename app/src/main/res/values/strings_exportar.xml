@@ -24,8 +24,9 @@
     <string name="csv_erro_quantidade">quantidade inválida</string>
     <string name="csv_erro_minimo">mínimo inválido</string>
     <string name="csv_erro_codigo">código de barras repetido no arquivo</string>
-    <string name="csv_arquivo_ilegivel">Não foi possível ler o arquivo, ou ele é grande demais.</string>
-    <string name="csv_arquivo_utf8">O arquivo precisa estar em UTF-8. Na planilha, salve como “CSV UTF-8”.</string>
+    <string name="csv_erro_sku">SKU repetido no arquivo</string>
+    <string name="csv_arquivo_ilegivel">Não foi possível ler a planilha, ou ela é grande demais.</string>
+    <string name="csv_arquivo_utf8">Salve a planilha como “CSV UTF-8” e tente de novo.</string>
     <string name="csv_arquivo_colunas">O cabeçalho precisa ter as colunas “nome” e “custo”.</string>
     <string name="csv_arquivo_grande">O arquivo passa de 2000 linhas.</string>
     <string name="csv_arquivo_vazio">O arquivo não tem produtos.</string>

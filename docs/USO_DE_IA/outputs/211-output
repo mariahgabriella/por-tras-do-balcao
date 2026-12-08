@@ -1,0 +1,7 @@
+# Saída 211 — ui/navigation/RotasDoGrafo.kt
+
+- Prompt correspondente: Prompt 211
+- Membro: Heitor
+- ID do plano: Q3-3 (proposto)
+
+Do `NavGraph.kt` tirei as funções auxiliares (importação, movimentar, contagem, fornecedores, exportar, importar CSV, vender, compras, reposição, recebimento, pedido, detalhe e formulário de produto) para `RotasDoGrafo.kt`, na mesma pasta; elas deixaram de ser `private` e viraram `internal`. O NavGraph ficou com 658 linhas e o novo arquivo com 527. Do `PerfilScreen.kt` tirei o bloco dos diálogos para `PerfilDialogos.kt` (`DialogosDoPerfil`); a tela caiu de 387 para 323 linhas. Limpei os imports sem uso nos três arquivos, mantendo `getValue` e `setValue`, que o `by` usa sem aparecer no texto. Nenhum comportamento mudou.

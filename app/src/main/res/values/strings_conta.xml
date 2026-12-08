@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash e login -->
+    <string name="splash_slogan">Seu estoque, sem papel e sem calculadora.</string>
+    <string name="login_entrar_google">Entrar com Google</string>
+    <string name="login_frase">Controle o estoque da sua loja, registre vendas e veja o que está acabando.</string>
+    <string name="login_erro_google">Não foi possível entrar com o Google. Confira a conexão e tente de novo.</string>
+    <string name="login_erro_generico">Algo deu errado. Tente novamente.</string>
+
+    <!-- Loja -->
+    <string name="loja_nome">Nome da loja</string>
+    <string name="loja_categoria">Categoria da loja</string>
+    <string name="loja_categoria_dica">Ex.: Papelaria</string>
+    <string name="local_padrao_nome">Loja</string>
+
+    <!-- Sem loja -->
+    <string name="semloja_titulo">Sua loja</string>
+    <string name="semloja_criar">Criar minha loja</string>
+    <string name="semloja_convite">Tenho um convite</string>
+    <string name="semloja_sair">Sair da conta</string>
+    <string name="semloja_entrar">Entrar com código de convite</string>
+    <string name="semloja_codigo">Código de convite</string>
+    <string name="semloja_erro_convite">Convite inválido ou vencido.</string>
+
+    <!-- Equipe -->
+    <string name="equipe_titulo">Equipe</string>
+    <string name="equipe_membros">Membros</string>
+    <string name="equipe_convite">Convite</string>
+    <string name="equipe_gerar_convite">Gerar convite</string>
+    <string name="equipe_validade">Vale por 48 horas e serve para uma pessoa só.</string>
+    <string name="equipe_copiar">Copiar</string>
+    <string name="equipe_apagar_convite">Apagar convite</string>
+    <string name="equipe_remover">Remover</string>
+    <string name="equipe_remover_titulo">Remover membro?</string>
+    <string name="equipe_remover_texto">%1$s perde o acesso a esta loja.</string>
+
+    <!-- Papéis -->
+    <string name="papel_dono">Dono</string>
+    <string name="papel_gerente">Gerente</string>
+    <string name="papel_funcionario">Funcionário</string>
+</resources>

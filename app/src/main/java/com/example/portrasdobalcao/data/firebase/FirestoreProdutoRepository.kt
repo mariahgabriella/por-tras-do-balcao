@@ -1,5 +1,9 @@
 package com.example.portrasdobalcao.data.firebase
 
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.DocumentSnapshot
+import com.example.portrasdobalcao.domain.model.RegistroCusto
+import com.example.portrasdobalcao.data.firebase.dto.camposAlterados
 import com.example.portrasdobalcao.data.firebase.dto.camposDeCadastro
 import com.example.portrasdobalcao.data.firebase.dto.documentoNovo
 import com.example.portrasdobalcao.data.firebase.dto.paraProduto
@@ -47,13 +51,18 @@ class FirestoreProdutoRepository(
         produto: Produto,
         novo: Boolean,
         custoMudou: Boolean,
+        original: Produto?,
     ): Resultado<Unit> {
         val referencia = produtos(lojaId).document(produto.id)
         val lote = firestore.batch()
         if (novo) {
             lote.set(referencia, produto.documentoNovo(autor))
         } else {
-            lote.update(referencia, produto.camposDeCadastro(autor))
+            // Sem o original (não deveria ocorrer), grava o cadastro inteiro.
+            lote.update(
+                referencia,
+                original?.let { produto.camposAlterados(it, autor) } ?: produto.camposDeCadastro(autor),
+            )
         }
         if (custoMudou) lote.adicionarHistoricoCusto(referencia, autor, produto.precoCustoCentavos)
         lote.enviar(erros)
@@ -73,6 +82,37 @@ class FirestoreProdutoRepository(
                 mapOf("quantidadeMinima" to minima, "atualizadoEm" to FieldValue.serverTimestamp()),
             )
             .enviar(erros)
+    }
+
+    override fun gravarImportados(
+        lojaId: String,
+        autor: Autor,
+        novos: List<ProdutoNovoImportado>,
+        atualizados: List<ProdutoAtualizadoImportado>,
+    ) {
+        val lote = firestore.batch()
+        val loja = firestore.collection("lojas").document(lojaId)
+        novos.forEach { novo ->
+            // O produto já nasce com a quantidade: um set só, em vez de set e update no mesmo documento,
+            // que as regras do Firestore avaliariam contra um documento que ainda não existe.
+            val entrada = novo.entrada
+            val documento = novo.produto.documentoNovo(autor) + if (entrada == null) {
+                emptyMap()
+            } else {
+                mapOf("quantidadeTotal" to entrada.delta, "estoquePorLocal" to entrada.deltasPorLocal)
+            }
+            lote.set(produtos(lojaId).document(novo.produto.id), documento)
+            entrada?.let { lote.registrarMovimento(loja, autor, it) }
+        }
+        atualizados.forEach { atualizado ->
+            val produto = atualizado.produto
+            val referencia = produtos(lojaId).document(produto.id)
+            lote.update(referencia, produto.camposDeCadastro(autor))
+            if (atualizado.custoMudou) {
+                lote.adicionarHistoricoCusto(referencia, autor, produto.precoCustoCentavos)
+            }
+        }
+        lote.enviar(erros)
     }
 
     // Chamado pelo envio da foto, depois que o arquivo subiu.

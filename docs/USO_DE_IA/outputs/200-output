@@ -1,0 +1,7 @@
+# Saída 200 — data/arquivos/CsvImportador.kt
+
+- Prompt correspondente: Prompt 200
+- Membro: Heitor
+- ID do plano: Q1-2 (proposto)
+
+Acrescentei o motivo SKU_REPETIDO, que recusa a segunda linha com o mesmo SKU (comparado sem acento e sem diferença de maiúscula), com texto na prévia. O cabeçalho passou a ser a primeira linha não vazia. Na gravação, o produto novo agora nasce com `quantidadeTotal` e `estoquePorLocal` no próprio `set`, e só o registro do histórico é adicionado em seguida, por uma função nova (`registrarMovimento`) separada de `adicionarMovimento`. Assim não há mais update de um documento criado no mesmo lote. Atualização de produto existente continua igual.

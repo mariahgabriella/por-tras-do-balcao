@@ -22,12 +22,14 @@ interface ProdutoRepository {
 
     // Cria ou edita o cadastro. Nunca muda quantidades: isso é papel do AplicarMovimento.
     // Com custoMudou, grava também um registro no histórico de custo, no mesmo lote.
+    // Na edição, "original" é o que a tela abriu: só os campos que mudaram são gravados.
     suspend fun salvar(
         lojaId: String,
         autor: Autor,
         produto: Produto,
         novo: Boolean,
         custoMudou: Boolean = false,
+        original: Produto? = null,
     ): Resultado<Unit>
 
     // Exclusão lógica: o documento continua existindo para o histórico.

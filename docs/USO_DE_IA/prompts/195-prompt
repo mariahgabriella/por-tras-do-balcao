@@ -1,0 +1,3 @@
+# Prompt 195 — ui/features/login/LoginScreen.kt
+
+Refaz as telas de entrada e importação: login com uma frase do que o app faz e erro claro, Sem loja com erro por campo, bloqueio com mensagem quando a biometria falha, importação da planilha e dos dados antigos com botões que dizem o que fazem em vez de OK.

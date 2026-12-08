@@ -1,0 +1,7 @@
+# Saída 182 — data/firebase/SessaoRepository.kt
+
+- Prompt correspondente: Prompt 182
+- Membro: Heitor
+- ID do plano: R2-6 (proposto)
+
+Criei o estado EstadoSessao.Erro. No SessaoRepository, a falha ao ler o documento do usuário e qualquer falha ao ler o de membro, que não seja permissão negada, agora viram Erro; permissão negada continua virando SemLoja, porque é o que acontece com quem foi removido da loja. Um documento do usuário que não existe só no cache é ignorado, para o primeiro acesso sem internet esperar o servidor em vez de cair em Criar loja. Adicionei tentarDeNovo() ao repositório, que reinicia a leitura. O splash ganhou o prazo de 10 s e, com erro ou prazo estourado, mostra Não foi possível carregar os dados e o botão Tentar de novo; o NavGraph leva para a splash quando há Erro antes de entrar na loja. O AppContainer não apaga a loja guardada em caso de Erro. A tela Sem loja ganhou o botão Sair da conta, que chama auth.sair().

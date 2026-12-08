@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aviso de estoque baixo -->
+    <string name="aviso_canal">Produtos acabando</string>
+    <plurals name="aviso_estoque_baixo">
+        <item quantity="one">%1$d produto acabando</item>
+        <item quantity="other">%1$d produtos acabando</item>
+    </plurals>
+    <string name="perfil_secao_avisos">Avisos</string>
+    <string name="aviso_interruptor">Avisar quando um produto estiver acabando</string>
+    <string name="aviso_negado">Sem a permissão de notificações o app não pode avisar.</string>
+
+    <!-- Widget -->
+    <string name="widget_titulo">Acabando</string>
+    <string name="widget_descricao">Produtos que estão acabando.</string>
+    <string name="widget_sem_dados">Abra o app para atualizar.</string>
+
+    <!-- Atalhos do ícone -->
+    <string name="atalho_novo_produto">Novo produto</string>
+    <string name="atalho_vender">Vender</string>
+    <string name="atalho_estoque_baixo">Acabando</string>
+
+    <!-- Bloqueio -->
+    <string name="perfil_secao_seguranca">Segurança</string>
+    <string name="bloqueio_interruptor">Pedir biometria ou senha do aparelho para abrir o app</string>
+    <string name="bloqueio_indisponivel">Este aparelho não tem biometria nem senha de tela configurada.</string>
+    <string name="bloqueio_pedido_titulo">Confirme que é você</string>
+    <string name="bloqueio_tempo">Bloquear depois de</string>
+    <string name="bloqueio_imediato">Imediato</string>
+    <plurals name="bloqueio_minutos">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <string name="bloqueio_erro">Não foi possível confirmar. Toque em Desbloquear para tentar de novo, ou saia da conta.</string>
+    <string name="bloqueio_titulo">App bloqueado</string>
+    <string name="bloqueio_desbloquear">Desbloquear</string>
+</resources>

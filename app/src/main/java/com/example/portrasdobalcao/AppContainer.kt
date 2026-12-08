@@ -93,6 +93,21 @@ class AppContainer private constructor(context: Context) {
     init {
         // Ao abrir o app, some com as exportações antigas.
         escopo.launch { arquivoRepository.limparAntigos() }
+        // Guarda a loja para o trabalho em segundo plano.
+        escopo.launch {
+            sessaoRepository.estado.collect { sessao ->
+                when (sessao) {
+                    EstadoSessao.Carregando, is EstadoSessao.Erro -> Unit
+                    is EstadoSessao.ComLoja -> preferenciasRepository.salvarLojaAtual(sessao.lojaId)
+                    else -> {
+                        preferenciasRepository.salvarLojaAtual(null)
+                        // O widget não fica com os dados da loja de quem saiu.
+                        preferenciasRepository.salvarResumoWidget(null)
+                        EstoqueBaixoWidget().updateAll(app)
+                    }
+                }
+            }
+        }
     }
 
     // Usado pelo envio de fotos em segundo plano.

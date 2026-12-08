@@ -17,7 +17,11 @@ service cloud.firestore {
     match /convites/{codigo} {
       allow get: if logado();
       allow create: if dono(request.resource.data.lojaId);
-      allow delete: if dono(resource.data.lojaId);
+      // O dono apaga para invalidar; quem entrou apaga no mesmo lote da entrada (uso único).
+      allow delete: if dono(resource.data.lojaId)
+        || (logado()
+          && existsAfter(membroDoc(resource.data.lojaId))
+          && getAfter(membroDoc(resource.data.lojaId)).data.convite == codigo);
     }
 
     match /lojas/{lojaId} {
@@ -36,6 +40,8 @@ service cloud.firestore {
             && get(/databases/$(db)/documents/convites/$(request.resource.data.convite)).data.expiraEm > request.time)
         );
         allow update, delete: if dono(lojaId) && uid != request.auth.uid;
+        // Qualquer membro pode sair. O app só deixa o dono sair se houver outro dono; a regra não consegue contar.
+        allow delete: if logado() && uid == request.auth.uid;
       }
 
       match /produtos/{id} {

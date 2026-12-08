@@ -1,0 +1,7 @@
+# Saída 191 — ui/features/perfil/PerfilScreen.kt
+
+- Prompt correspondente: Prompt 191
+- Membro: Heitor
+- ID do plano: R3-9 (proposto)
+
+Passei de sete seções para três grupos mais o cabeçalho. O cartão de Resumo virou uma linha no cabeçalho (12 produtos · Total investido R$ 340,00; funcionário só vê a contagem). Dados da loja, Equipe e os cadastros liberados ao papel ficaram juntos em Minha loja. Tema, Avisos e Segurança ficaram em Neste aparelho; o SecoesDoAparelho deixou de ter títulos próprios. App continua com Importar e Sobre. Carregando e erro usam EstadoCarregando e EstadoErro, a saída usa DialogoConfirmacao e o botão Sair é um BotaoTexto de perigo com ícone. Os diálogos de editar usam BotaoTexto. Os textos de seção que ficaram sem uso foram removidos do strings_perfil.xml.

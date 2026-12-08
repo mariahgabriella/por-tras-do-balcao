@@ -1,0 +1,3 @@
+# Prompt 211 — ui/navigation/RotasDoGrafo.kt
+
+O NavGraph tem mais de mil linhas e o PerfilScreen passa de trezentas. Divide os dois sem mudar o que fazem.

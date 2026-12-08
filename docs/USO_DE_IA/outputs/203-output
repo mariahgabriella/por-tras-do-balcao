@@ -1,0 +1,7 @@
+# Saída 203 — data/storage/UploadFotoWorker.kt
+
+- Prompt correspondente: Prompt 203
+- Membro: Heitor
+- ID do plano: Q1-5 (proposto)
+
+No `UploadFotoWorker`, troquei a checagem de um só código por um conjunto: sem permissão, bucket não encontrado, projeto não encontrado e cota esgotada encerram o trabalho em vez de repetir 5 vezes. Os outros erros (rede, por exemplo) continuam com nova tentativa. O arquivo pendente não é apagado, então a foto segue valendo no aparelho.
