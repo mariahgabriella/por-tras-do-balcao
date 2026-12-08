@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.login
 
-import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,21 +59,28 @@ fun LoginScreen(
     onTentarDeNovo: () -> Unit,
     onLoginConcluido: () -> Unit,
 ) {
-    val concluido by rememberUpdatedState(onLoginConcluido)
-    LaunchedEffect(estado.loginConcluido) {
-        if (estado.loginConcluido) concluido()
-    }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .imePadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        when (estado.modo) {
-            ModoLogin.CARREGANDO -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .larguraDeFormulario()
+                .verticalScroll(rememberScrollState())
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            LogoApp(tamanho = 96.dp)
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(32.dp))
+            if (estado.entrando) {
                 CircularProgressIndicator()
             }
 

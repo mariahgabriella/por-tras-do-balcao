@@ -11,6 +11,11 @@ sealed class NavTarget(val route: String) {
     }
     data object Relatorio : NavTarget("relatorio")
     data object Estoque : NavTarget("estoque")
+    data object Vender : NavTarget("vender")
+    data object CurvaAbc : NavTarget("curva_abc")
+    data object Giro : NavTarget("giro")
+    data object Parados : NavTarget("parados")
+    data object HistoricoVendas : NavTarget("vendas")
     data object Perfil : NavTarget("perfil")
     data object About : NavTarget("about")
 

@@ -1,10 +1,7 @@
 package com.example.portrasdobalcao.ui.features.relatorio
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,87 +57,36 @@ fun RelatorioScreen(
             )
         },
     ) { padding ->
-        // O que faz: desenha o relatório de acordo com o UiState atual, calculando os totais na hora.
-        // Por que existe: evita que a tela leia campos de totais que podiam ficar desatualizados em relação à lista.
-        // O que quebra se sumir: a tela volta a ler totais prontos do estado, sem garantia de que batem com a lista.
-        when (val atual = estado.tela) {
-            is UiState.Carregando -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-
-            is UiState.Erro -> Column(
-                Modifier.padding(padding).fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(atual.mensagem, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
-            }
-
-            is UiState.Vazio -> Column(
-                Modifier.padding(padding).fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(stringResource(R.string.relatorio_vazio), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            is UiState.Sucesso -> {
-                val totalInvestido = atual.itens.sumOf { it.subtotal }
-                val quantidadeProdutos = atual.itens.size
-                val totalItens = atual.itens.sumOf { it.quantidade }
-
-                LazyColumn(
-                    Modifier.padding(padding),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    item { CartaoTotal(totalInvestido) }
-                    item {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            CartaoNumero(
-                                rotulo = stringResource(R.string.relatorio_produtos),
-                                valor = quantidadeProdutos.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                            CartaoNumero(
-                                rotulo = stringResource(R.string.relatorio_itens),
-                                valor = totalItens.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    item {
-                        Text(
-                            stringResource(R.string.relatorio_por_valor),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                    items(atual.itens, key = { it.id }) { ItemRelatorio(it) }
-                }
+        EstadoTela(
+            estado = estado.tela,
+            textoVazio = stringResource(R.string.relatorio_vazio),
+            modifier = Modifier.padding(padding),
+            onTentarDeNovo = onTentarDeNovo,
+        ) { relatorio ->
+            Conteudo(relatorio, analises, Modifier.padding(padding).fillMaxSize()) {
+                // "Tudo" não entra: o relatório sempre tem um período.
+                FiltroPeriodo(estado.periodo, onPeriodoChange, OpcaoPeriodo.entries - OpcaoPeriodo.TUDO)
             }
         }
     }
 }
 
 @Composable
-private fun CartaoTotal(total: Double) {
-    CartaoApp(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
-            Text(
-                stringResource(R.string.relatorio_total_investido),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                formatarMoeda(total),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
+private fun Conteudo(
+    relatorio: Relatorio,
+    analises: List<Pair<Int, () -> Unit>>,
+    modifier: Modifier,
+    filtro: @Composable () -> Unit,
+) {
+    LazyColumn(
+        modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "periodo") { filtro() }
+        item { Cartoes(relatorio) }
+        items(analises) { (rotulo, abrir) ->
+            OutlinedButton(onClick = abrir, modifier = Modifier.fillMaxWidth()) { Text(stringResource(rotulo)) }
         }
     }
 }

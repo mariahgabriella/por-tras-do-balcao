@@ -8,56 +8,69 @@ App Android de controle de produtos e estoque, desenvolvido em equipe.
 
 ## Tecnologias (use somente estas)
 - Linguagem: Kotlin. NÃO gerar código em Java.
-- Interface: Jetpack Compose com Material 3. NÃO usar layouts XML, Views, Fragments nem ViewBinding.
-- Banco de dados: Room (SQLite) com KSP.
+- Interface: Jetpack Compose com Material 3 e Navigation Compose. Sem layouts XML, Fragments ou ViewBinding (a exceção é o que o Android exige em XML, como recursos do widget).
+- Dados: Firebase Auth, Cloud Firestore (cache offline), Cloud Storage e DataStore. Room só para importar a v1.0.
 - Assincronia: Coroutines e Flow. NÃO usar LiveData.
-- Arquitetura: MVVM (Entity -> DAO -> Repository -> ViewModel -> Screen).
-- Build: Gradle Kotlin DSL (build.gradle.kts).
+- Arquitetura: MVVM em um sentido (UI -> ViewModel -> domínio -> dados), injeção manual pelo `AppContainer`.
+- Build: Gradle Kotlin DSL, versões em `gradle/libs.versions.toml`, KSP (nunca kapt).
+- Não adicionar dependências sem aprovação do grupo.
 
 ## Estrutura de pastas
 Dentro de `app/src/main/java/com/example/portrasdobalcao/`:
-- `model/`              -> entidades (@Entity), DAOs e modelos de UI
-- `data/`               -> AppDatabase, DAOs, `repository/`, `local/` e `seguranca/`
-- `ui/features/<tela>/` -> cada tela (@Composable) com o seu ViewModel
-- `ui/components/`      -> componentes reutilizáveis
-- `ui/navigation/`      -> NavGraph e NavTarget
-- `ui/theme/`           -> Color, Theme e Type
+- `domain/`             -> modelos, interfaces de repositório, casos de uso e `Permissoes.kt` (sem Firebase)
+- `data/`               -> `firebase/`, `auth/`, `storage/`, `prefs/`, `legado/`, `arquivos/`
+- `ui/features/<tela>/` -> tela (@Composable) e ViewModel
+- `ui/components/`, `ui/navigation/`, `ui/theme/`, `ui/bloqueio/`
+- `work/` e `widget/`   -> tarefas em segundo plano e widget
 - `util/`               -> utilitários
 
-Arquivos de código não ficam soltos na raiz do repositório.
+## Convenções
+- Nomes de domínio em português; termos da plataforma em inglês (`ViewModel`, `Repository`, `Worker`). Uma classe principal por arquivo.
+- Arquivo novo começa com o comentário de fronteira: "O que faz", "Por que existe", "O que quebra se sumir".
+- Cada função tem um comentário simples. Cabeçalho de seção: `// ════ ◆ SEÇÃO — frase ════`.
+- Falhas viram `Resultado<T>` e `ErroApp`. Nunca engolir `CancellationException`.
+- Imports de `com.google.firebase` só em `data/` e no `AppContainer`. Composable não chama repositório.
+- Estado de tela em `StateFlow`, coletado com `collectAsStateWithLifecycle()`; ViewModels pela fábrica `fabrica { ... }`.
+- Textos em `strings*.xml`, nos três idiomas (`values/`, `values-en/`, `values-es/`). Contagem usa `plurals`.
+- Permissões de papel só por `Permissoes.kt`.
+- Sem `Log`, Analytics, Crashlytics nem testes novos.
 
-## Regras de código
-- Classes em PascalCase; funções e variáveis em camelCase.
-- Entidades e tabelas em português, no singular (ex.: Produto, Estoque).
-- Toda entidade tem `@PrimaryKey(autoGenerate = true)`.
-- Relacionamentos usam `@ForeignKey` com `onDelete` explícito e `@Index` na coluna da chave estrangeira.
-- Funções de banco são `suspend` ou retornam `Flow`. Nunca acessar o banco na thread principal.
-- Composables recebem estado e callbacks; a lógica de negócio fica no ViewModel.
-- Toda entidade nova deve ser registrada em `AppDatabase` (lista `entities`) com a `version` incrementada.
-- Toda tela nova deve ser registrada no `NavHost`.
-- Não adicionar dependências sem avisar a equipe.
+## Regras de dados
+- Dinheiro em `Long` (centavos).
+- `quantidadeTotal` é a soma de `estoquePorLocal`; toda mudança gera uma movimentação no mesmo `WriteBatch`.
+- Movimentações e vendas são imutáveis. Exclusão é lógica (`ativo = false`).
+- Nenhuma quantidade negativa.
 
-## Regras de negócio do Estoque
-- Cada produto tem no máximo um registro de estoque (`produtoId` único).
-- A quantidade nunca pode ficar negativa.
-- Entradas e saídas devem ter quantidade maior que zero.
-- Quantidade igual ou abaixo da quantidade mínima deve ser sinalizada na interface.
+## Armadilhas
+1. `await()` em escrita trava offline. Escritas não esperam; `get()` pode.
+2. Nunca ler e regravar quantidade: usar `FieldValue.increment`. Transações não funcionam offline.
+3. `WriteBatch` aceita 500 escritas; fatiar antes (venda, pedido e recebimento: 100 itens).
+4. `serverTimestamp` chega nulo no primeiro snapshot: ler com `ServerTimestampBehavior.ESTIMATE`.
+5. Regras não enxergam o que o mesmo lote cria (`exists`/`get`); usar `existsAfter`/`getAfter` ou separar os lotes.
+6. Room legado intocado: não mudar entidade, versão nem ligar `fallbackToDestructiveMigration()`.
+7. Listener sem `awaitClose { remove() }` vaza leitura.
+8. Login Google usa o cliente **Web**; os SHA de debug, release e Play precisam estar no Firebase.
+9. Sair da conta: `signOut()` e `clearCredentialState()`.
+10. O R8 renomeia campos: mapeamento manual, nunca `toObject()`. Regras em `app/proguard-rules.pro`.
+11. A UI esconde o custo do funcionário, mas as regras não impedem a leitura do campo. Mover o custo é decisão do grupo.
+12. ID de local não pode ter ponto (entra em `estoquePorLocal.<id>`).
+13. Consulta nova com `orderBy` ou vários filtros pode exigir índice: acrescentar em `firestore.indexes.json`.
 
 ## O que a IA NÃO deve fazer
 - Alterar arquivos fora do escopo da tarefa pedida.
-- Renomear ou apagar entidades, tabelas ou colunas existentes sem pedido explícito.
-- Usar APIs depreciadas (ex.: kapt no lugar de KSP).
-- Inventar nomes de classes ou campos: sempre conferir o código existente antes.
+- Renomear ou apagar entidades, coleções ou campos sem pedido explícito.
+- Usar APIs depreciadas.
+- Inventar nomes de classes ou campos: sempre conferir o código antes.
 
 ## Fluxo Git
-- Branches no formato `feature/nome-da-funcionalidade`.
-- Nunca commitar direto na `main`.
-- Todo Pull Request deve estar vinculado a uma Issue (`Closes #N` na descrição).
-- Commits curtos e no imperativo (ex.: "Adiciona entidade Estoque").
-- Não commitar `build/`, `.idea/` nem `local.properties`.
+- Uma branch e um PR por pessoa por fase (ex.: `feat/f04-pessoa-c`). Nunca commitar direto na `main`.
+- Um commit por ID do plano, na forma `feat(F4-12): descrição curta`. Merge sem squash.
+- Todo Pull Request ligado a uma Issue (`Closes #N`).
+- Não commitar `build/`, `.idea/`, `local.properties`, `google-services.json`, `.jks`, `.keystore`, `.apk` nem `.aab`.
 
 ## Instruções adicionais por pasta
-Pastas específicas podem ter seu próprio `AGENTS.md`. Em caso de conflito, vale o arquivo mais próximo do código.
+Pastas específicas podem ter o próprio `AGENTS.md`. Em conflito, vale o arquivo mais próximo do código.
+
 ---
 
 ## 1. Regras gerais

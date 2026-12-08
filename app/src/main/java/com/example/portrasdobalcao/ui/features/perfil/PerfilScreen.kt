@@ -74,9 +74,7 @@ import com.example.portrasdobalcao.ui.components.DivisorFino
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
 import com.example.portrasdobalcao.ui.components.TituloSecao
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
-import com.example.portrasdobalcao.util.formatarMoeda
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.example.portrasdobalcao.util.formatarCentavos
 
 @Composable
 fun PerfilScreen(
@@ -189,17 +187,33 @@ fun PerfilScreen(
                                 fontWeight = FontWeight.ExtraBold,
                             )
                         }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.perfil_resumo_investido),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                formatarMoeda(estado.totalInvestido),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
+                        if (estado.papel.podeVerCusto()) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.perfil_resumo_investido),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    formatarCentavos(estado.totalInvestidoCentavos),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (estado.papel.podeEditarLoja() || estado.papel.podeGerirEquipe()) {
+                    Spacer(Modifier.height(20.dp))
+                    TituloSecao(stringResource(R.string.perfil_secao_conta))
+                    CartaoApp(Modifier.fillMaxWidth()) {
+                        if (estado.papel.podeEditarLoja()) {
+                            LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
+                        }
+                        if (estado.papel.podeGerirEquipe()) {
+                            DivisorFino()
+                            LinhaMenu(Icons.Outlined.Group, stringResource(R.string.equipe_titulo), onAbrirEquipe)
                         }
                     }
                 }
@@ -441,7 +455,7 @@ private val estadoPreview = PerfilUiState(
     carregando = false,
     usuario = UsuarioUi("HangHigh", "Nico Bellic", "Roupas", null),
     totalProdutos = 1,
-    totalInvestido = 200.0,
+    totalInvestidoCentavos = 20_000,
 )
 
 @Composable

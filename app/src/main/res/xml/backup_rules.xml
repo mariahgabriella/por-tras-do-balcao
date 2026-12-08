@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup no Android 11 ou menor. Os dados da loja estão na nuvem; só vai o banco da v1.0,
+   para quem trocar de celular antes de importar. O arquivo "-wal" guarda as últimas gravações.
+   O "-shm" é recriado pelo SQLite. Cache do Firestore e preferências ficam de fora.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="database" path="por_tras_do_balcao.db" />
+    <include domain="database" path="por_tras_do_balcao.db-wal" />
 </full-backup-content>

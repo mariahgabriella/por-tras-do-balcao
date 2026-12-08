@@ -1,19 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup no Android 12 ou maior. Os dados da loja estão na nuvem; só vai o banco da v1.0,
+   para quem trocar de celular antes de importar. O arquivo "-wal" guarda as últimas gravações.
+   O "-shm" é recriado pelo SQLite. Cache do Firestore e preferências ficam de fora.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="database" path="por_tras_do_balcao.db" />
+        <include domain="database" path="por_tras_do_balcao.db-wal" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="por_tras_do_balcao.db" />
+        <include domain="database" path="por_tras_do_balcao.db-wal" />
     </device-transfer>
-    -->
 </data-extraction-rules>

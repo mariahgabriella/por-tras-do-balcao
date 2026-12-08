@@ -1,0 +1,7 @@
+# Saída 165 — app/build.gradle.kts
+
+- Prompt correspondente: Prompt 165
+- Membro: Heitor
+- ID do plano: F10-11
+
+O release compilou sem erro; só acrescentei a assinatura de teste, ligada por propriedade. Sem ela o APK de release não instala; a chave de publicação fica fora do repositório.

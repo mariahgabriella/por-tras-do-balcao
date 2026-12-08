@@ -1,0 +1,7 @@
+# Saída 155 — ui/features/principal/PrincipalScreen.kt
+
+- Prompt correspondente: Prompt 155
+- Membro: Heitor
+- ID do plano: F10-1
+
+Movi o topo fixo para dentro das listas e confirmei que o manifest não fixa a orientação. Em paisagem o topo fixo tomava a tela.

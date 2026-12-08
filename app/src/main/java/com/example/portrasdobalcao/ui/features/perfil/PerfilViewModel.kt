@@ -6,9 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
 import com.example.portrasdobalcao.data.prefs.TemaApp
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
-import com.example.portrasdobalcao.data.repository.UsuarioRepository
-import com.example.portrasdobalcao.data.local.SessaoManager
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.usecase.semAgrupadores
 import com.example.portrasdobalcao.domain.Resultado
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +39,7 @@ data class PerfilUiState(
     val erro: Boolean = false,
     val usuario: UsuarioUi? = null,
     val totalProdutos: Int = 0,
-    val totalInvestido: Double = 0.0,
+    val totalInvestidoCentavos: Long = 0,
     val tema: TemaApp = TemaApp.SISTEMA,
     val dialogo: DialogoPerfil = DialogoPerfil.NENHUM,
     val salvando: Boolean = false,
@@ -93,28 +92,22 @@ class PerfilViewModel(
         job?.cancel()
         _estado.update { it.copy(carregando = true, erro = false) }
         job = viewModelScope.launch {
-            combine(usuarioRepo.observarPorId(id), produtoRepo.observarItens()) { usuario, itens ->
-                usuario to itens
+            combine(lojas.observar(atual.lojaId), produtoRepo.observarAtivos(atual.lojaId)) { loja, itens ->
+                loja to semAgrupadores(itens)
             }
                 .catch { _estado.update { s -> s.copy(carregando = false, erro = true) } }
-                .collect { (usuario, itens) ->
-                    if (usuario == null) {
-                        _estado.update { it.copy(carregando = false, irParaLogin = true) }
-                    } else {
-                        _estado.update {
-                            it.copy(
-                                carregando = false,
-                                erro = false,
-                                usuario = UsuarioUi(
-                                    nomeLoja = usuario.nomeLoja,
-                                    nomeGestor = usuario.nomeGestor,
-                                    categoria = usuario.categoriaLoja,
-                                    fotoPath = usuario.fotoPerfilPath,
-                                ),
-                                totalProdutos = itens.size,
-                                totalInvestido = itens.sumOf { i -> i.subtotal },
-                            )
-                        }
+                .collect { (loja, itens) ->
+                    val conta = auth.usuarioAtual
+                    _estado.update {
+                        it.copy(
+                            carregando = false,
+                            erro = loja == null,
+                            usuario = loja?.let { l ->
+                                UsuarioUi(l.nome, conta?.nome.orEmpty(), l.categoria, conta?.fotoUrl)
+                            },
+                            totalProdutos = itens.size,
+                            totalInvestidoCentavos = itens.sumOf { i -> i.valorInvestidoCentavos },
+                        )
                     }
                 }
         }
