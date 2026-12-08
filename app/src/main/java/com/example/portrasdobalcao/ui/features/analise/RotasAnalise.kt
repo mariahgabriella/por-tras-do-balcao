@@ -56,6 +56,7 @@ fun RotaCurvaAbc(container: AppContainer, onVoltar: () -> Unit) {
         onTentarDeNovo = vm::tentarDeNovo,
         periodo = periodo,
         onPeriodoChange = { vm.periodo.value = it },
+        onVoltouParaATela = vm::voltouParaATela,
     )
 }
 
@@ -79,14 +80,47 @@ fun RotaGiro(container: AppContainer, onVoltar: () -> Unit) {
             LinhaAnalise(
                 id = it.produto.id,
                 titulo = it.produto.nome,
-                detalhe = stringResource(R.string.giro_detalhe, it.vendido, formatarDecimal(it.estoqueMedio)),
-                // Sem estoque no período não há giro.
-                destaque = it.giro?.let(::formatarDecimal) ?: "—",
+                // Sem estoque no período não há giro, então não há percentual para dizer.
+                detalhe = it.giro?.let { giro -> stringResource(R.string.giro_percentual, formatarPercentual(giro * 100)) }
+                    ?: stringResource(R.string.giro_sem_estoque),
+                destaque = stringResource(R.string.giro_detalhe, it.vendido, formatarDecimal(it.estoqueMedio)),
             )
         },
         onVoltar = onVoltar,
         onTentarDeNovo = vm::tentarDeNovo,
         periodo = periodo,
         onPeriodoChange = { vm.periodo.value = it },
+        onVoltouParaATela = vm::voltouParaATela,
+    )
+}
+
+@Composable
+fun RotaParados(container: AppContainer, onVoltar: () -> Unit) {
+    val vm: ParadosViewModel = viewModel(
+        factory = fabrica {
+            ParadosViewModel(
+                container.sessaoRepository,
+                container.lojaRepository,
+                container.catalogoRepository,
+                container.movimentoRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    val dias by vm.dias.collectAsStateWithLifecycle()
+    AnaliseScreen(
+        titulo = stringResource(R.string.parados_titulo),
+        explicacao = pluralStringResource(R.plurals.parados_explicacao, dias, dias),
+        estado = estado.emLinhas {
+            LinhaAnalise(
+                id = it.id,
+                titulo = it.nome,
+                detalhe = "${it.quantidadeTotal} ${stringResource(it.unidade.rotulo)}",
+                destaque = formatarCentavos(it.valorInvestidoCentavos),
+            )
+        },
+        onVoltar = onVoltar,
+        onTentarDeNovo = vm::tentarDeNovo,
+        onVoltouParaATela = vm::voltouParaATela,
     )
 }

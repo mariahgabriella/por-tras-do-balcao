@@ -52,6 +52,11 @@ android {
         abortOnError = false
     }
 
+    // Chave sem tradução em algum idioma quebra o build.
+    lint {
+        error += "MissingTranslation"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -70,6 +75,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    // Barra embaixo ou trilho lateral conforme o tamanho da tela (versão vem do BOM).
+    implementation(libs.androidx.compose.material3.navigation.suite)
     // Ícones usados pelas telas novas (BarChart, Inventory2, Category, Visibility...). AVISAR A EQUIPE.
     implementation("androidx.compose.material:material-icons-extended")
 

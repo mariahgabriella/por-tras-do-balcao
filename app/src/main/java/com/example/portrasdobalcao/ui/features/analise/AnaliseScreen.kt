@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.analise
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
@@ -42,15 +45,25 @@ fun AnaliseScreen(
     // Nulo quando a análise não usa período.
     periodo: EscolhaPeriodo? = null,
     onPeriodoChange: (EscolhaPeriodo) -> Unit = {},
+    // Chamado ao voltar para a tela, para o período acompanhar a virada do dia.
+    onVoltouParaATela: () -> Unit = {},
 ) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onVoltouParaATela() }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { BarraTopo(titulo = titulo, onVoltar = onVoltar) },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text(explicacao, style = MaterialTheme.typography.bodySmall)
-                periodo?.let { FiltroPeriodo(it, onPeriodoChange, OpcaoPeriodo.entries - OpcaoPeriodo.TUDO) }
+        // A explicação e o período rolam com a lista, para sobrar espaço em paisagem.
+        LazyColumn(
+            Modifier.padding(padding).fillMaxSize(),
+            contentPadding = PaddingValues(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
+        ) {
+            item(key = "cabecalho") {
+                Column {
+                    Text(explicacao, style = MaterialTheme.typography.bodySmall)
+                    periodo?.let { FiltroPeriodo(it, onPeriodoChange, OpcaoPeriodo.entries - OpcaoPeriodo.TUDO) }
+                }
             }
             EstadoTela(
                 estado = estado,
@@ -72,6 +85,17 @@ fun AnaliseScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun Linha(linha: LinhaAnalise) {
+    CartaoApp(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Espaco.Medio)) {
+            Text(linha.titulo, style = MaterialTheme.typography.titleSmall)
+            Text(linha.detalhe, style = MaterialTheme.typography.bodySmall)
+            Text(linha.destaque, style = MaterialTheme.typography.titleMedium)
         }
     }
 }

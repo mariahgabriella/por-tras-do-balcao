@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.relatorio
 
 import androidx.compose.foundation.layout.Column
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +19,7 @@ import com.example.portrasdobalcao.util.formatarCentavos
 fun ItemCategoriaRelatorio(item: CategoriaRelatorio) {
     val resultado = item.resultado
     CartaoApp(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Espaco.Medio)) {
             Text(
                 item.nome.ifEmpty { stringResource(R.string.relatorio_sem_categoria) },
                 style = MaterialTheme.typography.titleSmall,

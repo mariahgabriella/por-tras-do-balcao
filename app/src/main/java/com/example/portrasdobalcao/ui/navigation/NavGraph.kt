@@ -10,7 +10,6 @@ import com.example.portrasdobalcao.ui.features.analise.RotaCurvaAbc
 import com.example.portrasdobalcao.domain.podeVerCusto
 import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasScreen
 import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasViewModel
-import androidx.compose.material.icons.outlined.PointOfSale
 import com.example.portrasdobalcao.ui.features.venda.VendaScreen
 import com.example.portrasdobalcao.ui.features.venda.VendaViewModel
 import com.example.portrasdobalcao.ui.features.compras.RecebimentoScreen
@@ -37,19 +36,8 @@ import com.example.portrasdobalcao.ui.features.movimentacoes.MovimentacoesViewMo
 import com.example.portrasdobalcao.ui.features.movimentar.MovimentarViewModel
 import com.example.portrasdobalcao.ui.features.movimentar.FolhaMovimentar
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,8 +45,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -89,16 +75,6 @@ import com.example.portrasdobalcao.ui.features.about.AboutScreen
 import com.example.portrasdobalcao.ui.features.splash.SplashScreen
 import com.example.portrasdobalcao.util.fabrica
 
-private data class ItemBarra(val rota: String, val rotulo: Int, val icone: ImageVector)
-
-private val itensBarra = listOf(
-    ItemBarra(NavTarget.Principal.route, R.string.nav_produtos, Icons.Outlined.Inventory2),
-    ItemBarra(NavTarget.Estoque.route, R.string.nav_estoque, Icons.Outlined.Category),
-    ItemBarra(NavTarget.Vender.route, R.string.nav_vender, Icons.Outlined.PointOfSale),
-    ItemBarra(NavTarget.Relatorio.route, R.string.nav_relatorio, Icons.Outlined.BarChart),
-    ItemBarra(NavTarget.Perfil.route, R.string.nav_perfil, Icons.Outlined.Person),
-)
-
 /** Vai para uma aba da barra inferior sem empilhar telas repetidas. */
 private fun NavController.irParaAba(rota: String) {
     navigate(rota) {
@@ -124,38 +100,15 @@ fun NavGraph(container: AppContainer) {
     // Barra inferior oculta em splash e login.
     val mostrarBarra = rotaAtual != null && rotaAtual != NavTarget.Splash.route && rotaAtual != NavTarget.Login.route
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            if (mostrarBarra) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-                    // Para o funcionário a barra tem 4 abas, sem o Relatório.
-                    val verRelatorio = (sessao as? EstadoSessao.ComLoja)?.papel?.podeVerCusto() == true
-                    itensBarra.filter { verRelatorio || it.rota != NavTarget.Relatorio.route }.forEach { item ->
-                        NavigationBarItem(
-                            selected = rotaAtual == item.rota,
-                            onClick = { navController.irParaAba(item.rota) },
-                            icon = { Icon(item.icone, contentDescription = null) },
-                            label = { Text(stringResource(item.rotulo)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = Color.Transparent,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        val modificador = if (mostrarBarra) Modifier.padding(padding).consumeWindowInsets(padding) else Modifier
-
+    BarraDeNavegacao(
+        visivel = mostrarBarra,
+        verRelatorio = (sessao as? EstadoSessao.ComLoja)?.papel?.podeVerCusto() == true,
+        rotaAtual = rotaAtual,
+        onAbrirAba = { navController.irParaAba(it) },
+    ) {
         NavHost(
             navController = navController,
             startDestination = NavTarget.Splash.route,
-            modifier = modificador,
         ) {
             // ---------- Splash ----------
             composable(NavTarget.Splash.route) {
@@ -176,11 +129,188 @@ fun NavGraph(container: AppContainer) {
                     onNomeLojaChange = vm::onNomeLojaChange,
                     onNomeGestorChange = vm::onNomeGestorChange,
                     onCategoriaChange = vm::onCategoriaChange,
-                    onSenhaChange = vm::onSenhaChange,
-                    onAlternarSenhaVisivel = vm::onAlternarSenhaVisivel,
-                    onEnviar = vm::onEnviar,
-                    onTentarDeNovo = vm::verificarUsuario,
-                    onLoginConcluido = { navController.irLimpandoPilha(NavTarget.Principal.route) },
+                    onCodigoChange = vm::onCodigoChange,
+                    onCriar = vm::criar,
+                    onEntrarPorConvite = vm::entrarPorConvite,
+                    onSair = vm::sair,
+                )
+            }
+
+            // ---------- Equipe ----------
+            composable(NavTarget.Equipe.route) {
+                val vm: EquipeViewModel = viewModel(
+                    factory = fabrica { EquipeViewModel(container.sessaoRepository, container.equipeRepository) }
+                )
+                val estado by vm.estado.collectAsState()
+                EquipeScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onMudarPapel = vm::mudarPapel,
+                    onPedirRemocao = vm::pedirRemocao,
+                    onConfirmarRemocao = vm::confirmarRemocao,
+                    onCancelarRemocao = vm::cancelarRemocao,
+                    onPapelDoConviteChange = vm::onPapelDoConviteChange,
+                    onGerarConvite = vm::gerarConvite,
+                    onApagarConvite = vm::apagarConvite,
+                    onTentarDeNovo = vm::tentarDeNovo,
+                    onAvisoConsumido = vm::avisoConsumido,
+                )
+            }
+
+            // ---------- Categorias ----------
+            composable(NavTarget.Categorias.route) {
+                val vm: CategoriasViewModel = viewModel(
+                    factory = fabrica {
+                        CategoriasViewModel(
+                            container.sessaoRepository,
+                            container.categoriaRepository,
+                            container.catalogoRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                CategoriasScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onAbrirEdicao = vm::abrirEdicao,
+                    onNomeChange = vm::onNomeChange,
+                    onSalvar = vm::salvar,
+                    onFechar = vm::fecharEdicao,
+                    onRemover = vm::remover,
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+
+            // ---------- Locais ----------
+            composable(NavTarget.Locais.route) {
+                val vm: LocaisViewModel = viewModel(
+                    factory = fabrica {
+                        LocaisViewModel(
+                            container.sessaoRepository,
+                            container.localRepository,
+                            container.catalogoRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                LocaisScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onAbrirEdicao = vm::abrirEdicao,
+                    onNomeChange = vm::onNomeChange,
+                    onSalvar = vm::salvar,
+                    onFechar = vm::fecharEdicao,
+                    onRemover = vm::remover,
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+
+            // ---------- Histórico ----------
+            composable(
+                route = NavTarget.Movimentacoes.route,
+                arguments = listOf(
+                    navArgument(NavTarget.Movimentacoes.ARG_PRODUTO) {
+                        type = NavType.StringType
+                        nullable = true
+                    }
+                ),
+            ) { entrada ->
+                val produtoId = entrada.arguments?.getString(NavTarget.Movimentacoes.ARG_PRODUTO)
+                val vm: MovimentacoesViewModel = viewModel(
+                    factory = fabrica {
+                        MovimentacoesViewModel(
+                            container.sessaoRepository,
+                            container.movimentoRepository,
+                            container.catalogoRepository,
+                            container.localRepository,
+                            container.pedidoCompraRepository,
+                            produtoId,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                MovimentacoesScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onFiltrosChange = vm::onFiltrosChange,
+                    onCarregarMais = vm::carregarMais,
+                )
+            }
+
+            // ---------- Inventário ----------
+            composable(NavTarget.Inventarios.route) {
+                val vm: InventariosViewModel = viewModel(
+                    factory = fabrica {
+                        InventariosViewModel(
+                            container.sessaoRepository,
+                            container.inventarioRepository,
+                            container.localRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                InventariosScreen(
+                    estado = estado,
+                    onVoltar = { navController.popBackStack() },
+                    onIniciar = { localId ->
+                        vm.iniciar(localId)?.let { navController.navigate(NavTarget.Contagem.criarRota(it)) }
+                    },
+                    onAbrir = { navController.navigate(NavTarget.Contagem.criarRota(it)) },
+                    onTentarDeNovo = vm::tentarDeNovo,
+                )
+            }
+            composable(NavTarget.Contagem.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.Contagem.ARG_ID).orEmpty()
+                RotaContagem(container, navController, id)
+            }
+
+            // ---------- Fornecedores ----------
+            composable(NavTarget.Fornecedores.route) {
+                RotaFornecedores(container, navController)
+            }
+
+            // ---------- Histórico de custo ----------
+            composable(NavTarget.HistoricoCusto.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.HistoricoCusto.ARG_ID).orEmpty()
+                val vm: HistoricoCustoViewModel = viewModel(
+                    factory = fabrica {
+                        HistoricoCustoViewModel(
+                            container.sessaoRepository,
+                            container.catalogoRepository,
+                            container.equipeRepository,
+                            id,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
+                HistoricoCustoScreen(estado, { navController.popBackStack() }, vm::tentarDeNovo)
+            }
+
+            // ---------- Compras ----------
+            composable(NavTarget.Compras.route) {
+                RotaCompras(container, navController)
+            }
+            composable(NavTarget.Recebimento.route) { entrada ->
+                val id = entrada.arguments?.getString(NavTarget.Recebimento.ARG_ID).orEmpty()
+                RotaRecebimento(container, navController, id)
+            }
+            composable(NavTarget.Reposicao.route) {
+                RotaReposicao(container, navController)
+            }
+            composable(
+                route = NavTarget.Pedido.route,
+                arguments = listOf(NavTarget.Pedido.ARG_ID, NavTarget.Pedido.ARG_FORNECEDOR).map {
+                    navArgument(it) {
+                        type = NavType.StringType
+                        nullable = true
+                    }
+                },
+            ) { entrada ->
+                RotaPedido(
+                    container,
+                    navController,
+                    entrada.arguments?.getString(NavTarget.Pedido.ARG_ID),
+                    entrada.arguments?.getString(NavTarget.Pedido.ARG_FORNECEDOR),
                 )
             }
 

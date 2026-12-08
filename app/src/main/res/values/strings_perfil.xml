@@ -12,7 +12,7 @@
     <string name="perfil_secao_aparencia">Aparência</string>
     <string name="perfil_tema_claro">Claro</string>
     <string name="perfil_tema_escuro">Escuro</string>
-    <string name="perfil_tema_sistema">Do Sistema</string>
+    <string name="perfil_tema_sistema">Igual ao aparelho</string>
     <string name="perfil_secao_app">App</string>
     <string name="perfil_sobre">Sobre o app</string>
     <string name="perfil_sair">Sair</string>

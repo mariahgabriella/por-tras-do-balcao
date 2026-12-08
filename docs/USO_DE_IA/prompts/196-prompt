@@ -1,0 +1,3 @@
+# Prompt 196 — ui/features/about/AboutScreen.kt
+
+Troca os nomes de Integrante 1, 2 e 3 na tela Sobre pelos nomes reais do grupo, e arruma os textos do widget, da notificação, dos atalhos e do aviso de sincronização.

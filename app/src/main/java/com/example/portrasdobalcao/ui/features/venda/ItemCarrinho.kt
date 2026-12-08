@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.venda
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,17 +31,32 @@ fun ItemCarrinho(
 ) {
     val produto = linha.produto
     CartaoApp(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Text(produto.nome, style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(
-                    R.string.venda_saldo,
-                    produto.estoquePorLocal[localId] ?: 0,
-                    stringResource(produto.unidade.rotulo),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FotoDoProduto(produto, Modifier.size(48.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(produto.nome, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(
+                            R.string.venda_saldo,
+                            produto.estoquePorLocal[localId] ?: 0,
+                            stringResource(produto.unidade.rotulo),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (!produto.ativo) {
+                        Text(
+                            stringResource(R.string.venda_item_oculto),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                IconButton(onClick = { onRemover(produto.id) }) {
+                    Icon(Icons.Default.Close, stringResource(R.string.venda_tirar_item, produto.nome))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
                 CampoComRotulo(
                     rotulo = stringResource(R.string.movimento_quantidade),
                     valor = linha.quantidade,

@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.splash
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +68,7 @@ fun SplashScreen(
         Column(
             Modifier
                 .alpha(alfa)
-                .padding(32.dp),
+                .padding(Espaco.MuitoGrande),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -76,7 +77,7 @@ fun SplashScreen(
                 fundo = corTexto.copy(alpha = 0.15f),
                 conteudo = corTexto,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
@@ -84,13 +85,31 @@ fun SplashScreen(
                 color = corTexto,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espaco.Pequeno))
             Text(
                 text = stringResource(R.string.splash_slogan),
                 style = MaterialTheme.typography.bodyLarge,
                 color = corTexto,
                 textAlign = TextAlign.Center,
             )
+            if (deuErro) {
+                Spacer(Modifier.height(Espaco.Grande))
+                Text(
+                    text = stringResource(R.string.comum_erro_carregar),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = corTexto,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = {
+                        tentativa++
+                        onTentarDeNovo()
+                    },
+                    border = BorderStroke(1.dp, corTexto),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = corTexto),
+                ) { Text(stringResource(R.string.comum_tentar_de_novo)) }
+            }
         }
     }
 }

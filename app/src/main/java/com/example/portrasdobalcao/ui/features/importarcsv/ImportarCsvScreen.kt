@@ -1,5 +1,7 @@
 package com.example.portrasdobalcao.ui.features.importarcsv
 
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
+import com.example.portrasdobalcao.ui.theme.Espaco
 import com.example.portrasdobalcao.domain.model.ModoImportacao
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -83,9 +85,9 @@ fun ImportarCsvScreen(
         topBar = { BarraTopo(titulo = stringResource(R.string.csv_titulo), onVoltar = onVoltar) },
     ) { padding ->
         LazyColumn(
-            Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(padding).fillMaxSize().larguraDeFormulario(),
+            contentPadding = PaddingValues(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
         ) {
             item { Text(stringResource(R.string.csv_explicacao)) }
             item {

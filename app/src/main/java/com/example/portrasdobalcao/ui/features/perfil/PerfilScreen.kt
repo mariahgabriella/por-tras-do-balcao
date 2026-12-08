@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
 import androidx.compose.foundation.text.KeyboardOptions
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.data.local.TemaApp
 import com.example.portrasdobalcao.ui.components.BarraTopo
@@ -147,8 +149,9 @@ fun PerfilScreen(
                 Modifier
                     .padding(padding)
                     .fillMaxSize()
+                    .larguraDeFormulario()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                    .padding(horizontal = Espaco.Medio, vertical = Espaco.Medio),
             ) {
                 // Cabeçalho
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -162,47 +165,40 @@ fun PerfilScreen(
                     )
                 }
 
-                Spacer(Modifier.height(24.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_resumo))
-                CartaoApp(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.perfil_resumo_produtos),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                estado.totalProdutos.toString(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.perfil_resumo_investido),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                formatarMoeda(estado.totalInvestido),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
+                // Uma linha de resumo no cabeçalho; os números completos estão na aba Resumo.
+                Text(
+                    resumoDaLoja(estado),
+                    Modifier.fillMaxWidth().padding(top = Espaco.Minimo),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+
+                // ── Minha loja: dados, equipe e cadastros num grupo só ──
+                val itensDaLoja = buildList<Triple<ImageVector, String, () -> Unit>> {
+                    if (estado.papel.podeEditarLoja()) {
+                        add(Triple(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados))
+                    }
+                    if (estado.papel.podeGerirEquipe()) {
+                        add(Triple(Icons.Outlined.Group, stringResource(R.string.equipe_titulo), onAbrirEquipe))
+                    }
+                    cadastros.forEach { (rotulo, abrir) ->
+                        add(Triple(Icons.AutoMirrored.Outlined.List, stringResource(rotulo), abrir))
+                    }
+                }
+                if (itensDaLoja.isNotEmpty()) {
+                    Spacer(Modifier.height(Espaco.Grande))
+                    TituloSecao(stringResource(R.string.perfil_secao_loja))
+                    CartaoApp(Modifier.fillMaxWidth()) {
+                        itensDaLoja.forEachIndexed { indice, (icone, texto, abrir) ->
+                            if (indice > 0) DivisorFino()
+                            LinhaMenu(icone, texto, abrir)
                         }
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_conta))
-                CartaoApp(Modifier.fillMaxWidth()) {
-                    LinhaMenu(Icons.Outlined.Edit, stringResource(R.string.perfil_editar_dados), onAbrirEditarDados)
-                    DivisorFino()
-                    LinhaMenu(Icons.Outlined.VpnKey, stringResource(R.string.perfil_alterar_senha), onAbrirAlterarSenha)
-                }
-
-                Spacer(Modifier.height(20.dp))
-                TituloSecao(stringResource(R.string.perfil_secao_aparencia))
+                // ── Neste aparelho: tema, avisos e segurança ──
+                Spacer(Modifier.height(Espaco.Grande))
+                TituloSecao(stringResource(R.string.perfil_secao_aparelho))
                 SeletorSegmentado(
                     opcoes = listOf(
                         TemaApp.CLARO to stringResource(R.string.perfil_tema_claro),
@@ -213,14 +209,17 @@ fun PerfilScreen(
                     onSelecionar = onTemaChange,
                 )
 
-                Spacer(Modifier.height(20.dp))
+                secoesDoAparelho()
+
+                Spacer(Modifier.height(Espaco.Grande))
                 TituloSecao(stringResource(R.string.perfil_secao_app))
                 CartaoApp(Modifier.fillMaxWidth()) {
                     LinhaMenu(Icons.Outlined.Info, stringResource(R.string.perfil_sobre), onAbrirSobre)
                 }
 
-                Spacer(Modifier.height(20.dp))
-                OutlinedButton(
+                Spacer(Modifier.height(Espaco.Grande))
+                BotaoTexto(
+                    texto = stringResource(R.string.perfil_sair),
                     onClick = onPedirSair,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp),
@@ -363,11 +362,11 @@ private fun LinhaMenu(icone: ImageVector, texto: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = Espaco.Medio, vertical = Espaco.Medio),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icone, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Espaco.Medio))
         Text(texto, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,

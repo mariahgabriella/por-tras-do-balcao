@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.venda
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.ui.components.BarraTopo
@@ -80,12 +82,13 @@ fun VendaScreen(
             return@Scaffold
         }
         LazyColumn(
-            Modifier.padding(padding).fillMaxSize().imePadding(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // O imePadding fica só na barra do total: ela sobe com o teclado e o Scaffold encolhe a lista.
+            Modifier.padding(padding).fillMaxSize().larguraDeFormulario(),
+            contentPadding = PaddingValues(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
                     if (estado.locais.size > 1) {
                         MenuOpcoes(
                             rotulo = stringResource(R.string.venda_local),
@@ -113,23 +116,44 @@ fun VendaScreen(
             items(estado.linhas, key = { it.produto.id }) { linha ->
                 ItemCarrinho(linha, estado.localId, estado.podeEditarPreco, onAlterar, onRemover)
             }
-            item {
-                Text(
-                    stringResource(R.string.pedido_total, formatarCentavos(estado.totalCentavos)),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-            item {
-                // O erro aparece junto do botão, para não ficar escondido no topo.
-                estado.erro?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-                Button(
-                    onClick = onFinalizar,
-                    enabled = estado.linhas.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.venda_finalizar))
-                }
-            }
+        }
+    }
+
+    if (confirmando) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.venda_confirmar_titulo),
+            texto = stringResource(
+                R.string.venda_confirmar_texto,
+                estado.linhas.size,
+                formatarCentavos(estado.totalCentavos),
+            ),
+            rotuloConfirmar = stringResource(R.string.venda_finalizar),
+            onConfirmar = { confirmando = false; onFinalizar() },
+            onCancelar = { confirmando = false },
+        )
+    }
+}
+
+// Total, o erro (uma vez só) e o botão de finalizar.
+@Composable
+private fun BarraDoTotal(estado: VendaUiState, onFinalizar: () -> Unit) {
+    Surface(tonalElevation = 2.dp) {
+        Column(
+            Modifier.fillMaxWidth().larguraDeFormulario().imePadding().padding(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
+        ) {
+            estado.erro?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Text(
+                stringResource(R.string.pedido_total, formatarCentavos(estado.totalCentavos)),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            BotaoPrimario(
+                texto = stringResource(R.string.venda_finalizar),
+                onClick = onFinalizar,
+                enabled = estado.linhas.isNotEmpty(),
+                motivoDesativado = stringResource(R.string.venda_adicione_um),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.relatorio
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +21,8 @@ import com.example.portrasdobalcao.util.formatarDia
 @Composable
 fun GraficoReceita(dias: List<ReceitaDoDia>) {
     val colunas = dias.map { ColunaGrafico(formatarDia(it.dia), it.receitaCentavos) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    var listaAberta by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(Espaco.Minimo)) {
         GraficoColunas(colunas, resumo(R.string.relatorio_grafico_receita, colunas))
         colunas.forEach {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

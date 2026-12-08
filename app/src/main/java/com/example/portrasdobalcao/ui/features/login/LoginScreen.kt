@@ -1,5 +1,8 @@
 package com.example.portrasdobalcao.ui.features.login
 
+import androidx.compose.ui.semantics.semantics
+import com.example.portrasdobalcao.ui.theme.Espaco
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.ui.components.LogoApp
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
@@ -42,20 +46,29 @@ fun LoginScreen(
             Modifier
                 .padding(padding)
                 .fillMaxSize()
+                .larguraDeFormulario()
                 .verticalScroll(rememberScrollState())
-                .padding(32.dp),
+                .padding(Espaco.MuitoGrande),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             LogoApp(tamanho = 96.dp)
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Espaco.Pequeno))
+            // Uma frase diz o que o app faz antes de pedir a conta.
+            Text(
+                stringResource(R.string.login_frase),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(Espaco.MuitoGrande))
             if (estado.entrando) {
                 CircularProgressIndicator()
             } else {
@@ -68,7 +81,7 @@ fun LoginScreen(
                 }
             }
             estado.erro?.let {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Espaco.Medio))
                 Text(stringResource(it), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
         }

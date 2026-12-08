@@ -27,3 +27,17 @@ fun formatarDia(millis: Long): String {
 // Data e hora de um acontecimento, no fuso do aparelho.
 fun formatarDataHora(millis: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(millis))
+
+// Só a hora de um acontecimento, no fuso do aparelho; o dia vem no cabeçalho do grupo.
+fun formatarHora(millis: Long): String =
+    DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+
+// Meia-noite do dia do acontecimento, no fuso do aparelho; serve de chave para agrupar por dia.
+fun inicioDoDia(millis: Long): Long =
+    java.util.Calendar.getInstance().apply {
+        timeInMillis = millis
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis

@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.produto
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.ui.components.FotoProduto
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,13 +83,19 @@ fun ProdutoFormScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            BarraTopo(
-                titulo = stringResource(
-                    if (estado.editando) R.string.produto_titulo_editar else R.string.produto_titulo_novo
-                ),
-                onVoltar = onCancelar,
-            )
+        topBar = { BarraTopo(titulo = stringResource(titulo), onVoltar = tentarSair) },
+        // O Salvar fica sempre à vista, fora da rolagem.
+        bottomBar = {
+            if (estado.podeEditar && !estado.carregando && !estado.erroCarregar) {
+                Surface(tonalElevation = 2.dp) {
+                    BotaoPrimario(
+                        texto = stringResource(R.string.comum_salvar),
+                        onClick = onSalvar,
+                        enabled = !estado.salvando,
+                        modifier = Modifier.fillMaxWidth().larguraDeFormulario().imePadding().padding(Espaco.Medio),
+                    )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -110,9 +118,11 @@ fun ProdutoFormScreen(
                 Modifier
                     .padding(padding)
                     .fillMaxSize()
+                    .larguraDeFormulario()
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                    .padding(Espaco.Grande),
+                verticalArrangement = Arrangement.spacedBy(Espaco.Grande),
             ) {
                 FotoProduto(
                     estado.fotoMostrada,
@@ -193,16 +203,20 @@ private fun FormPreviewConteudo() {
         onPedirExclusao = {}, onConfirmarExclusao = {}, onCancelarExclusao = {},
         onMensagemConsumida = {}, onConcluido = {}, onTentarCarregarDeNovo = {},
     )
-}
-
-@Preview(name = "Produto claro", showSystemUi = true)
-@Composable
-private fun FormClaroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = false) { FormPreviewConteudo() }
-}
-
-@Preview(name = "Produto escuro", showSystemUi = true)
-@Composable
-private fun FormEscuroPreview() {
-    PorTrasDoBalcaoTheme(darkTheme = true) { FormPreviewConteudo() }
+    if (!visivel) return
+    Column(verticalArrangement = Arrangement.spacedBy(Espaco.Medio)) {
+        CamposDeCodigo(estado, onChange)
+        Column { SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao) }
+        // O produto pai não se movimenta, então não tem histórico.
+        if (estado.original != null && !estado.ehPai) {
+            BotaoTexto(stringResource(R.string.produto_historico), onHistorico)
+        }
+        if (estado.original != null && estado.papel.podeVerCusto()) {
+            BotaoTexto(stringResource(R.string.custo_titulo), onHistoricoCusto)
+        }
+        // Um pai com variações ativas não pode ser ocultado.
+        if (estado.podeEditar && estado.original?.ativo == true && !estado.ehPai) {
+            BotaoTexto(stringResource(R.string.produto_arquivar), onOcultar, perigo = true)
+        }
+    }
 }

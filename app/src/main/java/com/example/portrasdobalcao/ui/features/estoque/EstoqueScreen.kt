@@ -1,7 +1,19 @@
 package com.example.portrasdobalcao.ui.features.estoque
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.portrasdobalcao.ui.theme.Espaco
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -66,24 +78,21 @@ fun EstoqueScreen(
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+        EstadoTela(
+            estado = estado.tela,
+            textoVazio = stringResource(R.string.estoque_vazio),
+            modifier = Modifier.padding(padding),
+            onTentarDeNovo = onTentarDeNovo,
+        ) { itens ->
+            // Os filtros rolam com a lista, para sobrar espaço em paisagem.
+            LazyColumn(
+                Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(Espaco.Medio),
+                verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
             ) {
-                Checkbox(
-                    checked = estado.filtroApenasBaixo,
-                    onCheckedChange = onFiltroBaixoChange
-                )
-                Text("Ver apenas estoque baixo", modifier = Modifier.clickable { onFiltroBaixoChange(!estado.filtroApenasBaixo) })
-            }
-
-            // O que faz: desenha a tela de estoque de acordo com o UiState atual.
-            // Por que existe: cada estado precisa de um desenho diferente, e o estoque baixo precisa de um filtro por cima.
-            // O que quebra se sumir: a tela volta a decidir o que desenhar com if/else soltos, sem o compilador avisar se esquecer um caso.
-            when (val atual = estado.tela) {
-                is UiState.Carregando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                item(key = "filtros") { Filtros(estado, onFiltrosChange) }
+                if (itens.isEmpty()) {
+                    item { Text(stringResource(R.string.estoque_sem_resultado), Modifier.padding(Espaco.Grande)) }
                 }
 
                 is UiState.Erro -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -129,17 +138,42 @@ fun EstoqueScreen(
 }
 
 @Composable
-private fun ItemEstoque(item: ProdutoItem, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = item.nome,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
+private fun Filtros(estado: EstoqueUiState, onChange: (FiltrosEstoque) -> Unit) {
+    val filtros = estado.filtros
+    Column(verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
+        if (estado.locais.size > 1) {
+            val todos: String? = null
+            MenuOpcoes(
+                rotulo = stringResource(R.string.estoque_local),
+                opcoes = listOf(todos to stringResource(R.string.estoque_todos_locais)) +
+                    estado.locais.map { it.id as String? to it.nome },
+                selecionado = filtros.localId,
+                onSelecionar = { onChange(filtros.copy(localId = it)) },
+            )
+        }
+        OutlinedTextField(
+            value = filtros.busca,
+            onValueChange = { onChange(filtros.copy(busca = it)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            placeholder = { Text(stringResource(R.string.principal_buscar)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
+            ChipApp(
+                rotulo = stringResource(R.string.estoque_so_baixo),
+                selecionado = filtros.soEstoqueBaixo,
+                onClick = { onChange(filtros.copy(soEstoqueBaixo = !filtros.soEstoqueBaixo)) },
+            )
+            filtros.codigo?.let { codigo ->
+                // O "✕" não diz nada em voz alta.
+                val remover = stringResource(R.string.estoque_remover_codigo, codigo)
+                InputChip(
+                    modifier = Modifier.semantics { contentDescription = remover },
+                    selected = true,
+                    onClick = { onChange(filtros.copy(codigo = null)) },
+                    label = { Text(stringResource(R.string.estoque_codigo_lido, codigo)) },
                 )
                 if (item.estoqueBaixo) {
                     Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFD32F2F))

@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.semloja
 
 import androidx.compose.foundation.layout.Column
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.portrasdobalcao.ui.components.larguraDeFormulario
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
@@ -51,9 +53,10 @@ fun SemLojaScreen(
             Modifier
                 .padding(padding)
                 .fillMaxSize()
+                .larguraDeFormulario()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(Espaco.Medio),
         ) {
             SeletorSegmentado(
                 opcoes = listOf(
@@ -63,7 +66,7 @@ fun SemLojaScreen(
                 selecionado = estado.modo,
                 onSelecionar = onModoChange,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
 
             when (estado.modo) {
                 ModoSemLoja.CRIAR -> {
@@ -92,7 +95,7 @@ fun SemLojaScreen(
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(it), color = MaterialTheme.colorScheme.error)
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
 
             if (estado.enviando) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))

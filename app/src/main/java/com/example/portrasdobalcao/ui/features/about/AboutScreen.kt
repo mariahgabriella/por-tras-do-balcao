@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.about
 
 import androidx.compose.foundation.layout.Column
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,11 +39,11 @@ fun AboutScreen(
                 .padding(padding)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 24.dp),
+                .padding(horizontal = Espaco.Medio, vertical = Espaco.Grande),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             com.example.portrasdobalcao.ui.components.LogoApp()
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espaco.Medio))
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
@@ -54,25 +55,25 @@ fun AboutScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Espaco.Grande))
 
             CartaoApp(Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.sobre_descricao),
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(Espaco.Medio),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espaco.Medio))
 
             CartaoApp(Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(Espaco.Medio)) {
                     Text(
                         stringResource(R.string.sobre_integrantes_titulo),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Espaco.Pequeno))
                     integrantes.forEach { nome ->
                         Text(
                             nome,
@@ -89,7 +90,7 @@ fun AboutScreen(
 
 @Composable
 private fun SobrePreviewConteudo() {
-    AboutScreen(versao = "1.0", integrantes = listOf("Integrante 1", "Integrante 2", "Integrante 3"), onVoltar = {})
+    AboutScreen(versao = "1.0", integrantes = listOf("Heitor", "Mariah", "Pedro", "Ian"), onVoltar = {})
 }
 
 @Preview(name = "Sobre claro", showSystemUi = true)

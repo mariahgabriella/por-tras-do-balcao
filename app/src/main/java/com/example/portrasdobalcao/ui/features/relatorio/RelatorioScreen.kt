@@ -1,7 +1,7 @@
 package com.example.portrasdobalcao.ui.features.relatorio
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -62,7 +62,8 @@ fun RelatorioScreen(
 @Composable
 private fun Conteudo(relatorio: Relatorio, analises: List<Pair<Int, () -> Unit>>) {
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        modifier,
+        contentPadding = PaddingValues(Espaco.Medio),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Cartoes(relatorio) }
@@ -89,6 +90,6 @@ private fun Titulo(texto: Int) {
         stringResource(texto),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = Modifier.padding(top = Espaco.Pequeno),
     )
 }

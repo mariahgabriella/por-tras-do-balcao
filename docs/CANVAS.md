@@ -13,11 +13,11 @@
 
 ## 🧩 Bloco 1 — Nome e pitch do app
 
-**Nome do app:** Atrás do Balcão
+**Nome do app:** Por Trás do Balcão
 
 **Pitch em uma frase:**
 
-> "O Atrás do Balcão ajuda Hyparrenia Torres (proprietária de loja) a organizar o estoque sem precisar de papel e calculadora."
+> "O Por Trás do Balcão ajuda Hyparrenia Torres (proprietária de loja) a controlar estoque, compras e vendas com a equipe, sem precisar de papel e calculadora."
 
 ---
 
@@ -46,29 +46,38 @@ Com papel e calculadora, ou às vezes nem é resolvido.
 
 ---
 
-## ✅ Bloco 5 — Funcionalidades do MVP
+## ✅ Bloco 5 — Funcionalidades
 
 | # | Funcionalidade | Essencial? | Quem faz |
 | :---- | :---- | :---- | :---- |
-| F1 | Cadastrar produto | Sim | Heitor |
-| F2 | Listar produtos | Sim | Gabi |
-| F3 | Editar e excluir produto | Sim | Ian |
-| F4 | Relatório de estoque (total investido) | Sim | Pedro |
+| F1 | Login Google, loja e equipe com papéis | Sim | Pedro |
+| F2 | Catálogo de produtos (foto, código de barras, categorias, variações) | Sim | Ian |
+| F3 | Movimentação, locais e inventário | Sim | Divisão do plano v2 |
+| F4 | Compras e fornecedores | Não | Divisão do plano v2 |
+| F5 | Vendas, margem e relatórios | Sim | Mariah |
+| F6 | Exportar, importar e compartilhar | Não | Divisão do plano v2 |
+| F7 | Importação dos dados da v1.0 | Sim | Divisão do plano v2 |
+| F8 | Avisos, widget, atalhos e bloqueio do app | Não | Divisão do plano v2 |
+| F9 | Tablet, idiomas e acessibilidade | Não | Divisão do plano v2 |
+
+A divisão por commit está na seção "Divisão do trabalho" do plano técnico v2.
 
 ---
 
 ## 🚫 Bloco 6 — Fora do escopo
 
 - Pagamento
-- Notificação
-- Sincronização em nuvem
-- Cálculo de margem de lucro / preço de venda
+- Alerta de validade próxima e previsão de ruptura
+- Estoque máximo e ponto de pedido
+- Leitura do XML da nota fiscal
+- Notificações entre aparelhos
+- Analytics, relatório de falhas e onboarding
 
 ---
 
 ## ⚙️ Bloco 7 — Caminho técnico
 
-**Opção escolhida:** (X) Opção A — Room: dados salvos no próprio celular
+**Opção escolhida:** nuvem com uso offline. Firebase Auth (Google), Cloud Firestore com cache no aparelho e Cloud Storage para fotos. O Room da v1.0 fica só para importar os dados antigos.
 
 **Pode falhar:** Campo em branco ao tentar registrar um produto
 **O usuário vê a mensagem:** "Um campo está vazio. Preencha todos para continuar."
@@ -79,7 +88,7 @@ Com papel e calculadora, ou às vezes nem é resolvido.
 
 | Item | Definição do grupo |
 | :---- | :---- |
-| Nome exibido (strings.xml) | Atrás do Balcão |
+| Nome exibido (strings.xml) | Por Trás do Balcão |
 | Cor principal (hex, em Color.kt) | #FFFC99 |
 | Ideia do ícone (512×512) | Um balcão preto em um fundo amarelo com o nome do app em amarelo |
 | `applicationId` | `br.edu.ifpe.atrasdobalcao` *(confirmar com o grupo — o código já implementado está usando `com.example.portrasdobalcao`)* |

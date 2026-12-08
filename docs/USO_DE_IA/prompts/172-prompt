@@ -1,0 +1,3 @@
+# Prompt 172 — res/values/strings_*.xml
+
+Passa todos os textos para português do Brasil com palavras do dia a dia: Resumo, Acabando, Ocultar, Conferir estoque, Histórico, Vendas, Lucro. O app fica só em português, e SKU vira Código.

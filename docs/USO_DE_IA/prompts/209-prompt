@@ -1,0 +1,3 @@
+# Prompt 209 — ui/components/BotaoFlutuante.kt
+
+O botão flutuante amarelo sobre o fundo creme tem pouco contraste no tema claro, e as quatro telas com o botão não usam a mesma cor. Faz um só botão, que passe no contraste nos dois temas.

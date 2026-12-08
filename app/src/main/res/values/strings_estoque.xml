@@ -1,10 +1,78 @@
 <resources>
-    <string name="titulo_estoque">Controle de Estoque</string>
-    <string name="estoque_baixo">Estoque Baixo</string>
-    <string name="movimentacao_sucesso">Movimentação realizada com sucesso</string>
-    <string name="erro_estoque_insuficiente">Estoque insuficiente para esta saída</string>
-    <string name="quantidade_invalida">Quantidade informada é inválida</string>
-    <string name="alerta_estoque_configurado">Alerta de estoque mínimo configurado</string>
-    <string name="movimento_produto_arquivado">Produto arquivado não pode ser movimentado.</string>
+    <string name="titulo_estoque">Estoque</string>
+    <string name="estoque_baixo">Acabando</string>
+    <string name="movimentacao_sucesso">Estoque atualizado</string>
+    <string name="erro_estoque_insuficiente">Não há estoque suficiente para esta saída</string>
+    <string name="quantidade_invalida">Informe uma quantidade maior que zero</string>
+    <string name="alerta_estoque_configurado">Aviso configurado</string>
+    <string name="movimento_produto_arquivado">Produto oculto não pode ser movimentado.</string>
     <string name="movimento_produto_pai">Este produto agrupa variações. Movimente uma variação.</string>
+    <string name="movimento_destino_invalido">Escolha um local de destino diferente da origem.</string>
+
+    <!-- Locais -->
+    <string name="locais_titulo">Locais</string>
+    <string name="locais_vazio">Nenhum local ainda.</string>
+    <string name="local_novo">Novo local</string>
+    <string name="local_renomear">Renomear local</string>
+    <string name="local_padrao">Local padrão</string>
+    <string name="local_com_saldo">Tem produtos em estoque: não dá para excluir.</string>
+    <string name="local_excluir_titulo">Excluir local?</string>
+    <string name="local_excluir_texto">O local “%1$s” será excluído. Ele não tem estoque.</string>
+
+    <!-- Aba Estoque -->
+    <string name="estoque_vazio">Cadastre um produto para controlar o estoque.</string>
+    <string name="estoque_sem_resultado">Nenhum produto com estes filtros.</string>
+    <string name="estoque_local">Local</string>
+    <string name="estoque_todos_locais">Todos os locais (total)</string>
+    <string name="estoque_so_baixo">Só os que estão acabando</string>
+    <string name="estoque_codigo_lido">Código %1$s</string>
+    <string name="estoque_minimo">Avisar quando restar %1$d</string>
+
+    <!-- Movimentar -->
+    <string name="movimento_saldo">No estoque: %1$d %2$s</string>
+    <string name="movimento_entrada">Entrada</string>
+    <string name="movimento_saida">Saída</string>
+    <string name="movimento_transferencia">Transferir</string>
+    <string name="movimento_ajuste">Ajustar quantidade</string>
+    <string name="movimento_somar">Somar</string>
+    <string name="movimento_subtrair">Subtrair</string>
+    <string name="movimento_quantidade">Quantidade</string>
+    <string name="movimento_origem">Origem</string>
+    <string name="movimento_destino">Destino</string>
+    <string name="movimento_lote">Lote (opcional)</string>
+    <string name="movimento_validade">Validade</string>
+    <string name="movimento_custo">Preço de custo (opcional)</string>
+    <string name="movimento_custo_invalido">Informe um custo válido ou deixe em branco.</string>
+    <string name="movimento_minima">Avisar quando restar</string>
+    <string name="movimento_salvar_minima">Salvar aviso</string>
+
+    <!-- Histórico -->
+    <string name="historico_titulo">Histórico</string>
+    <string name="historico_produto">Produto</string>
+    <string name="historico_tipo">Tipo</string>
+    <string name="historico_todos">Todos</string>
+    <string name="historico_vazio">Nenhum registro no histórico.</string>
+    <string name="historico_carregar_mais">Carregar mais</string>
+    <string name="historico_lote">Lote: %1$s</string>
+    <string name="historico_validade">Validade: %1$s</string>
+    <string name="movimento_transferencia_longo">Transferência</string>
+    <string name="movimento_venda">Venda</string>
+
+    <!-- Inventário -->
+    <string name="inventario_titulo">Conferir estoque</string>
+    <string name="inventario_iniciar">Começar a conferir</string>
+    <string name="inventario_aberto">Em andamento</string>
+    <string name="inventario_concluido">Concluída</string>
+    <string name="inventario_buscar">Buscar produto</string>
+    <string name="inventario_contado">Contado</string>
+    <string name="inventario_somente_consulta">Conferência concluída: só para consulta.</string>
+    <string name="inventario_codigo_desconhecido">Nenhum produto com este código.</string>
+    <string name="inventario_concluir">Concluir conferência</string>
+    <string name="inventario_revisao">Confira antes de concluir</string>
+    <string name="inventario_divergencias">Diferenças</string>
+    <string name="inventario_sem_divergencias">Nenhuma diferença.</string>
+    <string name="inventario_linha_divergencia">%1$s: no app %2$d, contado %3$d</string>
+    <string name="inventario_nao_contados">Ainda não contados</string>
+    <string name="inventario_concluido_aviso">Conferência concluída</string>
+    <string name="estoque_remover_codigo">Tirar o filtro do código %1$s</string>
 </resources>

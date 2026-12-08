@@ -19,6 +19,7 @@ import com.example.portrasdobalcao.domain.usecase.calcularPeriodo
 import com.example.portrasdobalcao.domain.usecase.resumirVendas
 import com.example.portrasdobalcao.domain.usecase.semAgrupadores
 import com.example.portrasdobalcao.domain.usecase.totalInvestido
+import com.example.portrasdobalcao.ui.RenovadorDeDia
 import com.example.portrasdobalcao.ui.UiState
 import com.example.portrasdobalcao.ui.observarDaLoja
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,12 +64,14 @@ class RelatorioViewModel(
 ) : ViewModel() {
     private val tentativa = MutableStateFlow(0)
     private val periodo = MutableStateFlow(RelatorioUiState().periodo)
+    private val dia = RenovadorDeDia()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val dados = sessao.observarDaLoja(tentativa) { loja ->
         // A aba é escondida do funcionário; aqui nada é lido para ele.
         if (!loja.papel.podeVerCusto()) return@observarDaLoja flowOf<Relatorio?>(null)
-        periodo.flatMapLatest { escolha ->
+        combine(periodo, dia.versao) { escolha, _ -> escolha }.flatMapLatest { escolha ->
+            dia.marcar()
             val intervalo = calcularPeriodo(escolha)
             combine(
                 produtos.observarAtivos(loja.lojaId),
@@ -105,6 +108,9 @@ class RelatorioViewModel(
     fun onPeriodoChange(novo: EscolhaPeriodo) {
         periodo.value = novo
     }
+
+    // Ao voltar para a tela: se passou da meia-noite, o período é calculado de novo.
+    fun voltouParaATela() = dia.verificar()
 
     fun tentarDeNovo() {
         tentativa.value++

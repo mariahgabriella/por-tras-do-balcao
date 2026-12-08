@@ -1,0 +1,7 @@
+# Saída 196 — ui/features/about/AboutScreen.kt
+
+- Prompt correspondente: Prompt 196
+- Membro: Mariah
+- ID do plano: R3-14 (proposto)
+
+O Sobre agora lista Heitor, Mariah, Pedro e Ian (B20). Os textos de notificação, atalhos e widget já diziam acabando desde o R2, então só corrigi o comentário do widget que ainda falava estoque baixo. No widget, o título e os nomes dos produtos usam a cor de texto de apoio do tema, e o número fica na cor principal; as cores já vinham do tema, sem valor próprio. O aviso de sincronização deixou de falar em nuvem e diz Não foi possível enviar a alteração. Confira os dados e tente de novo. A posição do aviso (80dp acima da base) não mudei.

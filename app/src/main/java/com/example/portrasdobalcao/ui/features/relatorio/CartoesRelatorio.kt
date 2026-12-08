@@ -1,9 +1,10 @@
 package com.example.portrasdobalcao.ui.features.relatorio
 
+import androidx.compose.ui.semantics.semantics
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,38 +23,76 @@ import com.example.portrasdobalcao.ui.components.rotulo
 import com.example.portrasdobalcao.util.formatarCentavos
 import com.example.portrasdobalcao.util.formatarPercentual
 
-// Os números principais, dois por linha.
+private const val LARGURA_DE_DUAS_COLUNAS = 600
+
+// Os números principais.
 @Composable
 fun Cartoes(relatorio: Relatorio) {
     val resumo = relatorio.resumo
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Cartao(R.string.relatorio_total_investido, formatarCentavos(relatorio.investidoCentavos))
-        Linha {
-            Cartao(R.string.relatorio_receita, formatarCentavos(resumo.receitaCentavos), Modifier.weight(1f))
-            Cartao(R.string.relatorio_custo_vendas, formatarCentavos(resumo.custoCentavos), Modifier.weight(1f))
+        // Duas colunas só quando a tela é larga.
+        val colunas = if (LocalConfiguration.current.screenWidthDp >= LARGURA_DE_DUAS_COLUNAS) 2 else 1
+        // Sem receita não há margem.
+        val margem = resumo.margem?.let(::formatarPercentual) ?: "—"
+        listOf(
+            R.string.relatorio_receita to formatarCentavos(resumo.receitaCentavos),
+            R.string.relatorio_custo_vendas to formatarCentavos(resumo.custoCentavos),
+            R.string.relatorio_lucro to formatarCentavos(resumo.lucroCentavos),
+            R.string.relatorio_margem to margem,
+            R.string.relatorio_produtos to relatorio.quantidadeProdutos.toString(),
+            R.string.relatorio_itens to relatorio.totalItens.toString(),
+        ).chunked(colunas).forEach { linha ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                linha.forEach { (rotulo, valor) -> Cartao(rotulo, valor, Modifier.weight(1f)) }
+            }
         }
-        Linha {
-            Cartao(R.string.relatorio_lucro, formatarCentavos(resumo.lucroCentavos), Modifier.weight(1f))
-            // Sem receita não há margem.
-            val margem = resumo.margem?.let(::formatarPercentual) ?: "—"
-            Cartao(R.string.relatorio_margem, margem, Modifier.weight(1f))
-        }
-        Linha {
+    }
+}
+
+// O que há no estoque agora: não depende do período escolhido.
+@Composable
+fun CartoesDeEstoque(relatorio: Relatorio) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CartaoDestaque(
+            R.string.relatorio_total_investido,
+            formatarCentavos(relatorio.investidoCentavos),
+            ajuda = R.string.relatorio_total_investido_ajuda,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Cartao(R.string.relatorio_produtos, relatorio.quantidadeProdutos.toString(), Modifier.weight(1f))
             Cartao(R.string.relatorio_itens, relatorio.totalItens.toString(), Modifier.weight(1f))
         }
     }
 }
 
+// O número principal de um bloco: maior que os outros.
 @Composable
-private fun Linha(conteudo: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), content = conteudo)
+private fun CartaoDestaque(rotulo: Int, valor: String, ajuda: Int? = null) {
+    CartaoApp(Modifier.fillMaxWidth()) {
+        Column(Modifier.semantics(mergeDescendants = true) {}.padding(Espaco.Medio)) {
+            Text(
+                stringResource(rotulo),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(valor, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            if (ajuda != null) {
+                Text(
+                    stringResource(ajuda),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable
 private fun Cartao(rotulo: Int, valor: String, modifier: Modifier = Modifier) {
     CartaoApp(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        // O rótulo e o valor são lidos juntos.
+        Column(Modifier.semantics(mergeDescendants = true) {}.padding(Espaco.Medio)) {
             Text(
                 stringResource(rotulo),
                 style = MaterialTheme.typography.labelLarge,
@@ -67,7 +107,7 @@ private fun Cartao(rotulo: Int, valor: String, modifier: Modifier = Modifier) {
 @Composable
 fun ItemPorValor(produto: Produto) {
     CartaoApp(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(Espaco.Medio), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(produto.nome, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(

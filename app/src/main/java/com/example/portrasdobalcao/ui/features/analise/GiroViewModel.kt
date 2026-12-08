@@ -11,6 +11,7 @@ import com.example.portrasdobalcao.domain.repository.ProdutoRepository
 import com.example.portrasdobalcao.domain.usecase.LinhaGiro
 import com.example.portrasdobalcao.domain.usecase.calcularGiro
 import com.example.portrasdobalcao.domain.usecase.calcularPeriodo
+import com.example.portrasdobalcao.ui.RenovadorDeDia
 import com.example.portrasdobalcao.ui.UiState
 import com.example.portrasdobalcao.ui.observarDaLoja
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,11 +35,13 @@ class GiroViewModel(
 ) : ViewModel() {
     private val tentativa = MutableStateFlow(0)
     val periodo = MutableStateFlow(EscolhaPeriodo(OpcaoPeriodo.TRINTA_DIAS))
+    private val dia = RenovadorDeDia()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val estado: StateFlow<UiState<List<LinhaGiro>>> = sessao.observarDaLoja(tentativa) { loja ->
         if (!loja.papel.podeVerCusto()) return@observarDaLoja flowOf(emptyList<LinhaGiro>())
-        periodo.flatMapLatest { escolha ->
+        combine(periodo, dia.versao) { escolha, _ -> escolha }.flatMapLatest { escolha ->
+            dia.marcar()
             val intervalo = calcularPeriodo(escolha)
             // Os movimentos vão até hoje, para reconstruir o saldo de um período passado.
             combine(
@@ -47,6 +50,9 @@ class GiroViewModel(
             ) { lista, lidos -> calcularGiro(lista, lidos, intervalo) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Carregando)
+
+    // Ao voltar para a tela: se passou da meia-noite, o período é calculado de novo.
+    fun voltouParaATela() = dia.verificar()
 
     fun tentarDeNovo() {
         tentativa.value++
