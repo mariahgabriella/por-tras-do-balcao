@@ -1,0 +1,3 @@
+# Prompt 215 — ui/features/perfil/PerfilViewModel.kt
+
+Corrige o risco de a exclusão da conta parar no meio: os dados são apagados, a navegação descarta o Perfil e a conta do Firebase fica sem ser excluída.
