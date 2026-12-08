@@ -23,6 +23,18 @@ import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 
+/**
+ * O que faz:
+ * Exibe as informações sobre o aplicativo e seus integrantes.
+ *
+ * Por que existe:
+ * Permite que o usuário conheça o projeto e a equipe responsável.
+ *
+ * O que quebra se sumir:
+ * A tela Sobre deixa de existir e a navegação que depende dela
+ * pode apresentar erro de compilação.
+ */
+
 @Composable
 fun AboutScreen(
     versao: String,
