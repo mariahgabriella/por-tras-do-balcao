@@ -1,5 +1,13 @@
 package com.example.portrasdobalcao.ui.navigation
 
+import com.example.portrasdobalcao.ui.features.importarcsv.ImportarCsvScreen
+import com.example.portrasdobalcao.ui.features.importarcsv.ImportarCsvViewModel
+import com.example.portrasdobalcao.ui.features.exportar.ExportarScreen
+import com.example.portrasdobalcao.ui.features.exportar.ExportarViewModel
+import com.example.portrasdobalcao.ui.features.analise.RotaParados
+import com.example.portrasdobalcao.ui.features.analise.RotaGiro
+import com.example.portrasdobalcao.ui.features.analise.RotaCurvaAbc
+import com.example.portrasdobalcao.domain.podeVerCusto
 import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasScreen
 import com.example.portrasdobalcao.ui.features.venda.HistoricoVendasViewModel
 import androidx.compose.material.icons.outlined.PointOfSale
@@ -121,7 +129,9 @@ fun NavGraph(container: AppContainer) {
         bottomBar = {
             if (mostrarBarra) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
-                    itensBarra.forEach { item ->
+                    // Para o funcionário a barra tem 4 abas, sem o Relatório.
+                    val verRelatorio = (sessao as? EstadoSessao.ComLoja)?.papel?.podeVerCusto() == true
+                    itensBarra.filter { verRelatorio || it.rota != NavTarget.Relatorio.route }.forEach { item ->
                         NavigationBarItem(
                             selected = rotaAtual == item.rota,
                             onClick = { navController.irParaAba(item.rota) },
@@ -218,13 +228,48 @@ fun NavGraph(container: AppContainer) {
 
             // ---------- Relatório ----------
             composable(NavTarget.Relatorio.route) {
-                val vm: RelatorioViewModel = viewModel(factory = fabrica { RelatorioViewModel(container.produtoRepository) })
-                val estado by vm.estado.collectAsState()
+                val vm: RelatorioViewModel = viewModel(
+                    factory = fabrica {
+                        RelatorioViewModel(
+                            container.sessaoRepository,
+                            container.catalogoRepository,
+                            container.vendaRepository,
+                            container.categoriaRepository,
+                        )
+                    }
+                )
+                val estado by vm.estado.collectAsStateWithLifecycle()
                 RelatorioScreen(
                     estado = estado,
-                    onVoltar = { navController.popBackStack() },
-                    onTentarDeNovo = vm::carregar,
+                    onPeriodoChange = vm::onPeriodoChange,
+                    analises = listOf(
+                        R.string.abc_titulo to { navController.navigate(NavTarget.CurvaAbc.route) },
+                        R.string.giro_titulo to { navController.navigate(NavTarget.Giro.route) },
+                        R.string.parados_titulo to { navController.navigate(NavTarget.Parados.route) },
+                        R.string.exportar_titulo to { navController.navigate(NavTarget.Exportar.route) },
+                    ),
+                    onTentarDeNovo = vm::tentarDeNovo,
                 )
+            }
+
+            composable(NavTarget.CurvaAbc.route) {
+                RotaCurvaAbc(container) { navController.popBackStack() }
+            }
+
+            composable(NavTarget.Giro.route) {
+                RotaGiro(container) { navController.popBackStack() }
+            }
+
+            composable(NavTarget.Parados.route) {
+                RotaParados(container) { navController.popBackStack() }
+            }
+
+            composable(NavTarget.Exportar.route) {
+                RotaExportar(container) { navController.popBackStack() }
+            }
+
+            composable(NavTarget.ImportarCsv.route) {
+                RotaImportarCsv(container) { navController.popBackStack() }
             }
 
             // ---------- Estoque ----------
@@ -280,6 +325,21 @@ fun NavGraph(container: AppContainer) {
                     }
                 )
                 val estado by vm.estado.collectAsState()
+                val importacao = rememberImportacao(container)
+                val estadoImportacao by importacao.estado.collectAsState()
+                LaunchedEffect(Unit) { importacao.verificarDisponivel() }
+                Importacao(importacao)
+                // Cada cadastro só aparece para quem pode abrir a tela.
+                val cadastros = buildList<Pair<Int, () -> Unit>> {
+                    if (estado.papel.podeGerirCatalogo()) {
+                        add(R.string.categorias_titulo to { navController.navigate(NavTarget.Categorias.route) })
+                        add(R.string.locais_titulo to { navController.navigate(NavTarget.Locais.route) })
+                        add(
+                            R.string.fornecedores_titulo to { navController.navigate(NavTarget.Fornecedores.route) }
+                        )
+                        add(R.string.csv_titulo to { navController.navigate(NavTarget.ImportarCsv.route) })
+                    }
+                }
                 PerfilScreen(
                     estado = estado,
                     onFotoEscolhida = vm::onFotoEscolhida,
@@ -293,6 +353,7 @@ fun NavGraph(container: AppContainer) {
                     onEditNomeLojaChange = vm::onEditNomeLojaChange,
                     onEditGestorChange = vm::onEditGestorChange,
                     onEditCategoriaChange = vm::onEditCategoriaChange,
+                    onEditDiasParadoChange = vm::onEditDiasParadoChange,
                     onSalvarDados = vm::salvarDados,
                     onSenhaAtualChange = vm::onSenhaAtualChange,
                     onSenhaNovaChange = vm::onSenhaNovaChange,
@@ -419,6 +480,56 @@ private fun RotaFornecedores(container: AppContainer, navController: NavControll
             }
         }
     }
+}
+
+@Composable
+private fun RotaExportar(container: AppContainer, onVoltar: () -> Unit) {
+    val vm: ExportarViewModel = viewModel(
+        factory = fabrica {
+            ExportarViewModel(
+                container.sessaoRepository,
+                container.catalogoRepository,
+                container.categoriaRepository,
+                container.localRepository,
+                container.movimentoRepository,
+                container.vendaRepository,
+                container.equipeRepository,
+                container.arquivoRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    ExportarScreen(
+        estado = estado,
+        onVoltar = onVoltar,
+        onPeriodoChange = vm::onPeriodoChange,
+        onGerar = vm::gerar,
+        onFecharArquivo = vm::fecharArquivo,
+    )
+}
+
+@Composable
+private fun RotaImportarCsv(container: AppContainer, onVoltar: () -> Unit) {
+    val vm: ImportarCsvViewModel = viewModel(
+        factory = fabrica {
+            ImportarCsvViewModel(
+                container.sessaoRepository,
+                container.arquivoRepository,
+                container.importarCsv,
+                container.authRepository,
+            )
+        }
+    )
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    ImportarCsvScreen(
+        estado = estado,
+        onVoltar = onVoltar,
+        onEscolher = vm::escolher,
+        onBaixarModelo = vm::baixarModelo,
+        onFecharModelo = vm::fecharModelo,
+        onModoChange = vm::onModoChange,
+        onImportar = vm::importar,
+    )
 }
 
 @Composable

@@ -3,7 +3,6 @@
     <!-- Principal -->
     <string name="principal_titulo">Produtos</string>
     <string name="principal_buscar">Buscar produto</string>
-    <string name="principal_relatorio">Abrir relatório</string>
     <string name="principal_novo">Novo produto</string>
     <string name="principal_vazio">Nenhum produto cadastrado ainda. Toque em \'+\' para começar.</string>
     <string name="principal_cadastrar">Cadastrar produto</string>
@@ -39,6 +38,8 @@
     <string name="relatorio_produtos">Produtos</string>
     <string name="relatorio_itens">Itens em estoque</string>
     <string name="relatorio_por_valor">Por valor investido</string>
-    <string name="relatorio_item_detalhe">%1$d × %2$s</string>
     <string name="relatorio_vazio">Nenhum produto cadastrado ainda.</string>
+    <string name="produto_historico">Histórico deste produto</string>
+    <string name="produto_margem">Lucro por unidade: %1$s · margem: %2$s</string>
+    <string name="principal_relatorio">Abrir relatório</string>
 </resources>

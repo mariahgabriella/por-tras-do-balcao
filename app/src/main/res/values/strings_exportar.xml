@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exportar e compartilhar -->
+    <string name="exportar_titulo">Exportar</string>
+    <string name="exportar_produtos">Produtos (CSV)</string>
+    <string name="exportar_movimentos">Movimentações do período (CSV)</string>
+    <string name="exportar_vendas">Vendas do período (CSV)</string>
+    <string name="exportar_relatorio">Números do relatório (CSV)</string>
+    <string name="arquivo_pronto">Arquivo pronto</string>
+    <string name="arquivo_salvo">Arquivo salvo</string>
+    <string name="arquivo_erro">Não foi possível gerar o arquivo.</string>
+
+    <!-- Importar CSV -->
+    <string name="csv_titulo">Importar produtos (CSV)</string>
+    <string name="csv_explicacao">Preencha o modelo e escolha o arquivo. Nada é gravado antes de você conferir a prévia.</string>
+    <string name="csv_baixar_modelo">Baixar modelo</string>
+    <string name="csv_escolher">Escolher arquivo</string>
+    <string name="csv_previa">%1$d linhas válidas, %2$d com erro</string>
+    <string name="csv_linha_erro">Linha %1$d: %2$s</string>
+    <string name="csv_erro_nome">nome vazio</string>
+    <string name="csv_erro_custo">custo inválido</string>
+    <string name="csv_erro_preco">preço de venda inválido</string>
+    <string name="csv_erro_unidade">unidade desconhecida</string>
+    <string name="csv_erro_quantidade">quantidade inválida</string>
+    <string name="csv_erro_minimo">mínimo inválido</string>
+    <string name="csv_erro_codigo">código de barras repetido no arquivo</string>
+    <string name="csv_arquivo_ilegivel">Não foi possível ler o arquivo, ou ele é grande demais.</string>
+    <string name="csv_arquivo_utf8">O arquivo precisa estar em UTF-8. Na planilha, salve como “CSV UTF-8”.</string>
+    <string name="csv_arquivo_colunas">O cabeçalho precisa ter as colunas “nome” e “custo”.</string>
+    <string name="csv_arquivo_grande">O arquivo passa de 2000 linhas.</string>
+    <string name="csv_arquivo_vazio">O arquivo não tem produtos.</string>
+    <string name="csv_modo_novos">Só criar novos</string>
+    <string name="csv_modo_atualizar">Criar novos e atualizar existentes</string>
+    <string name="csv_importar">Importar</string>
+    <string name="csv_concluido">Importação enviada: %1$d produtos criados, %2$d atualizados.</string>
+    <string name="csv_falhou">Não foi possível importar.</string>
+</resources>

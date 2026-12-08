@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Relatório -->
+    <string name="relatorio_receita">Receita</string>
+    <string name="relatorio_custo_vendas">Custo das vendas</string>
+    <string name="relatorio_lucro">Lucro bruto</string>
+    <string name="relatorio_margem">Margem</string>
+    <string name="relatorio_por_categoria">Por categoria</string>
+    <string name="relatorio_sem_categoria">Sem categoria</string>
+    <string name="relatorio_linha_categoria">Investido %1$s · receita %2$s · lucro %3$s</string>
+    <string name="relatorio_grafico_receita">Receita por dia</string>
+    <string name="relatorio_grafico_categorias">Investido por categoria</string>
+    <string name="relatorio_grafico_resumo">%1$s. Maior: %2$s, %3$s. Total: %4$s.</string>
+
+    <!-- Análises -->
+    <string name="analise_vazia">Sem dados para esta análise.</string>
+    <string name="abc_titulo">Curva ABC</string>
+    <string name="abc_explicacao">Produtos por receita: A até 80%% da receita acumulada, B até 95%%, C o restante.</string>
+    <string name="abc_detalhe">Receita %1$s · acumulado %2$s</string>
+    <string name="abc_classe">Classe %1$s</string>
+    <string name="giro_titulo">Giro</string>
+    <string name="giro_explicacao">Quantidade vendida no período dividida pelo estoque médio (início mais fim, dividido por 2).</string>
+    <string name="giro_detalhe">Vendido %1$d · estoque médio %2$s</string>
+</resources>

@@ -91,10 +91,13 @@ class LojaRepository(
         Resultado.Falha(MapeadorErro.de(e))
     }
 
-    // Muda nome e categoria. Funciona offline.
-    fun atualizar(lojaId: String, nome: String, categoria: String) {
+    // Muda nome, categoria e os dias para um produto ser considerado parado. Funciona offline.
+    fun atualizar(lojaId: String, nome: String, categoria: String, diasParado: Int) {
         firestore.batch()
-            .update(referencia(lojaId), mapOf("nome" to nome, "categoria" to categoria))
+            .update(
+                referencia(lojaId),
+                mapOf("nome" to nome, "categoria" to categoria, "diasParado" to diasParado),
+            )
             .enviar(erros)
     }
 }

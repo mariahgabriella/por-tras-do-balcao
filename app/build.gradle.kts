@@ -92,6 +92,8 @@ dependencies {
     implementation(libs.coil.compose)
     // O Coil 3 precisa deste módulo para baixar imagens da internet.
     implementation(libs.coil.network)
+    implementation(libs.play.services.code.scanner)
+    implementation(libs.vico.compose.m3)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

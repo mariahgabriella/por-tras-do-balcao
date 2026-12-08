@@ -1,11 +1,7 @@
 package com.example.portrasdobalcao.ui.features.perfil
 
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -92,6 +88,7 @@ fun PerfilScreen(
     onEditNomeLojaChange: (String) -> Unit,
     onEditGestorChange: (String) -> Unit,
     onEditCategoriaChange: (String) -> Unit,
+    onEditDiasParadoChange: (String) -> Unit,
     onSalvarDados: () -> Unit,
     onSenhaAtualChange: (String) -> Unit,
     onSenhaNovaChange: (String) -> Unit,
@@ -281,6 +278,19 @@ fun PerfilScreen(
                         isError = estado.erroCategoria != null,
                         mensagemErro = mensagemDe(estado.erroCategoria),
                     )
+                    Spacer(Modifier.height(12.dp))
+                    CampoComRotulo(
+                        rotulo = stringResource(R.string.perfil_dias_parado),
+                        valor = estado.editDiasParado,
+                        onValorChange = onEditDiasParadoChange,
+                        isError = estado.diasParadoInvalido,
+                        mensagemErro = if (estado.diasParadoInvalido) {
+                            stringResource(R.string.perfil_dias_parado_erro)
+                        } else {
+                            null
+                        },
+                        teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
                 }
             },
             confirmButton = {
@@ -459,11 +469,9 @@ private val estadoPreview = PerfilUiState(
 private fun PerfilPreviewConteudo() {
     PerfilScreen(
         estado = estadoPreview,
-        onFotoEscolhida = {}, onTemaChange = {}, onAbrirEditarDados = {}, onAbrirAlterarSenha = {},
-        onAbrirSobre = {}, onPedirSair = {}, onConfirmarSair = {}, onFecharDialogo = {},
-        onEditNomeLojaChange = {}, onEditGestorChange = {}, onEditCategoriaChange = {}, onSalvarDados = {},
-        onSenhaAtualChange = {}, onSenhaNovaChange = {}, onSenhaConfirmarChange = {}, onSalvarSenha = {},
-        onMensagemConsumida = {}, onIrParaLogin = {}, onTentarDeNovo = {},
+        onTemaChange = {}, onAbrirEditarDados = {}, onAbrirEquipe = {}, onAbrirSobre = {}, mostrarImportacao = false, onImportar = {}, cadastros = emptyList(), onPedirSair = {},
+        onConfirmarSair = {}, onFecharDialogo = {}, onEditNomeLojaChange = {}, onEditCategoriaChange = {}, onEditDiasParadoChange = {},
+        onSalvarDados = {}, onMensagemConsumida = {}, onTentarDeNovo = {},
     )
 }
 

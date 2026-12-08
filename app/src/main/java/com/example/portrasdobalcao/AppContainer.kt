@@ -1,5 +1,9 @@
 package com.example.portrasdobalcao
 
+import com.example.portrasdobalcao.domain.usecase.ImportarCsv
+import com.example.portrasdobalcao.data.arquivos.ArquivosNoCache
+import com.example.portrasdobalcao.domain.repository.ArquivoRepository
+import kotlinx.coroutines.launch
 import android.content.Context
 import com.example.portrasdobalcao.data.legado.AppDatabase
 import com.example.portrasdobalcao.data.legado.LegadoRoomRepository
@@ -22,9 +26,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
-import com.example.portrasdobalcao.data.repository.EstoqueRepository
-import com.example.portrasdobalcao.data.repository.ProdutoRepository
-import com.example.portrasdobalcao.data.repository.UsuarioRepository
+import com.example.portrasdobalcao.data.storage.AparelhoFotoRepository
+import com.example.portrasdobalcao.domain.repository.FotoRepository
+import com.example.portrasdobalcao.domain.repository.ProdutoRepository as CatalogoRepository
+import com.example.portrasdobalcao.domain.ErroApp
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
+import com.google.firebase.firestore.firestoreSettings
+import com.google.firebase.firestore.persistentCacheSettings
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * Cria uma vez os repositórios usados pelos ViewModels (sem biblioteca nova).
@@ -34,8 +47,6 @@ class AppContainer private constructor(context: Context) {
     private val app = context.applicationContext
     private val db = AppDatabase.getInstance(app)
 
-    val produtoRepository by lazy { ProdutoRepository(db) }
-    val estoqueRepository by lazy { EstoqueRepository(db.estoqueDao()) }
     val preferenciasRepository = PreferenciasRepository(app)
     val legadoRepository = LegadoRoomRepository(app, preferenciasRepository) { db }
 
@@ -68,11 +79,22 @@ class AppContainer private constructor(context: Context) {
     val receberPedido by lazy { ReceberPedido(aplicarMovimento, pedidoCompraRepository) }
     val vendaRepository: VendaRepository = FirestoreVendaRepository(firestore, _errosDeSincronizacao)
     val finalizarVenda by lazy { FinalizarVenda(aplicarMovimento, vendaRepository) }
+    val arquivoRepository: ArquivoRepository = ArquivosNoCache(app)
     val aplicarMovimento = AplicarMovimento(movimentoRepository)
+    val importarCsv by lazy { ImportarCsv(catalogoRepository, categoriaRepository, aplicarMovimento) }
     val importarLegado = ImportarLegado(
         legadoRepository,
         FirestoreImportacaoRepository(firestore, _errosDeSincronizacao),
     )
+
+    init {
+        // Ao abrir o app, some com as exportações antigas.
+        escopo.launch { arquivoRepository.limparAntigos() }
+    }
+
+    // Usado pelo envio de fotos em segundo plano.
+    fun gravarFotoDoProduto(lojaId: String, produtoId: String, uid: String, caminho: String, link: String) =
+        produtosFirestore.gravarFoto(lojaId, produtoId, uid, caminho, link)
 
     companion object {
         @Volatile

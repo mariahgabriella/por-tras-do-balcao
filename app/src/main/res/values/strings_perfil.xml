@@ -27,5 +27,7 @@
     <string name="perfil_dados_salvos">Dados atualizados.</string>
     <string name="perfil_senha_alterada">Senha alterada.</string>
     <string name="perfil_erro_salvar">Não foi possível salvar. Tente novamente.</string>
-    <string name="perfil_erro_foto">Não foi possível salvar a foto. Tente novamente.</string>
+    <string name="perfil_secao_cadastros">Cadastros</string>
+    <string name="perfil_dias_parado">Dias sem saída para considerar parado</string>
+    <string name="perfil_dias_parado_erro">Informe um número maior que zero.</string>
 </resources>

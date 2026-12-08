@@ -22,7 +22,8 @@ data class UsuarioUi(
     val nomeLoja: String,
     val nomeGestor: String,
     val categoria: String,
-    val fotoPath: String?,
+    val fotoUrl: String?,
+    val diasParado: Int = 60,
 ) {
     /** Primeira letra das duas primeiras palavras do nome da loja. */
     val iniciais: String
@@ -47,16 +48,10 @@ data class PerfilUiState(
     val editNomeLoja: String = "",
     val editGestor: String = "",
     val editCategoria: String = "",
-    val erroNomeLoja: ErroPerfil? = null,
-    val erroGestor: ErroPerfil? = null,
-    val erroCategoria: ErroPerfil? = null,
-    // alterar senha
-    val senhaAtual: String = "",
-    val senhaNova: String = "",
-    val senhaConfirmar: String = "",
-    val erroSenhaAtual: ErroPerfil? = null,
-    val erroSenhaNova: ErroPerfil? = null,
-    val erroSenhaConfirmar: ErroPerfil? = null,
+    val nomeLojaVazio: Boolean = false,
+    val categoriaVazia: Boolean = false,
+    val editDiasParado: String = "",
+    val diasParadoInvalido: Boolean = false,
     val mensagem: MensagemPerfil? = null,
     /** true = a tela deve voltar ao Login (sair, ou sem sessão). */
     val irParaLogin: Boolean = false,
@@ -93,24 +88,18 @@ class PerfilViewModel(
                 usuario to itens
             }
                 .catch { _estado.update { s -> s.copy(carregando = false, erro = true) } }
-                .collect { (usuario, itens) ->
-                    if (usuario == null) {
-                        _estado.update { it.copy(carregando = false, irParaLogin = true) }
-                    } else {
-                        _estado.update {
-                            it.copy(
-                                carregando = false,
-                                erro = false,
-                                usuario = UsuarioUi(
-                                    nomeLoja = usuario.nomeLoja,
-                                    nomeGestor = usuario.nomeGestor,
-                                    categoria = usuario.categoriaLoja,
-                                    fotoPath = usuario.fotoPerfilPath,
-                                ),
-                                totalProdutos = itens.size,
-                                totalInvestido = itens.sumOf { i -> i.subtotal },
-                            )
-                        }
+                .collect { (loja, itens) ->
+                    val conta = auth.usuarioAtual
+                    _estado.update {
+                        it.copy(
+                            carregando = false,
+                            erro = loja == null,
+                            usuario = loja?.let { l ->
+                                UsuarioUi(l.nome, conta?.nome.orEmpty(), l.categoria, conta?.fotoUrl, l.diasParado)
+                            },
+                            totalProdutos = itens.size,
+                            totalInvestidoCentavos = itens.sumOf { i -> i.valorInvestidoCentavos },
+                        )
                     }
                 }
         }
@@ -144,6 +133,8 @@ class PerfilViewModel(
         _estado.update {
             it.copy(
                 dialogo = DialogoPerfil.EDITAR_DADOS,
+                editDiasParado = u.diasParado.toString(),
+                diasParadoInvalido = false,
                 editNomeLoja = u.nomeLoja,
                 editGestor = u.nomeGestor,
                 editCategoria = u.categoria,
@@ -156,42 +147,28 @@ class PerfilViewModel(
     fun onEditGestorChange(v: String) = _estado.update { it.copy(editGestor = v, erroGestor = null) }
     fun onEditCategoriaChange(v: String) = _estado.update { it.copy(editCategoria = v, erroCategoria = null) }
 
-    fun salvarDados() {
-        val id = usuarioId ?: return
-        val s = _estado.value
-        if (s.salvando) return
-        val loja = s.editNomeLoja.trim()
-        val gestor = s.editGestor.trim()
-        val categoria = s.editCategoria.trim()
+    fun onEditDiasParadoChange(v: String) {
+        if (v.all { it.isDigit() }) _estado.update { it.copy(editDiasParado = v, diasParadoInvalido = false) }
+    }
 
-        if (loja.isEmpty() || gestor.isEmpty() || categoria.isEmpty()) {
+    // Valida e grava os dados da loja (funciona offline).
+    fun salvarDados() {
+        val atual = sessaoAtual() ?: return
+        val nome = _estado.value.editNomeLoja.trim()
+        val categoria = _estado.value.editCategoria.trim()
+        val dias = _estado.value.editDiasParado.toIntOrNull()?.takeIf { it > 0 }
+        if (nome.isEmpty() || categoria.isEmpty() || dias == null) {
             _estado.update {
                 it.copy(
-                    erroNomeLoja = if (loja.isEmpty()) ErroPerfil.VAZIO else null,
-                    erroGestor = if (gestor.isEmpty()) ErroPerfil.VAZIO else null,
-                    erroCategoria = if (categoria.isEmpty()) ErroPerfil.VAZIO else null,
+                    nomeLojaVazio = nome.isEmpty(),
+                    categoriaVazia = categoria.isEmpty(),
+                    diasParadoInvalido = dias == null,
                 )
             }
             return
         }
-
-        _estado.update { it.copy(salvando = true) }
-        viewModelScope.launch {
-            usuarioRepo.atualizarDados(id, loja, gestor, categoria).fold(
-                onSuccess = {
-                    _estado.update {
-                        it.copy(salvando = false, dialogo = DialogoPerfil.NENHUM, mensagem = MensagemPerfil.DADOS_SALVOS)
-                    }
-                },
-                onFailure = { e ->
-                    if (e is SQLiteConstraintException) {
-                        _estado.update { it.copy(salvando = false, erroNomeLoja = ErroPerfil.LOJA_DUPLICADA) }
-                    } else {
-                        _estado.update { it.copy(salvando = false, mensagem = MensagemPerfil.ERRO_SALVAR) }
-                    }
-                },
-            )
-        }
+        lojas.atualizar(atual.lojaId, nome, categoria, dias)
+        _estado.update { it.copy(dialogo = DialogoPerfil.NENHUM, mensagem = MensagemPerfil.DADOS_SALVOS) }
     }
 
     fun abrirAlterarSenha() {
