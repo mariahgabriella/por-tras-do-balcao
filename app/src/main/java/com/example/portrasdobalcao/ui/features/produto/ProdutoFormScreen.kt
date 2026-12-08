@@ -42,10 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.domain.podeVerCusto
-import com.example.portrasdobalcao.domain.model.Unidade
-import com.example.portrasdobalcao.domain.podeVerCusto
-import com.example.portrasdobalcao.domain.usecase.CampoProduto
 import com.example.portrasdobalcao.ui.components.BarraTopo
 import com.example.portrasdobalcao.ui.components.CampoComRotulo
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
@@ -53,7 +49,6 @@ import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 @Composable
 fun ProdutoFormScreen(
     estado: ProdutoFormUiState,
-    avisos: SnackbarHostState,
     onCamposChange: (CamposProduto) -> Unit,
     onNovaCategoriaChange: (String?) -> Unit,
     onConfirmarNovaCategoria: () -> Unit,
@@ -62,7 +57,6 @@ fun ProdutoFormScreen(
     onVoltar: () -> Unit,
     onMovimentar: () -> Unit,
     onHistorico: () -> Unit,
-    onHistoricoCusto: () -> Unit,
     onAbrirVariacao: (String) -> Unit,
     onAdicionarVariacao: () -> Unit,
     onConfirmarArquivarChange: (Boolean) -> Unit,
@@ -89,7 +83,6 @@ fun ProdutoFormScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(avisos) },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             BarraTopo(
@@ -124,26 +117,10 @@ fun ProdutoFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 24.dp),
             ) {
-                CampoComRotulo(
-                    rotulo = stringResource(R.string.produto_nome),
-                    valor = estado.nome,
-                    onValorChange = { onCampoChange(CampoForm.NOME, it) },
-                    isError = estado.erroNome != null,
-                    mensagemErro = mensagemDe(estado.erroNome),
-                    onPerdeuFoco = { onCampoPerdeuFoco(CampoForm.NOME) },
-                )
-                estado.erroFoto?.let {
-                    Text(
-                        stringResource(it),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    )
-                }
                 Cadastro(estado, onCamposChange, onNovaCategoriaChange)
                 if (estado.paiId != null || estado.original?.produtoPaiId != null) {
                     CamposDeAtributos(estado.campos, estado.podeEditar, onCamposChange)
                 }
-                SecaoFornecedores(estado, onCamposChange)
                 // O produto pai não tem quantidade própria.
                 if (!estado.ehPai) Quantidade(estado, onCamposChange, onMovimentar)
                 SecaoVariacoes(estado, onAbrirVariacao, onAdicionarVariacao)
@@ -153,17 +130,13 @@ fun ProdutoFormScreen(
                         Text(stringResource(R.string.produto_historico))
                     }
                 }
-                if (estado.original != null && estado.papel.podeVerCusto()) {
-                    TextButton(onClick = onHistoricoCusto) { Text(stringResource(R.string.custo_titulo)) }
-                }
                 if (estado.podeEditar) {
+                    if (estado.fotoNova != null) Text(stringResource(R.string.foto_escolhida))
                     BotoesDeFoto(onFotoEscolhida)
                 }
-                if (estado.editando) {
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedButton(
-                        onClick = onPedirExclusao,
-                        enabled = !estado.salvando,
+                if (estado.podeEditar) {
+                    Button(
+                        onClick = onSalvar,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(16.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),

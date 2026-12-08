@@ -1,0 +1,7 @@
+# Saída 72 — MainActivity.kt
+
+- Prompt correspondente: Prompt 72
+- Membro: Heitor
+- ID do plano: F1-10
+
+Troquei a leitura no MainActivity e no Perfil e removi o TemaPreferences.

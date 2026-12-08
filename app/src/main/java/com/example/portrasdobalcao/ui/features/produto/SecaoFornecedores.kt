@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.produto
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
@@ -31,6 +32,7 @@ fun SecaoFornecedores(estado: ProdutoFormUiState, onChange: (CamposProduto) -> U
                     val novos = if (ligar) marcados + fornecedor.id else marcados - fornecedor.id
                     onChange(estado.campos.copy(fornecedorIds = novos))
                 }
+                .heightIn(min = 48.dp)
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

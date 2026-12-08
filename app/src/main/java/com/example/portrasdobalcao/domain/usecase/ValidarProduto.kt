@@ -59,13 +59,6 @@ fun validarProduto(cadastro: CadastroProduto, ativos: List<Produto>): Map<CampoP
     return erros
 }
 
-// Diz se o SKU ou o código de barras do produto já está em outro produto ativo.
-// Usada ao mostrar de novo um produto oculto, que não passa pelo formulário.
-fun repeteSkuOuCodigo(produto: Produto, ativos: List<Produto>): Boolean {
-    val outros = ativos.filter { it.id != produto.id }
-    return repetido(produto.sku, outros.map { it.sku }) || repetido(produto.codigoBarras, outros.map { it.codigoBarras })
-}
-
 // Obrigatório e inteiro, 0 ou maior.
 private fun erroDeInteiro(texto: String): Int? {
     if (texto.isBlank()) return R.string.comum_campo_vazio

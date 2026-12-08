@@ -1,0 +1,7 @@
+# Saída 198 — README.md
+
+- Prompt correspondente: Prompt 198
+- Membro: Heitor
+- ID do plano: R4-2 (proposto)
+
+Troquei as menções a inglês e espanhol por português do Brasil no README, no AGENTS.md (que agora proíbe criar values-en e values-es), no PRD (RF18, RNF05 e o teste T7) e na descrição da loja, que anunciava três idiomas. No plano v2 acrescentei uma nota no começo da F10 dizendo que os passos 4 a 6 e os IDs F10-4 e F10-5 não valem mais, em vez de apagar o plano original. No README e no AGENTS, o Storage passou a opcional, com a foto só no aparelho sem o Blaze, como na decisão D3. Tirei também idiomas da responsabilidade da Mariah no README. Não mexi em código.

@@ -2,7 +2,6 @@ package com.example.portrasdobalcao.ui.features.analise
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -109,7 +108,7 @@ fun RotaParados(container: AppContainer, onVoltar: () -> Unit) {
     val dias by vm.dias.collectAsStateWithLifecycle()
     AnaliseScreen(
         titulo = stringResource(R.string.parados_titulo),
-        explicacao = pluralStringResource(R.plurals.parados_explicacao, dias, dias),
+        explicacao = stringResource(R.string.parados_explicacao, dias),
         estado = estado.emLinhas {
             LinhaAnalise(
                 id = it.id,

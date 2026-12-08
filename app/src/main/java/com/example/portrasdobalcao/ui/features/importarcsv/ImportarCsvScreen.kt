@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +24,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
+import com.example.portrasdobalcao.ui.components.BotaoSecundario
 import com.example.portrasdobalcao.domain.model.LeituraCsv
 import com.example.portrasdobalcao.domain.model.MotivoErro
 import com.example.portrasdobalcao.domain.model.ProblemaArquivo
@@ -51,6 +51,7 @@ private val MotivoErro.rotulo: Int
         MotivoErro.QUANTIDADE_INVALIDA -> R.string.csv_erro_quantidade
         MotivoErro.MINIMO_INVALIDO -> R.string.csv_erro_minimo
         MotivoErro.CODIGO_REPETIDO -> R.string.csv_erro_codigo
+        MotivoErro.SKU_REPETIDO -> R.string.csv_erro_sku
     }
 
 @get:StringRes
@@ -96,18 +97,15 @@ fun ImportarCsvScreen(
         ) {
             item { Text(stringResource(R.string.csv_explicacao)) }
             item {
-                OutlinedButton(onClick = onBaixarModelo, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.csv_baixar_modelo))
-                }
+                BotaoSecundario(stringResource(R.string.csv_baixar_modelo), onBaixarModelo, Modifier.fillMaxWidth())
             }
             item {
-                Button(
+                BotaoPrimario(
+                    texto = stringResource(R.string.csv_escolher),
                     onClick = { seletor.launch(TIPOS_CSV) },
                     enabled = !estado.lendo,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.csv_escolher))
-                }
+                )
             }
             if (estado.lendo || estado.gravando) item { CircularProgressIndicator() }
             estado.resumo?.let {
@@ -149,13 +147,12 @@ fun ImportarCsvScreen(
                             )
                         }
                         item {
-                            Button(
+                            BotaoPrimario(
+                                texto = stringResource(R.string.csv_importar),
                                 onClick = onImportar,
                                 enabled = !estado.gravando,
                                 modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(stringResource(R.string.csv_importar))
-                            }
+                            )
                         }
                     }
                     items(leitura.erros, key = { it.linha }) { erro ->

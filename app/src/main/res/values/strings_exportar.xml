@@ -15,7 +15,7 @@
     <string name="csv_explicacao">Preencha o modelo e escolha o arquivo. Nada é gravado antes de você conferir a prévia.</string>
     <string name="csv_baixar_modelo">Baixar modelo</string>
     <string name="csv_escolher">Escolher arquivo</string>
-    <string name="csv_previa">%1$s, %2$s</string>
+    <string name="csv_previa">%1$d linhas válidas, %2$d com erro</string>
     <string name="csv_linha_erro">Linha %1$d: %2$s</string>
     <string name="csv_erro_nome">nome vazio</string>
     <string name="csv_erro_custo">custo inválido</string>
@@ -24,15 +24,16 @@
     <string name="csv_erro_quantidade">quantidade inválida</string>
     <string name="csv_erro_minimo">mínimo inválido</string>
     <string name="csv_erro_codigo">código de barras repetido no arquivo</string>
-    <string name="csv_arquivo_ilegivel">Não foi possível ler o arquivo, ou ele é grande demais.</string>
-    <string name="csv_arquivo_utf8">O arquivo precisa estar em UTF-8. Na planilha, salve como “CSV UTF-8”.</string>
+    <string name="csv_erro_sku">SKU repetido no arquivo</string>
+    <string name="csv_arquivo_ilegivel">Não foi possível ler a planilha, ou ela é grande demais.</string>
+    <string name="csv_arquivo_utf8">Salve a planilha como “CSV UTF-8” e tente de novo.</string>
     <string name="csv_arquivo_colunas">O cabeçalho precisa ter as colunas “nome” e “custo”.</string>
     <string name="csv_arquivo_grande">O arquivo passa de 2000 linhas.</string>
     <string name="csv_arquivo_vazio">O arquivo não tem produtos.</string>
     <string name="csv_modo_novos">Só criar novos</string>
     <string name="csv_modo_atualizar">Criar novos e atualizar existentes</string>
     <string name="csv_importar">Importar</string>
-    <string name="csv_concluido">Importação enviada: %1$s, %2$s.</string>
+    <string name="csv_concluido">Importação enviada: %1$d produtos criados, %2$d atualizados.</string>
     <string name="csv_falhou">Não foi possível importar.</string>
 
     <!-- PDF -->
@@ -51,25 +52,4 @@
     <string name="pdf_sku">SKU</string>
     <string name="pdf_fornecedor">Fornecedor: %1$s</string>
     <string name="pdf_subtotal">Subtotal</string>
-
-    <!-- Compartilhar como texto -->
-    <string name="compartilhar_pedido">Pedido de compra: %1$s</string>
-    <string name="compartilhar_item">- %1$s: %2$s</string>
-    <string name="compartilhar_convite">Meu convite para a loja no app Por Trás do Balcão: %1$s</string>
-    <plurals name="csv_linhas_validas">
-        <item quantity="one">%1$d linha válida</item>
-        <item quantity="other">%1$d linhas válidas</item>
-    </plurals>
-    <plurals name="csv_linhas_com_erro">
-        <item quantity="one">%1$d linha com erro</item>
-        <item quantity="other">%1$d linhas com erro</item>
-    </plurals>
-    <plurals name="csv_criados">
-        <item quantity="one">%1$d produto criado</item>
-        <item quantity="other">%1$d produtos criados</item>
-    </plurals>
-    <plurals name="csv_atualizados">
-        <item quantity="one">%1$d produto atualizado</item>
-        <item quantity="other">%1$d produtos atualizados</item>
-    </plurals>
 </resources>

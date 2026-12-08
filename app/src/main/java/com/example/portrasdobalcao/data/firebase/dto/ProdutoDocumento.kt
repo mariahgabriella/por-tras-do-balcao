@@ -37,6 +37,8 @@ fun DocumentSnapshot.paraProduto(): Produto? {
         // Sem a estimativa, uma alteração feita offline viria sem data.
         atualizadoEm = getTimestamp("atualizadoEm", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             ?.toDate()?.time ?: 0,
+        criadoEm = getTimestamp("criadoEm", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            ?.toDate()?.time ?: 0,
     )
 }
 
@@ -57,6 +59,29 @@ fun Produto.camposDeCadastro(autor: Autor): Map<String, Any?> = mapOf(
     "atualizadoEm" to FieldValue.serverTimestamp(),
     "atualizadoPor" to autor.uid,
 )
+
+// Só os campos do cadastro que mudaram em relação ao que a tela abriu.
+// Por que: gravar tudo faria quem salva por último desfazer a mudança de outra pessoa em outro campo.
+fun Produto.camposAlterados(original: Produto, autor: Autor): Map<String, Any?> {
+    val alterados = mutableMapOf<String, Any?>()
+    if (nome != original.nome) {
+        alterados["nome"] = nome
+        alterados["nomeBusca"] = normalizar(nome)
+    }
+    if (sku != original.sku) alterados["sku"] = sku
+    if (codigoBarras != original.codigoBarras) alterados["codigoBarras"] = codigoBarras
+    if (categoriaId != original.categoriaId) alterados["categoriaId"] = categoriaId
+    if (unidade != original.unidade) alterados["unidade"] = unidade.name
+    if (precoCustoCentavos != original.precoCustoCentavos) alterados["precoCustoCentavos"] = precoCustoCentavos
+    if (precoVendaCentavos != original.precoVendaCentavos) alterados["precoVendaCentavos"] = precoVendaCentavos
+    if (quantidadeMinima != original.quantidadeMinima) alterados["quantidadeMinima"] = quantidadeMinima
+    if (produtoPaiId != original.produtoPaiId) alterados["produtoPaiId"] = produtoPaiId
+    if (atributos != original.atributos) alterados["atributos"] = atributos
+    if (fornecedorIds != original.fornecedorIds) alterados["fornecedorIds"] = fornecedorIds
+    alterados["atualizadoEm"] = FieldValue.serverTimestamp()
+    alterados["atualizadoPor"] = autor.uid
+    return alterados
+}
 
 // Documento completo de um produto novo, que nasce sem estoque.
 fun Produto.documentoNovo(autor: Autor): Map<String, Any?> = camposDeCadastro(autor) + mapOf(

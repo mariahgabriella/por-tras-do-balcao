@@ -1,0 +1,3 @@
+# Prompt 202 — data/firebase/EnvioLote.kt
+
+Quando o servidor recusar uma venda feita offline, avisa com um texto claro, em vez do erro genérico. Aproveita para tirar o !! do movimento e corrigir o comentário do limite de escritas no recebimento.

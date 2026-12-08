@@ -66,7 +66,8 @@ class FirestorePedidoCompraRepository(
         firestore.batch().update(pedidos(lojaId).document(id), "status", status.name).enviar(erros)
     }
 
-    // No máximo 3 escritas por item mais 1 do pedido: 301, abaixo de 500.
+    // No máximo 4 escritas por item (movimento, saldo, custo e histórico de custo) mais 1 do pedido:
+    // com 100 itens são 401, abaixo de 500.
     override fun receber(
         lojaId: String,
         autor: Autor,

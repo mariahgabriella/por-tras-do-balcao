@@ -1,0 +1,7 @@
+# Saída 199 — ui/features/produto/ProdutoFormViewModel.kt
+
+- Prompt correspondente: Prompt 199
+- Membro: Heitor
+- ID do plano: Q1-1 (proposto)
+
+Troquei a validação do custo de "maior que zero" para "não negativo" e atualizei a mensagem. Criei `camposAlterados` no mapeamento do produto: ela compara o produto salvo com o original que a tela abriu e devolve só os campos diferentes, mais a data e o autor. O repositório usa essa função na edição; o formulário passa o original. Sem o original, o repositório ainda grava o cadastro inteiro. Não mexi no que o produto novo grava.

@@ -25,8 +25,6 @@ data class PedidoMovimento(
     // Só na transferência.
     val localDestinoId: String? = null,
     val inventarioId: String? = null,
-    // Preenchido no recebimento de uma compra.
-    val pedidoId: String? = null,
 )
 
 /*
@@ -65,8 +63,8 @@ class AplicarMovimento(private val repositorio: MovimentoRepository) {
 
         // A transferência tira de um local e põe no outro: o total não muda.
         val transferencia = pedido.tipo == TipoMovimento.TRANSFERENCIA && destino != null
-        val deltas = if (transferencia) {
-            mapOf(pedido.localId to delta, destino!! to -delta)
+        val deltas = if (destino != null && pedido.tipo == TipoMovimento.TRANSFERENCIA) {
+            mapOf(pedido.localId to delta, destino to -delta)
         } else {
             mapOf(pedido.localId to delta)
         }
@@ -84,7 +82,6 @@ class AplicarMovimento(private val repositorio: MovimentoRepository) {
                 lote = pedido.lote,
                 validade = pedido.validade,
                 inventarioId = pedido.inventarioId,
-                pedidoId = pedido.pedidoId,
             )
         )
     }

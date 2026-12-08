@@ -30,12 +30,6 @@
     <string name="equipe_validade">Vale por 48 horas e serve para uma pessoa só.</string>
     <string name="equipe_copiar">Copiar</string>
     <string name="equipe_apagar_convite">Apagar convite</string>
-    <string name="equipe_papel_mudado">%1$s agora é %2$s.</string>
-    <string name="equipe_apagar_titulo">Apagar o convite?</string>
-    <string name="equipe_apagar_texto">O código deixa de valer e ninguém mais entra com ele.</string>
-    <string name="equipe_dono">Tornar dono</string>
-    <string name="equipe_dono_titulo">Tornar esta pessoa dona?</string>
-    <string name="equipe_dono_texto">%1$s passa a ter os mesmos poderes que você, inclusive remover membros. Só outro dono pode desfazer isso.</string>
     <string name="equipe_remover">Remover</string>
     <string name="equipe_remover_titulo">Remover membro?</string>
     <string name="equipe_remover_texto">%1$s perde o acesso a esta loja.</string>

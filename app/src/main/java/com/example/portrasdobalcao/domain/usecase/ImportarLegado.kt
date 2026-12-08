@@ -57,6 +57,7 @@ class ImportarLegado(
         novos.map { converter(it, todas[normalizar(it.categoria)].orEmpty()) }
             .chunked(PRODUTOS_POR_LOTE)
             .forEach { destino.gravarProdutos(lojaId, autor, it) }
+        legado.marcarImportacaoConcluida()
         return Resultado.Sucesso(novos.size)
     }
 

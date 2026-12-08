@@ -1,0 +1,7 @@
+# Saída 195 — ui/features/login/LoginScreen.kt
+
+- Prompt correspondente: Prompt 195
+- Membro: Heitor
+- ID do plano: R3-13 (proposto)
+
+No Login, entrou uma frase sob o nome do app e o botão virou o BotaoPrimario; o erro do Google tem texto próprio. Em Sem loja, cada campo vazio mostra o aviso no próprio campo (nome, categoria, código do convite), o erro geral ficou só para falha de envio, e Criar e Sair usam os componentes do sistema. No Bloqueio, uma falha real da biometria (não o cancelamento) mostra uma mensagem pedindo para tentar de novo ou sair. Na planilha, os três botões usam os componentes do sistema; os textos Trazer produtos de uma planilha e Salvar como CSV UTF-8 já estavam assim desde o R2. No diálogo dos dados antigos, o OK final virou Fechar e, depois de falha, o botão diz Tentar de novo.

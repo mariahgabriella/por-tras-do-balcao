@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.login
 
-import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,13 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.ui.components.CampoComRotulo
+import com.example.portrasdobalcao.ui.components.BotaoPrimario
 import com.example.portrasdobalcao.ui.components.LogoApp
 import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 
@@ -58,22 +53,39 @@ fun LoginScreen(
     onTentarDeNovo: () -> Unit,
     onLoginConcluido: () -> Unit,
 ) {
-    val concluido by rememberUpdatedState(onLoginConcluido)
-    LaunchedEffect(estado.loginConcluido) {
-        if (estado.loginConcluido) concluido()
-    }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .imePadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        when (estado.modo) {
-            ModoLogin.CARREGANDO -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .larguraDeFormulario()
+                .verticalScroll(rememberScrollState())
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            LogoApp(tamanho = 96.dp)
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+            // Uma frase diz o que o app faz antes de pedir a conta.
+            Text(
+                stringResource(R.string.login_frase),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(32.dp))
+            if (estado.entrando) {
                 CircularProgressIndicator()
+            } else {
+                BotaoPrimario(stringResource(R.string.login_entrar_google), onEntrar, Modifier.fillMaxWidth())
             }
 
             ModoLogin.ERRO -> Column(

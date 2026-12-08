@@ -1,0 +1,3 @@
+# Prompt 88 — data/legado/AppDatabase.kt
+
+Tira o fallbackToDestructiveMigration.

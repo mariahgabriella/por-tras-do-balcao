@@ -1,0 +1,3 @@
+# Prompt 199 — ui/features/produto/ProdutoFormViewModel.kt
+
+Deixa o cadastro aceitar custo zero, para brinde e amostra, e faz a edição gravar só os campos que mudaram, para duas pessoas não desfazerem o trabalho uma da outra.

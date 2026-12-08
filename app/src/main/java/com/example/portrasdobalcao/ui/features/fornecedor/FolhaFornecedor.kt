@@ -1,5 +1,7 @@
 package com.example.portrasdobalcao.ui.features.fornecedor
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -59,6 +61,7 @@ fun FolhaFornecedor(
         ) {
             Text(
                 stringResource(if (dados.id.isEmpty()) R.string.fornecedor_novo else R.string.fornecedor_editar),
+                Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
             Campo(R.string.fornecedor_nome, dados.nome, edicao.erros[CampoFornecedor.NOME]) {

@@ -1,0 +1,7 @@
+# Saída 202 — data/firebase/EnvioLote.kt
+
+- Prompt correspondente: Prompt 202
+- Membro: Heitor
+- ID do plano: Q1-4 (proposto)
+
+`enviar` ganhou um parâmetro opcional com o texto do erro; a venda passa `venda_recusada` ("O servidor não aceitou a última venda. Confira o estoque e registre de novo."). As outras escritas seguem com a mensagem do mapeador. No `AplicarMovimento` troquei o `destino!!` por uma checagem de nulo na própria condição. No recebimento de pedido, o comentário dizia 3 escritas por item e 301 no total; o certo é 4 por item e 401 com 100 itens, ainda abaixo de 500.

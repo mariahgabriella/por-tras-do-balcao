@@ -20,7 +20,7 @@ O Por Trás do Balcão ajuda a loja pequena a saber o que tem, o que está acaba
 • Aviso de estoque baixo, widget e atalhos
 • Exportação em CSV e PDF
 • Bloqueio por biometria
-• Português, inglês e espanhol
+• Em português do Brasil, para celular e tablet
 
 Entre com a sua conta Google. O dia a dia funciona sem internet e sincroniza quando a conexão volta.
 

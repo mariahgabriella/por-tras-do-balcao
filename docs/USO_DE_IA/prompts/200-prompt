@@ -1,0 +1,3 @@
+# Prompt 200 — data/arquivos/CsvImportador.kt
+
+Corrige a importação de CSV: SKU repetido dentro do arquivo precisa ser recusado, o cabeçalho não pode depender da primeira linha, e o produto novo com quantidade não pode ser gravado com um set e um update no mesmo documento do mesmo lote.

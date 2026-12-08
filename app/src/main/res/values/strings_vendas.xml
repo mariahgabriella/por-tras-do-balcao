@@ -12,6 +12,12 @@
     <string name="venda_item_oculto">Produto oculto. Remova do carrinho para continuar.</string>
     <string name="venda_erro_oculto">Há um produto oculto no carrinho. Remova para finalizar.</string>
     <string name="venda_erro_sem_preco">Produto sem preço de venda. Peça a um gerente.</string>
+    <string name="venda_mais_vendidos">Mais vendidos</string>
+    <string name="venda_adicionar">Adicionar %1$s ao carrinho</string>
+    <string name="venda_tirar_item">Tirar %1$s do carrinho</string>
+    <string name="venda_adicione_um">Adicione um produto para vender.</string>
+    <string name="venda_confirmar_titulo">Finalizar a venda?</string>
+    <string name="venda_confirmar_texto">%1$d itens, total %2$s. A venda não pode ser desfeita depois.</string>
     <string name="venda_finalizar">Finalizar venda</string>
     <string name="venda_concluida">Venda registrada</string>
     <string name="venda_erro_preco">Informe o preço de todos os itens.</string>
@@ -19,5 +25,6 @@
     <!-- Histórico de vendas -->
     <string name="vendas_titulo">Vendas feitas</string>
     <string name="vendas_vazio">Nenhuma venda registrada.</string>
-    <string name="vendas_custo">Custo: %1$s</string>
+    <string name="vendas_custo_lucro">Custo: %1$s · Lucro: %2$s</string>
+    <string name="venda_recusada">O servidor não aceitou a última venda. Confira o estoque e registre de novo.</string>
 </resources>

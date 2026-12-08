@@ -2,11 +2,11 @@
 <resources>
     <!-- Comuns -->
     <string name="comum_voltar">Voltar</string>
-    <string name="comum_mais">Mais</string>
     <string name="comum_cancelar">Cancelar</string>
     <string name="comum_salvar">Salvar</string>
     <string name="comum_excluir">Excluir</string>
     <string name="comum_ok">OK</string>
+    <string name="comum_fechar">Fechar</string>
     <string name="comum_tentar_de_novo">Tentar de novo</string>
     <string name="comum_estoque_baixo">Estoque baixo</string>
     <string name="comum_unidade_abrev">unid.</string>
@@ -17,15 +17,11 @@
     <string name="comum_erro_sem_permissao">Você não tem permissão para fazer isso.</string>
     <string name="comum_erro_nao_encontrado">Registro não encontrado.</string>
     <string name="comum_erro_sincronizar">Não foi possível sincronizar. Tente novamente.</string>
-    <string name="comum_erro_excluir">Não foi possível excluir. Tente novamente.</string>
-    <string name="comum_erro_senha_curta">A senha precisa ter no mínimo 4 caracteres.</string>
-    <string name="comum_erro_loja_duplicada">Já existe uma loja com esse nome.</string>
+    <string name="comum_conecte_internet">Conecte-se à internet.</string>
 
     <!-- Barra inferior -->
     <string name="nav_produtos">Produtos</string>
     <string name="nav_estoque">Estoque</string>
     <string name="nav_relatorio">Relatório</string>
     <string name="nav_perfil">Perfil</string>
-    <string name="comum_limpar">Limpar</string>
-    <string name="comum_confirmar">Confirmar</string>
 </resources>

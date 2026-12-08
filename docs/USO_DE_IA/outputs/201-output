@@ -1,0 +1,7 @@
+# Saída 201 — firestore.rules
+
+- Prompt correspondente: Prompt 201
+- Membro: Heitor
+- ID do plano: Q1-3 (proposto)
+
+O lote de entrada por convite agora também apaga o convite. Para as regras permitirem, a regra de `delete` do convite aceita, além do dono, quem acabou de virar membro com aquele código: ela usa `existsAfter` e `getAfter` no documento de membro e compara o campo `convite` com o código. A regra de criação de membro continua lendo o convite como estava antes do lote. Atualizei o texto da tela Equipe e o RF08 do PRD para dizer que o convite é de uso único.

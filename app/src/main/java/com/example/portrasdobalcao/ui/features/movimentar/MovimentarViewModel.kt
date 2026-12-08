@@ -15,6 +15,7 @@ import com.example.portrasdobalcao.domain.model.Papel
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.domain.model.TipoMovimento
 import com.example.portrasdobalcao.domain.podeAjustarEstoque
+import com.example.portrasdobalcao.domain.podeGerirCatalogo
 import com.example.portrasdobalcao.domain.podeVerCusto
 import com.example.portrasdobalcao.domain.repository.LocalRepository
 import com.example.portrasdobalcao.domain.repository.ProdutoRepository
@@ -42,6 +43,8 @@ data class CamposMovimento(
     val lote: String = "",
     val validade: Long? = null,
     val custo: String = "",
+    // Texto do alerta de estoque mínimo; começa com o valor salvo.
+    val minima: String? = null,
 )
 
 data class MovimentarUiState(
@@ -91,7 +94,7 @@ class MovimentarViewModel(
     }
 
     fun onCamposChange(campos: CamposMovimento) {
-        if (!campos.quantidade.all { it.isDigit() }) return
+        if (!campos.quantidade.all { it.isDigit() } || campos.minima?.all { it.isDigit() } == false) return
         _estado.update { it.copy(campos = campos, erro = null) }
     }
 
@@ -131,6 +134,18 @@ class MovimentarViewModel(
                 is Resultado.Falha -> _estado.update { it.copy(erro = resultado.erro.mensagemRes()) }
             }
         }
+    }
+
+    // Salva o alerta sem mexer no estoque.
+    fun salvarMinima() {
+        val loja = lojaAtual() ?: return
+        if (!loja.papel.podeGerirCatalogo()) return
+        val s = _estado.value
+        val produto = s.produto ?: return
+        val minima = s.campos.minima?.toIntOrNull() ?: return
+        produtos.definirQuantidadeMinima(loja.lojaId, produto.id, minima)
+        _estado.update { it.copy(mensagem = R.string.alerta_estoque_configurado) }
+        fechar()
     }
 
     fun mensagemConsumida() {

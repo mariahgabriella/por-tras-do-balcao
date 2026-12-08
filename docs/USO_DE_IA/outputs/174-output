@@ -1,0 +1,7 @@
+# Saída 174 — util/Dinheiro.kt e ui/components/CampoDinheiro.kt
+
+- Prompt correspondente: Prompt 174
+- Membro: Heitor
+- ID do plano: R1-4 (proposto)
+
+Mudei o parseCentavos para aceitar ponto de milhar quando todos os grupos depois do primeiro têm três dígitos. Criei o CampoDinheiro, que recebe só números, mostra R$ 12,50 e guarda o texto 12,50 como os ViewModels já esperam. Conferi os casos numa cópia da regra em Python; não escrevi teste no projeto.

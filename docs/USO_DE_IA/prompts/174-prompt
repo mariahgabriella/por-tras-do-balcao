@@ -1,0 +1,3 @@
+# Prompt 174 — util/Dinheiro.kt e ui/components/CampoDinheiro.kt
+
+Corrige a leitura de preços como 1.000 e cria o campo de dinheiro com máscara de R$ e teclado numérico.

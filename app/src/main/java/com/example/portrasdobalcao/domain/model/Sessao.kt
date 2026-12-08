@@ -15,6 +15,8 @@ data class UsuarioAuth(
 sealed interface EstadoSessao {
     data object Carregando : EstadoSessao
     data object Deslogado : EstadoSessao
+    // Não deu para ler a sessão (rede ou servidor). Diferente de SemLoja: a pessoa pode ter loja.
+    data class Erro(val uid: String) : EstadoSessao
     data class SemLoja(val uid: String) : EstadoSessao
     data class ComLoja(val uid: String, val lojaId: String, val papel: Papel) : EstadoSessao
 }

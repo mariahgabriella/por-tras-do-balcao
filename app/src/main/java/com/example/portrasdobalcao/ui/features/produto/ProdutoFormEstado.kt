@@ -1,8 +1,6 @@
 package com.example.portrasdobalcao.ui.features.produto
 
-import androidx.annotation.StringRes
 import com.example.portrasdobalcao.domain.model.Categoria
-import com.example.portrasdobalcao.domain.model.Fornecedor
 import com.example.portrasdobalcao.domain.model.Papel
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.domain.model.Unidade
@@ -26,9 +24,6 @@ data class CamposProduto(
     val venda: String = "",
     val minima: String = "",
     val quantidadeInicial: String = "",
-    val fornecedorIds: List<String> = emptyList(),
-    // Pares atributo e valor, usados só nas variações.
-    val atributos: List<Pair<String, String>> = emptyList(),
 )
 
 data class ProdutoFormUiState(
@@ -41,14 +36,7 @@ data class ProdutoFormUiState(
     val original: Produto? = null,
     // Endereço da foto escolhida e ainda não salva.
     val fotoNova: String? = null,
-    // Aviso quando a foto escolhida não pôde ser guardada no aparelho.
-    @StringRes val erroFoto: Int? = null,
-    // Foto salva no aparelho que ainda não subiu.
-    val fotoPendente: String? = null,
     val categorias: List<Categoria> = emptyList(),
-    val fornecedores: List<Fornecedor> = emptyList(),
-    // Produto que agrupa este, quando é uma variação.
-    val paiId: String? = null,
     // Usados para conferir SKU e código repetidos.
     val ativos: List<Produto> = emptyList(),
     // Mensagem de cada campo com problema.
@@ -56,17 +44,8 @@ data class ProdutoFormUiState(
     // Texto da nova categoria; null quando o diálogo está fechado.
     val novaCategoria: String? = null,
     val confirmandoArquivar: Boolean = false,
-    val salvando: Boolean = false,
     val concluido: Boolean = false,
 ) {
     // Funcionário só consulta: o formulário vira a tela de detalhe.
     val podeEditar: Boolean get() = papel.podeGerirCatalogo()
-
-    val variacoes: List<Produto>
-        get() = ativos.filter { original != null && it.produtoPaiId == original.id }
-
-    val ehPai: Boolean get() = variacoes.isNotEmpty()
-
-    // A mais nova primeiro: escolhida agora, esperando envio ou já na nuvem.
-    val fotoMostrada: String? get() = fotoNova ?: fotoPendente ?: original?.fotoUrl
 }

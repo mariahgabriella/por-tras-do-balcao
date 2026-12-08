@@ -18,24 +18,16 @@
     <string name="local_com_saldo">Tem produtos em estoque</string>
 
     <!-- Aba Estoque -->
-    <string name="estoque_tirar_um">Tirar 1 unidade de %1$s</string>
-    <string name="estoque_por_um">Pôr 1 unidade em %1$s</string>
-    <string name="estoque_aviso_entrada">Entrou 1 unidade de %1$s</string>
-    <string name="estoque_aviso_saida">Saiu 1 unidade de %1$s</string>
     <string name="estoque_vazio">Cadastre um produto para controlar o estoque.</string>
     <string name="estoque_sem_resultado">Nenhum produto com estes filtros.</string>
     <string name="estoque_local">Local</string>
     <string name="estoque_todos_locais">Todos os locais (total)</string>
-    <string name="estoque_so_baixo">Só os que estão acabando</string>
-    <string name="estoque_codigo_lido">Código %1$s</string>
-    <string name="estoque_total_da_loja">total %1$d</string>
-    <string name="estoque_minimo">Avisar quando restar %1$d</string>
+    <string name="estoque_so_baixo">Só estoque baixo</string>
+    <string name="estoque_codigo_lido">Código %1$s ✕</string>
+    <string name="estoque_minimo">Mínimo: %1$d</string>
 
     <!-- Movimentar -->
-    <string name="movimento_digite_quantidade">Digite a quantidade para confirmar.</string>
-    <string name="movimento_mais_opcoes">Mais opções</string>
-    <string name="movimento_menos_opcoes">Menos opções</string>
-    <string name="movimento_saldo">No estoque: %1$d %2$s</string>
+    <string name="movimento_saldo">Saldo total: %1$d %2$s</string>
     <string name="movimento_entrada">Entrada</string>
     <string name="movimento_saida">Saída</string>
     <string name="movimento_transferencia">Transf.</string>
@@ -49,4 +41,6 @@
     <string name="movimento_validade">Validade</string>
     <string name="movimento_custo">Custo unitário (opcional)</string>
     <string name="movimento_custo_invalido">Informe um custo válido ou deixe em branco.</string>
+    <string name="movimento_minima">Quantidade mínima</string>
+    <string name="movimento_salvar_minima">Salvar alerta</string>
 </resources>

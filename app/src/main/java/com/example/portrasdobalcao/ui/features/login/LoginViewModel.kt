@@ -49,51 +49,16 @@ class LoginViewModel(
     fun verificarUsuario() {
         _estado.update { it.copy(modo = ModoLogin.CARREGANDO) }
         viewModelScope.launch {
-            repo.buscarPrimeiro().fold(
-                onSuccess = { usuario ->
-                    usuarioId = usuario?.id
-                    _estado.update {
-                        it.copy(
-                            modo = if (usuario == null) ModoLogin.CRIAR_CONTA else ModoLogin.ENTRAR,
-                            nomeLojaExistente = usuario?.nomeLoja.orEmpty(),
-                        )
-                    }
-                },
-                onFailure = { _estado.update { it.copy(modo = ModoLogin.ERRO) } },
-            )
-        }
-    }
-
-    fun onNomeLojaChange(v: String) = _estado.update { it.copy(nomeLoja = v, nomeLojaVazio = false, erro = null) }
-    fun onNomeGestorChange(v: String) = _estado.update { it.copy(nomeGestor = v, nomeGestorVazio = false, erro = null) }
-    fun onCategoriaChange(v: String) = _estado.update { it.copy(categoria = v, categoriaVazia = false, erro = null) }
-    fun onSenhaChange(v: String) = _estado.update { it.copy(senha = v, senhaVazia = false, erro = null) }
-    fun onAlternarSenhaVisivel() = _estado.update { it.copy(senhaVisivel = !it.senhaVisivel) }
-
-    fun onEnviar() {
-        val s = _estado.value
-        if (s.carregando) return
-        when (s.modo) {
-            ModoLogin.CRIAR_CONTA -> criarConta(s)
-            ModoLogin.ENTRAR -> entrar(s)
-            else -> Unit
-        }
-    }
-
-    private fun criarConta(s: LoginUiState) {
-        val loja = s.nomeLoja.trim()
-        val gestor = s.nomeGestor.trim()
-        val categoria = s.categoria.trim()
-
-        if (loja.isEmpty() || gestor.isEmpty() || categoria.isEmpty() || s.senha.isEmpty()) {
-            _estado.update {
-                it.copy(
-                    nomeLojaVazio = loja.isEmpty(),
-                    nomeGestorVazio = gestor.isEmpty(),
-                    categoriaVazia = categoria.isEmpty(),
-                    senhaVazia = s.senha.isEmpty(),
-                    erro = ErroLogin.CAMPO_VAZIO,
-                )
+            val erro = when (val resultado = auth.entrar(activity)) {
+                is Resultado.Sucesso -> {
+                    auth.usuarioAtual?.let(sessao::salvarPerfil)
+                    null
+                }
+                is Resultado.Falha -> when (resultado.erro) {
+                    ErroApp.Cancelado -> null
+                    ErroApp.SemConexao -> R.string.comum_conecte_internet
+                    else -> R.string.login_erro_google
+                }
             }
             return
         }

@@ -26,7 +26,11 @@ data class SemLojaUiState(
     val categoria: String = "",
     val codigo: String = "",
     val enviando: Boolean = false,
+    // Falha ao enviar (rede, servidor); os erros de campo ficam nos campos.
     @StringRes val erro: Int? = null,
+    @StringRes val erroNome: Int? = null,
+    @StringRes val erroCategoria: Int? = null,
+    @StringRes val erroCodigo: Int? = null,
 )
 
 /*
@@ -55,14 +59,20 @@ class SemLojaViewModel(
         }
     }
 
-    fun onModoChange(modo: ModoSemLoja) = _estado.update { it.copy(modo = modo, erro = null) }
-    fun onNomeChange(v: String) = _estado.update { it.copy(nome = v, erro = null) }
-    fun onCategoriaChange(v: String) = _estado.update { it.copy(categoria = v, erro = null) }
+    // Quem entrou com a conta errada precisa poder sair; a navegação volta ao login pelo estado da sessão.
+    fun sair() {
+        viewModelScope.launch { auth.sair() }
+    }
+
+    fun onModoChange(modo: ModoSemLoja) =
+        _estado.update { it.copy(modo = modo, erro = null, erroNome = null, erroCategoria = null, erroCodigo = null) }
+    fun onNomeChange(v: String) = _estado.update { it.copy(nome = v, erro = null, erroNome = null) }
+    fun onCategoriaChange(v: String) = _estado.update { it.copy(categoria = v, erro = null, erroCategoria = null) }
 
     // O código só tem letras e números maiúsculos.
     fun onCodigoChange(v: String) {
         val limpo = v.uppercase().filter { it.isLetterOrDigit() }.take(TAMANHO_CONVITE)
-        _estado.update { it.copy(codigo = limpo, erro = null) }
+        _estado.update { it.copy(codigo = limpo, erro = null, erroCodigo = null) }
     }
 
     // Valida os campos e cria a loja. O nome do local padrão vem dos textos da tela.
@@ -71,8 +81,14 @@ class SemLojaViewModel(
         val usuario = auth.usuarioAtual ?: return
         val nome = s.nome.trim()
         val categoria = s.categoria.trim()
+        // Cada campo vazio recebe o seu próprio aviso.
         if (nome.isEmpty() || categoria.isEmpty()) {
-            _estado.update { it.copy(erro = R.string.comum_campo_vazio) }
+            _estado.update {
+                it.copy(
+                    erroNome = R.string.comum_campo_vazio.takeIf { nome.isEmpty() },
+                    erroCategoria = R.string.comum_campo_vazio.takeIf { categoria.isEmpty() },
+                )
+            }
             return
         }
         enviar { lojas.criar(usuario, nome, categoria, nomeLocalPadrao) }
@@ -83,7 +99,7 @@ class SemLojaViewModel(
         val codigo = _estado.value.codigo
         val usuario = auth.usuarioAtual ?: return
         if (codigo.length != TAMANHO_CONVITE) {
-            _estado.update { it.copy(erro = R.string.semloja_erro_convite) }
+            _estado.update { it.copy(erroCodigo = R.string.semloja_erro_convite) }
             return
         }
         enviar { equipe.entrarPorConvite(usuario, codigo) }

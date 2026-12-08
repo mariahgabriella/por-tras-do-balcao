@@ -8,9 +8,7 @@
     <string name="relatorio_por_categoria">Por categoria</string>
     <string name="relatorio_sem_categoria">Sem categoria</string>
     <string name="relatorio_linha_categoria">Investido %1$s · receita %2$s · lucro %3$s</string>
-    <string name="relatorio_ver_dias">Ver valores por dia</string>
-    <string name="relatorio_esconder_dias">Esconder valores por dia</string>
-    <string name="relatorio_grafico_receita">Vendas por dia</string>
+    <string name="relatorio_grafico_receita">Receita por dia</string>
     <string name="relatorio_grafico_categorias">Investido por categoria</string>
     <string name="relatorio_grafico_resumo">%1$s. Maior: %2$s, %3$s. Total: %4$s.</string>
 
@@ -24,8 +22,5 @@
     <string name="giro_explicacao">Quantidade vendida no período dividida pelo estoque médio (início mais fim, dividido por 2).</string>
     <string name="giro_detalhe">Vendido %1$d · estoque médio %2$s</string>
     <string name="parados_titulo">Produtos parados</string>
-    <plurals name="parados_explicacao">
-        <item quantity="one">Com saldo, cadastrados há mais de %1$d dia e sem saída nem venda nesse intervalo.</item>
-        <item quantity="other">Com saldo, cadastrados há mais de %1$d dias e sem saída nem venda nesse intervalo.</item>
-    </plurals>
+    <string name="parados_explicacao">Com saldo, cadastrados há mais de %1$d dias e sem saída nem venda nesse intervalo.</string>
 </resources>

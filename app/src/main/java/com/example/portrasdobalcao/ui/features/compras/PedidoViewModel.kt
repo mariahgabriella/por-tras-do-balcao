@@ -1,5 +1,12 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import com.example.portrasdobalcao.data.arquivos.PdfRelatorio
+import com.example.portrasdobalcao.data.firebase.LojaRepository
+import com.example.portrasdobalcao.domain.Resultado
+import com.example.portrasdobalcao.domain.model.ArquivoGerado
+import com.example.portrasdobalcao.domain.model.MIME_PDF
+import com.example.portrasdobalcao.domain.repository.ArquivoRepository
+import kotlinx.coroutines.flow.first
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,10 +49,6 @@ data class PedidoUiState(
     val linhas: List<LinhaPedido> = emptyList(),
     val produtos: List<Produto> = emptyList(),
     @StringRes val erro: Int? = null,
-    // A sessão ou a leitura falhou; a tela oferece "Tentar de novo".
-    val erroCarregar: Boolean = false,
-    // A leitura terminou e não há pedido com este código.
-    val naoEncontrado: Boolean = false,
     val arquivo: ArquivoGerado? = null,
 ) {
     // Só rascunho pode ser editado.
@@ -66,6 +69,9 @@ class PedidoViewModel(
     private val pedidos: PedidoCompraRepository,
     private val fornecedores: FornecedorRepository,
     private val produtos: ProdutoRepository,
+    private val lojas: LojaRepository,
+    private val pdf: PdfRelatorio,
+    private val arquivos: ArquivoRepository,
     // Um dos dois: pedido existente ou fornecedor de um novo.
     private var pedidoId: String?,
     private val fornecedorId: String?,
@@ -97,7 +103,6 @@ class PedidoViewModel(
                         val mudouStatus = pedido?.status != atual.pedido?.status
                         atual.copy(
                             pedido = pedido,
-                            naoEncontrado = pedido == null,
                             fornecedor = quem.firstOrNull { it.id == pedido?.fornecedorId }?.nome.orEmpty(),
                             linhas = if (primeira || mudouStatus) pedido.linhas() else atual.linhas,
                             produtos = semAgrupadores(itens).sortedBy { normalizar(it.nome) },
@@ -140,20 +145,44 @@ class PedidoViewModel(
         val s = _estado.value
         val pedido = s.pedido ?: return false
         if (!s.editavel) return false
-        val itens = s.linhas.mapNotNull { linha ->
-            val quantidade = linha.quantidade.toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
-            val custo = parseCentavos(linha.custo) ?: return@mapNotNull null
-            ItemPedido(linha.produtoId, linha.nome, quantidade, custo)
-        }
-        if (itens.isEmpty() || itens.size != s.linhas.size) {
-            _estado.update { it.copy(erro = R.string.pedido_erro_itens) }
-            return false
-        }
+        val itens = itensDigitados() ?: return false
         val salvo = pedido.copy(itens = itens)
         pedidoId = pedidos.salvar(loja.lojaId, salvo)
         _estado.update { it.copy(pedido = salvo.copy(id = pedidoId.orEmpty()), erro = null) }
         return true
     }
+
+    // Os itens da tela; nulo (com aviso) se não há itens ou algum está errado.
+    private fun itensDigitados(): List<ItemPedido>? {
+        val linhas = _estado.value.linhas
+        val itens = linhas.mapNotNull { linha ->
+            val quantidade = linha.quantidade.toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+            val custo = parseCentavos(linha.custo) ?: return@mapNotNull null
+            ItemPedido(linha.produtoId, linha.nome, quantidade, custo)
+        }
+        if (itens.isEmpty() || itens.size != linhas.size) {
+            _estado.update { it.copy(erro = R.string.pedido_erro_itens) }
+            return null
+        }
+        return itens
+    }
+
+    // Gera o PDF com o que está na tela, sem salvar o pedido.
+    fun gerarPdf() {
+        val loja = lojaAtual() ?: return
+        val pedido = _estado.value.pedido ?: return
+        val itens = itensDigitados() ?: return
+        viewModelScope.launch {
+            val nomeDaLoja = lojas.observar(loja.lojaId).first()?.nome.orEmpty()
+            val conteudo = pdf.pedido(nomeDaLoja, _estado.value.fornecedor, pedido.copy(itens = itens))
+            when (val gravado = arquivos.gravar("pedido_compra.pdf", MIME_PDF, conteudo)) {
+                is Resultado.Sucesso -> _estado.update { it.copy(arquivo = gravado.valor, erro = null) }
+                is Resultado.Falha -> _estado.update { it.copy(erro = R.string.arquivo_erro) }
+            }
+        }
+    }
+
+    fun fecharArquivo() = _estado.update { it.copy(arquivo = null) }
 
     // O app não envia nada: a pessoa marca depois de mandar o pedido por conta própria.
     fun marcarEnviado() {

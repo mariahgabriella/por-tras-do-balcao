@@ -57,7 +57,29 @@ class EquipeRepository(
         firestore.batch().delete(membros(lojaId).document(uid)).enviar(erros)
     }
 
-    // Cria um código que vale 48 horas e devolve o texto para o dono copiar.
+    // A própria pessoa sai da loja: apaga o seu documento de membro e limpa a loja atual dela. Funciona offline.
+    fun sairDaLoja(lojaId: String, uid: String) {
+        firestore.batch()
+            .delete(membros(lojaId).document(uid))
+            .update(firestore.collection("usuarios").document(uid), "lojaAtualId", FieldValue.delete())
+            .enviar(erros)
+    }
+
+    // Apaga o que o app guarda da pessoa: o documento de membro (se tiver loja) e o usuarios/{uid}.
+    // Usa await() de propósito: a conta só pode ser excluída depois que isso foi confirmado no servidor.
+    // As movimentações e vendas continuam, com o nome de quem as fez, porque o histórico é imutável.
+    suspend fun apagarDadosDoUsuario(uid: String, lojaId: String?): Resultado<Unit> = try {
+        val lote = firestore.batch()
+        lojaId?.let { lote.delete(membros(it).document(uid)) }
+        lote.delete(firestore.collection("usuarios").document(uid)).commit().await()
+        Resultado.Sucesso(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Resultado.Falha(MapeadorErro.de(e))
+    }
+
+    // Cria um código de uso único que vale 48 horas e devolve o texto para o dono copiar.
     fun gerarConvite(lojaId: String, papel: Papel, criadoPor: String): String {
         val codigo = buildString {
             repeat(TAMANHO_CONVITE) { append(ALFABETO_CONVITE[sorteio.nextInt(ALFABETO_CONVITE.length)]) }
@@ -77,7 +99,7 @@ class EquipeRepository(
         firestore.batch().delete(convite(codigo)).enviar(erros)
     }
 
-    // Entra em uma loja pelo código. Exige internet porque as regras leem o convite.
+    // Entra em uma loja pelo código e gasta o convite. Exige internet porque as regras leem o convite.
     suspend fun entrarPorConvite(usuario: UsuarioAuth, codigo: String): Resultado<Unit> = try {
         val doc = convite(codigo).get(Source.SERVER).await()
         val lojaId = doc.getString("lojaId")
@@ -100,6 +122,8 @@ class EquipeRepository(
                     mapOf("lojaAtualId" to lojaId),
                     SetOptions.merge(),
                 )
+                // Uso único: o código some junto com a entrada; as regras só deixam apagar se a entrada valer.
+                .delete(convite(codigo))
                 .commit()
                 .await()
             Resultado.Sucesso(Unit)

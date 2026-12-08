@@ -1,0 +1,3 @@
+# Prompt 201 — firestore.rules
+
+Faz o convite valer para uma pessoa só. Hoje o código fica valendo por 48 horas para qualquer um que o tenha, porque só o dono consegue apagá-lo.

@@ -8,11 +8,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 // Esquema escuro da marca: fundo ameixa, texto creme e destaques amarelos.
-internal val DarkColorScheme = darkColorScheme(
+private val DarkColorScheme = darkColorScheme(
     primary = BalcaoYellow,
     onPrimary = BalcaoPlum,
     primaryContainer = BalcaoDarkSurface,
@@ -31,21 +30,11 @@ internal val DarkColorScheme = darkColorScheme(
     onSurface = BalcaoCream,
     surfaceVariant = BalcaoDarkSurface,
     onSurfaceVariant = BalcaoDarkMutedText,
-    outline = BalcaoDarkBorder,
-    outlineVariant = BalcaoDarkOutline,
-    error = PerigoEscuro,
-    onError = Color(0xFF690005),
-    errorContainer = PerigoContainerEscuro,
-    onErrorContainer = SobrePerigoContainerEscuro,
-    surfaceContainerLowest = BalcaoPlum,
-    surfaceContainerLow = BalcaoPlum,
-    surfaceContainer = BalcaoDarkSurface,
-    surfaceContainerHigh = BalcaoDarkSurface,
-    surfaceContainerHighest = BalcaoDarkSurfaceHigh,
+    outlineVariant = BalcaoDarkOutline
 )
 
 // Esquema claro da marca: fundo creme, texto ameixa e destaques amarelos.
-internal val LightColorScheme = lightColorScheme(
+private val LightColorScheme = lightColorScheme(
     primary = BalcaoPlum,
     onPrimary = BalcaoCream,
     primaryContainer = BalcaoYellow,
@@ -64,17 +53,7 @@ internal val LightColorScheme = lightColorScheme(
     onSurface = BalcaoPlum,
     surfaceVariant = BalcaoLightSurface,
     onSurfaceVariant = BalcaoMutedText,
-    outline = BalcaoLightBorder,
-    outlineVariant = BalcaoLightOutline,
-    error = PerigoClaro,
-    onError = Color.White,
-    errorContainer = PerigoContainerClaro,
-    onErrorContainer = SobrePerigoContainerClaro,
-    surfaceContainerLowest = BalcaoCream,
-    surfaceContainerLow = BalcaoCream,
-    surfaceContainer = BalcaoLightSurface,
-    surfaceContainerHigh = BalcaoLightSurface,
-    surfaceContainerHighest = BalcaoLightSurfaceHigh,
+    outlineVariant = BalcaoLightOutline
 )
 
 // Tema do app. dynamicColor fica desligado por padrão para que as cores do papel de parede
@@ -95,11 +74,9 @@ fun PorTrasDoBalcaoTheme(
         else -> LightColorScheme
     }
 
-    ProvedorDeStatus(escuro = darkTheme) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = Typography,
-            content = content
-        )
-    }
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = Typography,
+        content = content
+    )
 }

@@ -1,0 +1,7 @@
+# Saída 166 — app/src/main/res/xml/backup_rules.xml
+
+- Prompt correspondente: Prompt 166
+- Membro: Heitor
+- ID do plano: F10-12
+
+Incluí o banco e o arquivo -wal. O -wal guarda as últimas gravações; o -shm é recriado. O plano citava só o .db.

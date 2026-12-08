@@ -1,14 +1,12 @@
 package com.example.portrasdobalcao.ui.features.principal
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,8 +17,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -50,21 +54,22 @@ import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.ui.UiState
-import com.example.portrasdobalcao.ui.mensagemRes
 import com.example.portrasdobalcao.ui.components.BarraTopo
-import com.example.portrasdobalcao.ui.components.BotaoEscanear
-import com.example.portrasdobalcao.ui.components.BotaoPrimario
-import com.example.portrasdobalcao.ui.components.EstadoTela
+import com.example.portrasdobalcao.ui.components.CartaoApp
+import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
+import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 
 @Composable
 fun PrincipalScreen(
     estado: PrincipalUiState,
     onBuscaChange: (String) -> Unit,
     onNovoProduto: () -> Unit,
-    onEditarProduto: (String) -> Unit,
-    onFiltrosChange: (Filtros) -> Unit,
-    onArquivar: (Produto) -> Unit,
-    onRestaurar: (String) -> Unit,
+    onEditarProduto: (Long) -> Unit,
+    onAbrirRelatorio: () -> Unit,
+    onSolicitarExclusao: (ProdutoItem) -> Unit,
+    onConfirmarExclusao: () -> Unit,
+    onCancelarExclusao: () -> Unit,
+    onDesfazerExclusao: (ProdutoItem) -> Unit,
     onSnackbarConsumida: () -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
@@ -72,12 +77,11 @@ fun PrincipalScreen(
     val contexto = LocalContext.current
 
     LaunchedEffect(estado.snackbar) {
-        when (val aviso = estado.snackbar ?: return@LaunchedEffect) {
-            SnackbarProduto.Salvo -> avisos.showSnackbar(contexto.getString(R.string.principal_salvo))
-            SnackbarProduto.NaoRestaurado -> avisos.showSnackbar(contexto.getString(R.string.principal_nao_restaurado))
-            is SnackbarProduto.Arquivado -> {
-                val resultado = avisos.showSnackbar(
-                    message = contexto.getString(R.string.principal_arquivado, aviso.nome),
+        val mensagem = estado.snackbar ?: return@LaunchedEffect
+        when (mensagem) {
+            is SnackbarProduto.Excluido -> {
+                val resultado = snackbarHostState.showSnackbar(
+                    message = contexto.getString(R.string.principal_excluido, mensagem.item.nome),
                     actionLabel = contexto.getString(R.string.principal_desfazer),
                     duration = SnackbarDuration.Long,
                 )
@@ -100,6 +104,14 @@ fun PrincipalScreen(
         topBar = {
             BarraTopo(
                 titulo = stringResource(R.string.principal_titulo),
+                acoes = {
+                    IconButton(onClick = onAbrirRelatorio) {
+                        Icon(
+                            Icons.Outlined.BarChart,
+                            contentDescription = stringResource(R.string.principal_relatorio),
+                        )
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -120,41 +132,37 @@ fun PrincipalScreen(
             onTentarDeNovo = onTentarDeNovo,
         ) { itens ->
             // Busca e filtros rolam com a lista, para sobrar espaço em paisagem.
-            // Uma coluna no celular; em telas largas, quantas couberem.
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(LARGURA_MINIMA_DO_CARTAO),
-                modifier = Modifier.padding(padding).fillMaxSize().imePadding(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            LazyColumn(
+                Modifier.padding(padding).fillMaxSize().imePadding(),
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item(key = "busca", span = { GridItemSpan(maxLineSpan) }) { CampoBusca(valor = estado.busca, onValorChange = onBuscaChange) }
-                item(key = "filtros", span = { GridItemSpan(maxLineSpan) }) {
+                item(key = "busca") { CampoBusca(valor = estado.busca, onValorChange = onBuscaChange) }
+                item(key = "filtros") {
                     FiltrosProdutos(estado.filtros, estado.categorias, estado.papel.podeVerCusto(), onFiltrosChange)
                 }
                 if (itens.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        val semFiltro = estado.busca.isBlank() && estado.filtros == Filtros()
-                        Column(
+                    item {
+                        Text(
+                            if (estado.busca.isBlank()) {
+                                stringResource(R.string.principal_filtro_vazio)
+                            } else {
+                                stringResource(R.string.principal_sem_resultado, estado.busca.trim())
+                            },
                             Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            Text(
-                                when {
-                                    estado.busca.isNotBlank() ->
-                                        stringResource(R.string.principal_sem_resultado, estado.busca.trim())
-                                    // Sem filtro nenhum, a lista vazia quer dizer que não há produto ativo.
-                                    semFiltro -> stringResource(R.string.principal_vazio)
-                                    else -> stringResource(R.string.principal_filtro_vazio)
-                                },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                            )
-                            if (semFiltro && estado.papel.podeGerirCatalogo()) {
-                                BotaoPrimario(stringResource(R.string.principal_cadastrar_primeiro), onNovoProduto)
-                            }
-                        }
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                } else if (estado.papel.podeGerirCatalogo()) {
+                    item {
+                        Text(
+                            stringResource(R.string.principal_dica),
+                            Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
                 items(itens, key = { it.produto.id }) { item ->
@@ -163,6 +171,7 @@ fun PrincipalScreen(
                         ItemProduto(
                             item = item,
                             podeGerir = podeGerir,
+                            verCusto = estado.papel.podeVerCusto(),
                             onClick = { onEditarProduto(item.produto.id) },
                             onArquivar = { onArquivar(item.produto) },
                             onRestaurar = { onRestaurar(item.produto.id) },
@@ -183,15 +192,11 @@ fun PrincipalScreen(
                                     ItemProduto(
                                         item = ItemProdutoUi(GrupoProduto(variacao), item.categoria),
                                         podeGerir = podeGerir,
-                                                    onClick = { onEditarProduto(variacao.id) },
+                                        verCusto = estado.papel.podeVerCusto(),
+                                        onClick = { onEditarProduto(variacao.id) },
                                         onArquivar = { onArquivar(variacao) },
                                         onRestaurar = { onRestaurar(variacao.id) },
                                     )
-                                }
-                                item {
-                                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                        DicaDeslizar()
-                                    }
                                 }
                             }
                         }

@@ -3,11 +3,11 @@ package com.example.portrasdobalcao.ui.features.importacao
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.portrasdobalcao.R
+import com.example.portrasdobalcao.ui.components.BotaoTexto
 
 /*
  * O que faz: mostra a pergunta, o andamento e o fim da importação.
@@ -43,16 +43,17 @@ fun DialogoImportacaoLegado(
         },
         confirmButton = {
             when (dialogo) {
-                is DialogoImportacao.Perguntar, DialogoImportacao.Falhou ->
-                    TextButton(onClick = onImportar) { Text(stringResource(R.string.importacao_importar)) }
-                is DialogoImportacao.Concluida ->
-                    TextButton(onClick = onFechar) { Text(stringResource(R.string.comum_ok)) }
+                is DialogoImportacao.Perguntar ->
+                    BotaoTexto(stringResource(R.string.importacao_importar), onImportar)
+                // Depois de uma falha, o botão diz o que ele faz.
+                DialogoImportacao.Falhou -> BotaoTexto(stringResource(R.string.comum_tentar_de_novo), onImportar)
+                is DialogoImportacao.Concluida -> BotaoTexto(stringResource(R.string.comum_fechar), onFechar)
                 else -> Unit
             }
         },
         dismissButton = {
             if (dialogo is DialogoImportacao.Perguntar || dialogo == DialogoImportacao.Falhou) {
-                TextButton(onClick = onFechar) { Text(stringResource(R.string.importacao_agora_nao)) }
+                BotaoTexto(stringResource(R.string.importacao_agora_nao), onFechar)
             }
         },
     )
