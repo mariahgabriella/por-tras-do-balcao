@@ -1,11 +1,14 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import com.example.portrasdobalcao.data.arquivos.PdfRelatorio
 import com.example.portrasdobalcao.data.firebase.LojaRepository
 import com.example.portrasdobalcao.domain.Resultado
 import com.example.portrasdobalcao.domain.model.ArquivoGerado
 import com.example.portrasdobalcao.domain.model.MIME_PDF
 import com.example.portrasdobalcao.domain.repository.ArquivoRepository
+import com.example.portrasdobalcao.ui.esperarLoja
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -49,7 +52,11 @@ data class PedidoUiState(
     val linhas: List<LinhaPedido> = emptyList(),
     val produtos: List<Produto> = emptyList(),
     @StringRes val erro: Int? = null,
+    // A sessão ou a leitura falhou; a tela oferece "Tentar de novo".
+    val erroCarregar: Boolean = false,
     val arquivo: ArquivoGerado? = null,
+    // A leitura terminou sem achar o pedido.
+    val naoEncontrado: Boolean = false,
 ) {
     // Só rascunho pode ser editado.
     val editavel: Boolean get() = pedido?.status == StatusPedido.RASCUNHO
@@ -81,19 +88,30 @@ class PedidoViewModel(
 
     private fun lojaAtual() = (sessao.estado.value as? EstadoSessao.ComLoja)?.takeIf { it.papel.podeGerirCatalogo() }
 
+    private var leitura: Job? = null
+
     init {
         carregar()
     }
 
+    fun tentarDeNovo() = carregar()
+
+    // Espera a sessão (até 10 s) e observa pedidos, fornecedores e produtos; sem loja ou sem permissão, mostra o erro.
     private fun carregar() {
-        val loja = lojaAtual() ?: return
-        viewModelScope.launch {
+        leitura?.cancel()
+        _estado.update { it.copy(erroCarregar = false) }
+        leitura = viewModelScope.launch {
+            val loja = sessao.esperarLoja()?.takeIf { it.papel.podeGerirCatalogo() }
+            if (loja == null) {
+                _estado.update { it.copy(erroCarregar = true) }
+                return@launch
+            }
             combine(
                 pedidos.observarTodos(loja.lojaId),
                 fornecedores.observarTodos(loja.lojaId),
                 produtos.observarAtivos(loja.lojaId),
             ) { todos, quem, itens -> Triple(todos, quem, itens) }
-                .catch { _estado.update { it.copy(erro = R.string.comum_erro_carregar) } }
+                .catch { _estado.update { it.copy(erroCarregar = true) } }
                 .collect { (todos, quem, itens) ->
                     _estado.update { atual ->
                         val salvo = todos.firstOrNull { it.id == pedidoId }
@@ -103,6 +121,7 @@ class PedidoViewModel(
                         val mudouStatus = pedido?.status != atual.pedido?.status
                         atual.copy(
                             pedido = pedido,
+                            naoEncontrado = pedido == null,
                             fornecedor = quem.firstOrNull { it.id == pedido?.fornecedorId }?.nome.orEmpty(),
                             linhas = if (primeira || mudouStatus) pedido.linhas() else atual.linhas,
                             produtos = semAgrupadores(itens).sortedBy { normalizar(it.nome) },

@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.venda
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.R
@@ -16,6 +17,8 @@ import com.example.portrasdobalcao.domain.model.ITENS_MAXIMOS_POR_VENDA
 import com.example.portrasdobalcao.domain.model.Produto
 import com.example.portrasdobalcao.domain.repository.LocalRepository
 import com.example.portrasdobalcao.domain.repository.ProdutoRepository
+import com.example.portrasdobalcao.domain.repository.VendaRepository
+import com.example.portrasdobalcao.domain.model.Venda
 import com.example.portrasdobalcao.domain.usecase.combinaCom
 import com.example.portrasdobalcao.domain.usecase.semAgrupadores
 import com.example.portrasdobalcao.util.centavosParaTexto
@@ -30,6 +33,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val RESULTADOS_MAXIMOS = 8
+private const val VENDAS_PARA_RANKING = 50
+private const val MAIS_VENDIDOS_MAXIMO = 5
 
 /*
  * O que faz: monta o carrinho por busca ou leitor de código.
@@ -40,6 +45,7 @@ class VendaViewModel(
     private val sessao: SessaoRepository,
     private val produtos: ProdutoRepository,
     private val locais: LocalRepository,
+    private val vendas: VendaRepository,
     private val auth: GoogleAuthRepository,
     private val finalizarVenda: FinalizarVenda,
 ) : ViewModel() {
@@ -64,24 +70,39 @@ class VendaViewModel(
                 return@launch
             }
             _estado.update { it.copy(papel = loja.papel) }
-            combine(produtos.observarAtivos(loja.lojaId), locais.observar(loja.lojaId)) { p, l -> p to l }
+            // Se as vendas recentes falharem, só some o "Mais vendidos"; a venda continua funcionando.
+            val recentes = vendas.observarRecentes(loja.lojaId, VENDAS_PARA_RANKING).catch { emit(emptyList()) }
+            combine(produtos.observarAtivos(loja.lojaId), locais.observar(loja.lojaId), recentes) { p, l, v ->
+                Triple(p, l, v)
+            }
                 .catch { _estado.update { it.copy(carregando = false, erroCarregar = true) } }
-                .collect { (lista, onde) ->
+                .collect { (lista, onde, recentes) ->
                     catalogo = semAgrupadores(lista)
                     _estado.update { s ->
                         // O saldo mostrado e validado é sempre o mais recente.
                         val linhas = s.linhas.map { linha ->
                             val atual = catalogo.firstOrNull { it.id == linha.produto.id }
-                            // Sumiu do catálogo (foi ocultado): a linha fica, mas indisponível.
-                            linha.copy(produto = atual ?: linha.produto.copy(ativo = false))
+                            if (atual == null) linha else linha.copy(produto = atual)
                         }
-                        s.copy(carregando = false, linhas = linhas, locais = onde, encontrados = buscar(s.busca))
+                        s.copy(
+                            carregando = false,
+                            linhas = linhas,
+                            locais = onde,
+                            encontrados = buscar(s.busca),
+                            maisVendidos = maisVendidosDe(recentes),
+                        )
                     }
                 }
         }
     }
 
     fun tentarDeNovo() = carregar()
+
+    // Soma as quantidades das vendas recentes e fica com os ativos que mais saíram.
+    private fun maisVendidosDe(recentes: List<Venda>): List<Produto> {
+        val total = recentes.flatMap { it.itens }.groupBy { it.produtoId }.mapValues { (_, itens) -> itens.sumOf { it.quantidade } }
+        return catalogo.filter { it.id in total }.sortedByDescending { total[it.id] }.take(MAIS_VENDIDOS_MAXIMO)
+    }
 
     private fun buscar(texto: String) =
         if (texto.isBlank()) emptyList() else catalogo.filter { it.combinaCom(texto) }.take(RESULTADOS_MAXIMOS)
@@ -137,7 +158,8 @@ class VendaViewModel(
         val loja = sessao.estado.value as? EstadoSessao.ComLoja ?: return
         val s = _estado.value
         if (s.linhas.isEmpty()) return
-        if (s.linhas.any { !it.produto.ativo }) {
+        // O catálogo só tem produtos ativos: quem sumiu dele foi ocultado.
+        if (s.linhas.any { linha -> catalogo.none { it.id == linha.produto.id } }) {
             _estado.update { it.copy(erro = R.string.venda_erro_oculto) }
             return
         }

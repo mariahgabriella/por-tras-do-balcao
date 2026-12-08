@@ -1,0 +1,3 @@
+# Prompt 173 — ui/components/CardProduto.kt
+
+Cria os componentes do sistema de design: botões, chip, selo de status, card de produto, diálogo de confirmação, aviso com Desfazer e os estados de tela com ação no vazio.

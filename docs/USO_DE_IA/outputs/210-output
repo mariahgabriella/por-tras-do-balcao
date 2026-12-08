@@ -1,0 +1,7 @@
+# Saída 210 — ui/features/principal/PrincipalScreen.kt
+
+- Prompt correspondente: Prompt 210
+- Membro: Mariah
+- ID do plano: Q3-2 (proposto)
+
+Troquei, por script, 4, 8, 16, 24 e 32 dp por `Espaco.Minimo`, `Pequeno`, `Medio`, `Grande` e `MuitoGrande`, mas só em linhas de `padding`, `PaddingValues`, `spacedBy` e `Spacer`, para não tocar em tamanho de ícone, foto ou largura. Foram 128 linhas em 40 arquivos de `ui/features`, com o import do `Espaco` onde faltava. Conferi que nenhuma linha tinha espaçamento e tamanho juntos. Sobraram 33 usos de 12 dp (fora da grade de 8) e valores de tamanho; não os mexi.

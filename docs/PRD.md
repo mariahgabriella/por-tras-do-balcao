@@ -2,22 +2,22 @@
 
 | | |
 | :---- | :---- |
-| **App** | Atrás do Balcão |
+| **App** | Por Trás do Balcão |
 | **Grupo** | Kaigang |
 | **Autores** | Mariah, Pedro, Ian, Heitor, Gabi |
-| **Versão do documento** | 2.0 |
-| **Última atualização** | 06/10/2026 |
+| **Versão do documento** | 3.0 |
+| **Última atualização** | 30/11/2026 |
 | **Status** | ( ) Rascunho (X) Em revisão ( ) Aprovado |
 
 > A visão do produto, o problema, o público-alvo, os objetivos de negócio e os riscos já estão descritos em [`CANVAS.md`](./CANVAS.md) — este documento não repete esse conteúdo, só detalha como ele vira requisito técnico.
 
 ---
 
-## 1. Escopo desta versão (v1.0)
+## 1. Escopo desta versão (v2.0 do app)
 
-Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Não há cálculo de margem de lucro, preço de venda ou qualquer funcionalidade financeira de lucro** — o app registra o que foi investido (custo) e a quantidade em estoque, nada além disso.
+O app controla o estoque de uma loja pequena. A v2.0 mantém esse propósito e acrescenta nuvem, equipe com papéis, compras, vendas e relatórios. O detalhamento está no plano técnico v2.
 
-**Fora do escopo** (além do que já está no Canvas): cálculo de margem de lucro, preço de venda, relatório financeiro de lucro.
+**Fora do escopo:** alerta de validade próxima (a validade só é gravada), previsão de ruptura, estoque máximo e ponto de pedido, testes automatizados, logs, analytics e relatório de falhas, onboarding, motivo da saída (e relatório de perdas) e leitura do XML da NF-e.
 
 ---
 
@@ -32,7 +32,7 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 | RF05 | Relatório | Como *gestor*, quero ver investimento, receita, custo, lucro e margem. | Totais por período e por categoria, com gráficos e resumo em texto. | Should |
 | RF06 | Buscar e filtrar | Como *lojista*, quero achar um produto rápido. | Busca por nome, SKU ou código, sem diferenciar acento; ordenação e filtros. | Should |
 | RF07 | Entrar com Google | Como *usuário*, quero entrar sem criar senha. | O botão abre a escolha de conta; a sessão continua ao reabrir o app. | Must |
-| RF08 | Loja e equipe | Como *dono*, quero convidar pessoas e definir o papel de cada uma. | Convite de 8 caracteres, válido por 48 h e de uso único; papéis Dono, Gerente e Funcionário. | Must |
+| RF08 | Loja e equipe | Como *dono*, quero convidar pessoas e definir o papel de cada uma. | Convite de 8 caracteres válido por 48 h; papéis Dono, Gerente e Funcionário. | Must |
 | RF09 | Importar dados da v1.0 | Como *lojista antigo*, não quero perder o que cadastrei. | O app oferece importar o banco local; repetir não duplica. | Must |
 | RF10 | Movimentar estoque | Como *membro*, quero registrar entrada, saída e transferência; o gestor também ajusta. | O saldo nunca fica negativo e cada mudança gera uma movimentação no histórico. | Must |
 | RF11 | Locais e inventário | Como *gestor*, quero controlar mais de um local e conferir o estoque contado. | Saldo por local; o inventário mostra as divergências antes de concluir. | Should |
@@ -42,7 +42,7 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 | RF15 | Exportar, importar e compartilhar | Como *gestor*, quero levar os dados para fora do app. | CSV e PDF de produtos, movimentos, vendas, relatório e pedido; importação de produtos por CSV com prévia. | Could |
 | RF16 | Avisos e atalhos | Como *lojista*, quero ser lembrado do estoque baixo. | Notificação local, widget e atalhos para novo produto, vender e estoque baixo. | Could |
 | RF17 | Proteger o app | Como *lojista*, quero que outra pessoa não abra o app no meu celular. | Bloqueio opcional por biometria ou senha do aparelho, após 0, 1, 5 ou 15 minutos. | Could |
-| RF18 | Adaptação, idiomas e tema | Como *usuário*, quero usar no meu aparelho e idioma. | Celular e tablet, retrato e paisagem; somente pt-BR; tema claro, escuro ou do sistema. | Should |
+| RF18 | Adaptação, idiomas e tema | Como *usuário*, quero usar no meu aparelho e idioma. | Celular e tablet, retrato e paisagem; pt-BR, inglês e espanhol; tema claro, escuro ou do sistema. | Should |
 
 **Gestor** = Dono ou Gerente. O funcionário não vê custo, margem nem o relatório.
 
@@ -52,11 +52,11 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 
 | ID | Requisito | Como será verificado |
 | :---- | :---- | :---- |
-| RNF01 | O app não pode fechar sozinho durante o uso normal | 5 minutos de uso contínuo sem crash, em 2 celulares diferentes |
-| RNF02 | Toda operação que pode falhar está dentro de `try/catch` | Revisão do código: banco e entradas do usuário |
-| RNF03 | Nenhuma falha mostra tela branca ou fecha o app — sempre há mensagem ao usuário | Testes de falha da seção 6 |
+| RNF01 | O app não pode fechar sozinho durante o uso normal | 5 minutos de uso contínuo sem falha, em 2 celulares diferentes |
+| RNF02 | Toda operação que pode falhar é tratada e vira `Resultado<T>` com `ErroApp`, sem engolir `CancellationException` | Revisão do código |
+| RNF03 | Nenhuma falha mostra tela branca ou fecha o app: sempre há mensagem | Testes de falha da seção 6 |
 | RNF04 | O app roda a partir do Android 7.0 (minSdk 24) | Instalação em dispositivo real |
-| RNF05 | Textos visíveis ficam em `strings*.xml`, em português do Brasil | `lintDebug` sem `MissingTranslation` |
+| RNF05 | Textos visíveis ficam em `strings*.xml`, nos três idiomas | `lintDebug` sem `MissingTranslation` |
 | RNF06 | Todo arquivo do pacote do app tem comentário de fronteira | Revisão do código |
 | RNF07 | Depois do primeiro login, o uso diário funciona sem internet e sincroniza depois (criar loja, entrar por convite e enviar foto precisam de conexão) | Testar em modo avião |
 | RNF08 | Acessibilidade: TalkBack, contraste de 4,5:1, fonte em 200% e toque de 48 dp | Accessibility Scanner e teste manual |
@@ -67,43 +67,45 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 
 ## 4. Telas e navegação
 
-**Mapa de navegação:**
-
 ```
-[Tela Principal — lista de produtos]
-      │
-      ├── toca no "+"      → [Tela de Cadastro de Produto]
-      ├── toca em um item  → [Tela de Detalhe/Edição]
-      ├── toca em "Relatório" → [Tela de Relatório de Estoque]
-      └── (estado vazio)   → mensagem "Nenhum produto cadastrado ainda."
+[Splash] → [Login] → [Criar loja / Entrar por convite] → abas
+
+Produtos  → produto → movimentar, variações, histórico de custo
+Estoque   → movimentar, movimentações, inventários, contagem
+Vender    → carrinho, histórico de vendas
+Relatório → curva ABC, giro, parados, exportar, importar CSV   (gestor)
+Perfil    → equipe, categorias, locais, fornecedores, compras, reposição, sobre
 ```
 
 | Tela | O que mostra | Ações disponíveis |
 | :---- | :---- | :---- |
-| Principal | Lista de produtos (nome, categoria, quantidade) + busca | Adicionar produto, tocar em um item para editar, excluir, abrir relatório |
-| Detalhe/Cadastro | Nome, categoria, quantidade, preço de custo | Salvar, excluir, cancelar |
-| Relatório de estoque | Total investido (soma de custo × quantidade) | Voltar |
-
-**Rascunhos das telas:** `docs/telas/01-principal.png`, `docs/telas/02-cadastro.png`, `docs/telas/03-relatorio.png`
+| Produtos | Lista ou grade, busca e filtros | Criar, editar, arquivar, restaurar |
+| Produto | Dados do produto, variações e margem | Salvar, foto, escanear, arquivar |
+| Estoque | Saldo por local, estoque baixo | Movimentar, definir mínimo |
+| Vender | Carrinho e total | Adicionar, mudar preço (gestor), finalizar |
+| Relatório | Totais, categorias e gráficos | Mudar período, abrir análises, exportar |
+| Compras | Pedidos e reposição | Criar, enviar, receber, cancelar, PDF |
+| Perfil | Conta, loja, aparência, avisos, segurança | Editar, importar v1.0, sair |
 
 ---
 
 ## 5. Dados
 
-**Entidade principal:** `Produto`
+Os dados ficam no Cloud Firestore, com cópia local para uso offline. Fotos ficam no Cloud Storage. Cada usuário tem `usuarios/{uid}`; convites ficam em `convites/{codigo}`; o resto fica sob `lojas/{lojaId}`.
 
-| Campo | Tipo | Obrigatório | Observação |
-| :---- | :---- | :---- | :---- |
-| `id` | Long | sim | chave primária, autogerada |
-| `nome` | String | sim | nome do produto |
-| `categoria` | String | sim | categoria do produto |
-| `quantidadeEstoque` | Int | sim | quantidade em estoque |
-| `precoCusto` | Double | sim | usado no relatório de total investido |
-| `ativo` | Boolean | sim | controla se o produto ainda está em uso (padrão: true) |
+| Coleção | Conteúdo |
+| :---- | :---- |
+| `membros` | Papel, nome e e-mail de quem participa |
+| `categorias`, `locais`, `fornecedores` | Cadastros da loja |
+| `produtos` (e `historicoCusto`) | Dados, custo e preço em centavos, saldo total e por local, `ativo` |
+| `movimentacoes` | Entrada, saída, ajuste, transferência e venda |
+| `vendas` | Itens, total e custo no momento da venda |
+| `pedidosCompra` | Fornecedor, itens, situação e número da nota |
+| `inventarios` | Local, contagens e situação |
 
-> ⚠️ **Atenção, grupo:** o `model/Produto.kt` já implementado por enquanto ainda tem os campos `precoVenda` e `margemLucro` — como ficou definido que não vamos ter nada de cálculo de lucro, isso precisa ser removido do código (e das telas que já usam esses campos) numa próxima branch, pra bater com este PRD.
+**Regras:** o saldo total é a soma dos saldos por local; toda mudança de quantidade gera uma movimentação; movimentações e vendas não são editadas; exclusão é lógica. As permissões são garantidas por `firestore.rules` e `storage.rules`.
 
-**Operações necessárias:** inserir, listar, atualizar, excluir, somar total investido
+O Room da v1.0 continua no app só para a importação.
 
 ---
 
@@ -111,10 +113,13 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 
 | Situação de falha | O que o app faz | Mensagem para o usuário |
 | :---- | :---- | :---- |
-| Campo obrigatório em branco | Impede o salvamento e destaca o campo vazio | "Um campo está vazio. Preencha todos para continuar." |
-| Lista vazia (nenhum produto ainda) | Mostra estado vazio com botão para cadastrar o primeiro produto | "Nenhum produto cadastrado ainda. Toque em '+' para começar." |
-| Erro ao salvar no banco | Mantém os dados digitados na tela e mostra aviso | "Não foi possível salvar. Tente novamente." |
-| Erro ao excluir | Mantém o item na lista e mostra aviso | "Não foi possível excluir. Tente novamente." |
+| Campo obrigatório em branco | Impede o salvamento | "Um campo está vazio. Preencha todos para continuar." |
+| Lista vazia | Mostra estado vazio explicando o próximo passo | "Nenhum produto cadastrado ainda. Toque em '+' para começar." |
+| Sem conexão em ação que exige internet | Não grava e mantém a tela | "Sem conexão. Verifique a internet e tente de novo." |
+| Papel sem permissão | A tela esconde a ação; o servidor recusa | "Você não tem permissão para isso." |
+| Saída maior que o saldo | Não grava | "Não há estoque suficiente para essa saída" |
+| Escrita recusada na sincronização | Avisa na tela | "Não foi possível sincronizar. Tente novamente." |
+| Arquivo CSV inválido | Não importa e aponta o problema | Mensagem do arquivo ou da linha |
 
 ---
 
@@ -122,20 +127,21 @@ Com base no Canvas, esta versão cobre o controle de estoque dos produtos. **Nã
 
 | Item | Escolha |
 | :---- | :---- |
-| Linguagem | Kotlin |
-| Interface | Jetpack Compose |
-| Persistência | Room |
-| `minSdk` / `targetSdk` | 24 / 34 |
-| Pacote | `com.example.portrasdobalcao` *(confirmado no código já implementado — diverge do `br.edu.ifpe.atrasdobalcao` do Canvas; grupo precisa alinhar qual é o correto)* |
-
-**Organização de pastas do projeto:**
+| Linguagem e interface | Kotlin, Jetpack Compose, Material 3, Navigation Compose |
+| Arquitetura | MVVM em um sentido: UI → ViewModel → domínio → dados; injeção manual (`AppContainer`) |
+| Login e dados | Firebase Auth (Google), Cloud Firestore, Cloud Storage, DataStore |
+| Outras | WorkManager, Coil, Google code scanner, Vico, Glance, Biometric, Room (só importação) |
+| `minSdk` / `targetSdk` | 24 / 35 |
+| `applicationId` | `com.kaigang.balcao` (o código usa o pacote `com.example.portrasdobalcao`) |
 
 ```
 app/src/main/java/com/example/portrasdobalcao/
-├── ui/        # telas (Compose)
-├── data/      # SessaoManager e afins
-├── model/     # entidades e DAOs (Room)
-└── MainActivity.kt
+├── domain/    # modelos, interfaces de repositório, casos de uso, permissões
+├── data/      # firebase, auth, storage, prefs, legado, arquivos
+├── ui/        # navigation, components, theme, bloqueio, features
+├── work/      # tarefas em segundo plano
+├── widget/    # widget de estoque baixo
+└── util/
 ```
 
 ---
@@ -152,9 +158,9 @@ Testes manuais, com dois aparelhos, nos três papéis, online e em modo avião. 
 | T4 | Vender em modo avião | O saldo muda na hora e sincroniza depois | |
 | T5 | Conferir o relatório | Totais batem com a conta manual | |
 | T6 | Importar os dados da v1.0 | Produtos aparecem uma única vez | |
-| T7 | Fonte 200%, TalkBack e tablet | Nada cortado nem sem descrição | |
+| T7 | Inglês, espanhol, fonte 200%, TalkBack e tablet | Nada em português sobrando nem cortado | |
 
-**Testado em:** *(preencher com modelo e versão do Android — pelo menos 2 aparelhos)*
+**Testado em:** *(preencher com modelo e versão do Android, pelo menos 2 aparelhos)*
 
 ---
 
@@ -164,3 +170,4 @@ Testes manuais, com dois aparelhos, nos três papéis, online e em modo avião. 
 | :---- | :---- | :---- | :---- |
 | 1.0 | 22/09/2026 | Grupo Kaigang | Versão inicial, preenchida com base no Canvas aprovado |
 | 2.0 | 06/10/2026 | Grupo Kaigang | Remove toda funcionalidade de margem de lucro/preço de venda; remove seções duplicadas do Canvas; troca "CRUD" por funções nomeadas (RF01–RF06) |
+| 3.0 | 30/11/2026 | Grupo Kaigang | v2.0 do app: nuvem, equipe, compras, vendas, relatórios, avisos, idiomas; preço de venda e margem passam a fazer parte; targetSdk 35 |

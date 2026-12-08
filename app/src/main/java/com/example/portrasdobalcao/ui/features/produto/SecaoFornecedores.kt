@@ -1,6 +1,7 @@
 package com.example.portrasdobalcao.ui.features.produto
 
 import androidx.compose.foundation.layout.heightIn
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
@@ -33,7 +34,7 @@ fun SecaoFornecedores(estado: ProdutoFormUiState, onChange: (CamposProduto) -> U
                     onChange(estado.campos.copy(fornecedorIds = novos))
                 }
                 .heightIn(min = 48.dp)
-                .padding(vertical = 8.dp),
+                .padding(vertical = Espaco.Pequeno),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = marcado, onCheckedChange = null)

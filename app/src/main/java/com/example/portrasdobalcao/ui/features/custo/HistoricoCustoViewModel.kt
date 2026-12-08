@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.custo
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.data.firebase.EquipeRepository
@@ -23,6 +24,8 @@ data class LinhaCusto(
     val usuario: String,
     // Em relação ao registro anterior no tempo.
     val variacao: Double?,
+    // Quanto mudou em centavos; nulo no primeiro custo registrado.
+    val diferencaCentavos: Long?,
 )
 
 /*
@@ -52,6 +55,7 @@ class HistoricoCustoViewModel(
                     registro = atual,
                     usuario = nomes[atual.uid] ?: "—",
                     variacao = anterior?.let { variacaoPercentual(it.custoCentavos, atual.custoCentavos) },
+                    diferencaCentavos = anterior?.let { atual.custoCentavos - it.custoCentavos },
                 )
             }
         }

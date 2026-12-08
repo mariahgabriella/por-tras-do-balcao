@@ -11,6 +11,9 @@ import com.example.portrasdobalcao.domain.model.Papel
 // Criar e editar produto, categoria, fornecedor e local; pedido de compra e inventário.
 fun Papel.podeGerirCatalogo(): Boolean = this != Papel.FUNCIONARIO
 
+// Corrigir o estoque à mão; a tabela do plano só libera entrada, saída, venda e transferência ao funcionário.
+fun Papel.podeAjustarEstoque(): Boolean = this != Papel.FUNCIONARIO
+
 // Ver preço de custo, margem e relatórios financeiros.
 fun Papel.podeVerCusto(): Boolean = this != Papel.FUNCIONARIO
 

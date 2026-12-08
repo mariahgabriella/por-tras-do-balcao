@@ -109,8 +109,7 @@ fun VendaScreen(
             return@Scaffold
         }
         LazyColumn(
-            // O imePadding fica só na barra do total: ela sobe com o teclado e o Scaffold encolhe a lista.
-            Modifier.padding(padding).fillMaxSize().larguraDeFormulario(),
+            Modifier.padding(padding).fillMaxSize().larguraDeFormulario().imePadding(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

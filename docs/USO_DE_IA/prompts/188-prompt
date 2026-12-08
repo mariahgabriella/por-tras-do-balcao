@@ -1,0 +1,3 @@
+# Prompt 188 — ui/features/movimentacoes/MovimentacoesScreen.kt
+
+Refaz os históricos: movimentações e vendas agrupadas por dia (Hoje, Ontem ou a data), tipo de movimento em chips, e o histórico de custo em frases como Subiu R$ 0,50.

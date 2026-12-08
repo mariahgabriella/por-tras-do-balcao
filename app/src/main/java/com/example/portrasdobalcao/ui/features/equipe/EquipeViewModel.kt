@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.equipe
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.data.firebase.EquipeRepository
@@ -8,6 +9,8 @@ import com.example.portrasdobalcao.domain.model.EstadoSessao
 import com.example.portrasdobalcao.domain.model.Membro
 import com.example.portrasdobalcao.domain.model.Papel
 import com.example.portrasdobalcao.domain.podeGerirEquipe
+import com.example.portrasdobalcao.ui.esperarLoja
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,24 +33,38 @@ data class EquipeUiState(
  * O que quebra se sumir: não há como convidar ninguém.
  */
 class EquipeViewModel(
-    sessao: SessaoRepository,
+    private val sessao: SessaoRepository,
     private val equipe: EquipeRepository,
 ) : ViewModel() {
     // Só o dono chega nesta tela; se não for, nada é carregado.
-    private val atual = (sessao.estado.value as? EstadoSessao.ComLoja)?.takeIf { it.papel.podeGerirEquipe() }
+    private var atual: EstadoSessao.ComLoja? = null
+    private var leitura: Job? = null
 
-    private val _estado = MutableStateFlow(EquipeUiState(carregando = atual != null, erro = atual == null))
+    private val _estado = MutableStateFlow(EquipeUiState())
     val estado: StateFlow<EquipeUiState> = _estado.asStateFlow()
 
     init {
-        if (atual != null) {
-            viewModelScope.launch {
-                equipe.observarMembros(atual.lojaId)
-                    .catch { _estado.update { it.copy(carregando = false, erro = true) } }
-                    .collect { lista -> _estado.update { it.copy(carregando = false, membros = lista) } }
+        carregar()
+    }
+
+    // Espera a sessão (até 10 s) e lê a equipe; sem loja ou sem permissão, mostra o erro.
+    private fun carregar() {
+        leitura?.cancel()
+        _estado.update { it.copy(carregando = true, erro = false) }
+        leitura = viewModelScope.launch {
+            val loja = sessao.esperarLoja()?.takeIf { it.papel.podeGerirEquipe() }
+            atual = loja
+            if (loja == null) {
+                _estado.update { it.copy(carregando = false, erro = true) }
+                return@launch
             }
+            equipe.observarMembros(loja.lojaId)
+                .catch { _estado.update { it.copy(carregando = false, erro = true) } }
+                .collect { lista -> _estado.update { it.copy(carregando = false, membros = lista) } }
         }
     }
+
+    fun tentarDeNovo() = carregar()
 
     fun mudarPapel(membro: Membro, papel: Papel) {
         atual?.let { equipe.mudarPapel(it.lojaId, membro.uid, papel) }

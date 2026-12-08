@@ -1,0 +1,10 @@
+# Saída 170 — docs/redesign/AUDITORIA.md
+
+- Prompt correspondente: Prompt 170
+- Membro: Ian
+- ID do plano: R0-1 (proposto)
+
+Li o código e escrevi o inventário, os bugs com evidência, a
+auditoria por tela, o plano com a divisão e as decisões pendentes.
+Não alterei código nem executei o app. Compilei e rodei o lint em
+uma cópia.

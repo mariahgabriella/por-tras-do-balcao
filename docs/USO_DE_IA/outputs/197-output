@@ -1,0 +1,7 @@
+# Saída 197 — docs/checklist-final.md
+
+- Prompt correspondente: Prompt 197
+- Membro: Ian
+- ID do plano: R4-1 (proposto)
+
+Rodei assembleDebug e lintDebug na cópia de build com JDK 21 e passaram. Conferi por busca no código: Firebase só em data/ e no AppContainer, dinheiro em Long (Double só em percentuais e no modelo legado), nenhum await() em escrita e nenhum segredo fora do .gitignore. Criei docs/checklist-final.md com o que foi verificado e, em caixas abertas, os testes de aparelho que sobraram dos IDs R2 e R3. Não testei nada em aparelho, então nenhuma caixa de aparelho foi marcada.

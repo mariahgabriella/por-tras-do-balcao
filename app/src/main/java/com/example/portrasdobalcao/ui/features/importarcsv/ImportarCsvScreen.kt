@@ -1,11 +1,11 @@
 package com.example.portrasdobalcao.ui.features.importarcsv
 
 import com.example.portrasdobalcao.ui.components.larguraDeFormulario
+import com.example.portrasdobalcao.ui.theme.Espaco
 import com.example.portrasdobalcao.domain.model.ModoImportacao
 import com.example.portrasdobalcao.ui.components.SeletorSegmentado
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,18 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
-import com.example.portrasdobalcao.ui.components.BotaoPrimario
-import com.example.portrasdobalcao.ui.components.BotaoSecundario
 import com.example.portrasdobalcao.domain.model.LeituraCsv
 import com.example.portrasdobalcao.domain.model.MotivoErro
 import com.example.portrasdobalcao.domain.model.ProblemaArquivo
@@ -64,10 +63,6 @@ private val ProblemaArquivo.rotulo: Int
         ProblemaArquivo.VAZIO -> R.string.csv_arquivo_vazio
     }
 
-// Contagem no singular ou no plural.
-@Composable
-private fun quantos(@PluralsRes texto: Int, numero: Int) = pluralStringResource(texto, numero, numero)
-
 /*
  * O que faz: baixa o modelo, escolhe o arquivo e mostra a prévia.
  * Por que existe: é a tela Perfil → Importar produtos (CSV).
@@ -92,29 +87,27 @@ fun ImportarCsvScreen(
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().larguraDeFormulario(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
         ) {
             item { Text(stringResource(R.string.csv_explicacao)) }
             item {
-                BotaoSecundario(stringResource(R.string.csv_baixar_modelo), onBaixarModelo, Modifier.fillMaxWidth())
+                OutlinedButton(onClick = onBaixarModelo, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.csv_baixar_modelo))
+                }
             }
             item {
-                BotaoPrimario(
-                    texto = stringResource(R.string.csv_escolher),
+                Button(
                     onClick = { seletor.launch(TIPOS_CSV) },
                     enabled = !estado.lendo,
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) {
+                    Text(stringResource(R.string.csv_escolher))
+                }
             }
             if (estado.lendo || estado.gravando) item { CircularProgressIndicator() }
             estado.resumo?.let {
-                item {
-                    val criados = pluralStringResource(R.plurals.csv_criados, it.criados, it.criados)
-                    val atualizados =
-                        pluralStringResource(R.plurals.csv_atualizados, it.atualizados, it.atualizados)
-                    Text(stringResource(R.string.csv_concluido, criados, atualizados))
-                }
+                item { Text(stringResource(R.string.csv_concluido, it.criados, it.atualizados)) }
             }
             if (estado.falhou) {
                 item { Text(stringResource(R.string.csv_falhou), color = MaterialTheme.colorScheme.error) }
@@ -127,11 +120,7 @@ fun ImportarCsvScreen(
                 is LeituraCsv.Lido -> {
                     item {
                         Text(
-                            stringResource(
-                                R.string.csv_previa,
-                                quantos(R.plurals.csv_linhas_validas, leitura.validas.size),
-                                quantos(R.plurals.csv_linhas_com_erro, leitura.erros.size),
-                            ),
+                            stringResource(R.string.csv_previa, leitura.validas.size, leitura.erros.size),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -147,12 +136,13 @@ fun ImportarCsvScreen(
                             )
                         }
                         item {
-                            BotaoPrimario(
-                                texto = stringResource(R.string.csv_importar),
+                            Button(
                                 onClick = onImportar,
                                 enabled = !estado.gravando,
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Text(stringResource(R.string.csv_importar))
+                            }
                         }
                     }
                     items(leitura.erros, key = { it.linha }) { erro ->

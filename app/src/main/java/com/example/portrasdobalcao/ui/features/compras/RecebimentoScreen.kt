@@ -1,5 +1,7 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import com.example.portrasdobalcao.ui.components.EstadoCarregando
+import com.example.portrasdobalcao.ui.components.EstadoErro
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +48,7 @@ fun RecebimentoScreen(
     onLocalChange: (String) -> Unit,
     onLinhaChange: (LinhaRecebimento) -> Unit,
     onConfirmar: () -> Unit,
+    onTentarDeNovo: () -> Unit,
 ) {
     LaunchedEffect(estado.concluido) { if (estado.concluido) onVoltar() }
     Scaffold(

@@ -1,0 +1,7 @@
+# Saída 97 — domain/usecase/AplicarMovimento.kt
+
+- Prompt correspondente: Prompt 97
+- Membro: Mariah
+- ID do plano: F4-4
+
+Criei a porta única de mudança de estoque, com increment. A escrita ficou separada para venda e recebimento usarem o mesmo código no lote deles.

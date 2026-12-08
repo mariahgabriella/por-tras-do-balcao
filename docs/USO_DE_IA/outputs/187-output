@@ -1,0 +1,7 @@
+# Saída 187 — ui/features/venda/VendaScreen.kt
+
+- Prompt correspondente: Prompt 187
+- Membro: Ian
+- ID do plano: R3-5 (proposto)
+
+A busca agora devolve CardProduto com foto e preço, e um toque adiciona ao carrinho. Sem busca, a tela mostra Mais vendidos: o VendaViewModel passou a receber o VendaRepository, lê as 50 vendas mais recentes, soma as quantidades por produto e mostra até 5 ativos que ainda não estão no carrinho. Se essa leitura falhar, só o bloco some. O item do carrinho ganhou foto, um X para tirar, e o preço no CampoDinheiro para quem pode editar; quem só vende vê o preço em texto. O total e o botão Finalizar foram para a barra de baixo, que também mostra o erro, uma vez só. O botão desativado explica o motivo. Finalizar abre a confirmação com número de itens e total, pela decisão D2.

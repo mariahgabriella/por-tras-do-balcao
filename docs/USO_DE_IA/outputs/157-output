@@ -1,0 +1,7 @@
+# Saída 157 — ui/components/MenuOpcoes.kt
+
+- Prompt correspondente: Prompt 157
+- Membro: Ian
+- ID do plano: F10-3
+
+Troquei remember por rememberSaveable nos menus. Era o estado de tela que se perdia fora do ViewModel.

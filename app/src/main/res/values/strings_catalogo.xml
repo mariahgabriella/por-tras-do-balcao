@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Unidades -->
-    <string name="unidade_un">un</string>
+    <string name="unidade_un">un.</string>
     <string name="unidade_kg">kg</string>
     <string name="unidade_g">g</string>
     <string name="unidade_l">L</string>
@@ -9,16 +8,26 @@
     <string name="unidade_cx">cx</string>
     <string name="unidade_pct">pct</string>
     <string name="unidade_m">m</string>
-
-    <!-- Categorias -->
     <string name="categorias_titulo">Categorias</string>
     <string name="categorias_vazio">Nenhuma categoria ainda.</string>
-    <string name="categoria_em_uso">Em uso por produtos</string>
+    <string name="categoria_em_uso">Em uso por produtos: não dá para excluir.</string>
     <string name="categoria_renomear">Renomear categoria</string>
     <string name="categoria_erro_repetida">Já existe uma categoria com este nome.</string>
-
-    <!-- Foto -->
     <string name="foto_camera">Câmera</string>
     <string name="foto_galeria">Galeria</string>
     <string name="foto_escolhida">Foto escolhida. Salve o produto para enviar.</string>
+    <string name="escanear_codigo">Escanear código de barras</string>
+    <string name="variacao_titulo">Variações</string>
+    <string name="variacao_adicionar">Adicionar variação</string>
+    <string name="variacao_zere_estoque">Zere o estoque deste produto para criar variações.</string>
+    <string name="variacao_atributos">Atributos</string>
+    <string name="variacao_atributo">Atributo</string>
+    <string name="variacao_valor">Valor</string>
+    <string name="variacao_novo_atributo">Adicionar atributo</string>
+    <string name="variacao_mostrar">Mostrar variações (%1$d)</string>
+    <string name="variacao_ocultar">Ocultar variações (%1$d)</string>
+    <string name="escanear_indisponivel">O leitor de código não está disponível neste aparelho. Digite o código no campo.</string>
+    <string name="escanear_falhou">Não foi possível ler o código. Tente de novo ou digite no campo.</string>
+    <string name="categoria_excluir_titulo">Excluir categoria?</string>
+    <string name="categoria_excluir_texto">A categoria “%1$s” será excluída. Nenhum produto usa ela.</string>
 </resources>

@@ -1,0 +1,7 @@
+# Saída 214 — docs/checklist-final.md
+
+- Prompt correspondente: Prompt 214
+- Membro: Ian
+- ID do plano: Q4-3 (proposto)
+
+Conferi por busca que os imports do Firebase ficam só em `data/`, que todo `await()` novo é de leitura ou da exclusão de conta (com o motivo no comentário), que não há `Double` em dinheiro fora do legado e que o repositório não tem chave, keystore nem APK. Rodei `assembleDebug lintDebug` de novo, sem erro. Atualizei o `PROXIMO_PASSO.md` com a rodada Q, o que fica para o grupo e o próximo passo (publicar as regras, testar o checklist), acrescentei no checklist a lembrança de publicar as regras e ajustei o nome das pastas de patch no plano. Não marquei nenhuma caixa de aparelho.

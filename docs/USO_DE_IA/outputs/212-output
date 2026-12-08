@@ -1,0 +1,7 @@
+# Saída 212 — README.md
+
+- Prompt correspondente: Prompt 212
+- Membro: Ian
+- ID do plano: Q4-1 (proposto)
+
+Conferi que o lint passa no JDK 25 com `android.experimental.lint.version=9.5.3` no `gradle.properties` (que a Mel acrescentou) e escrevi isso no checklist, no README e em um comentário no próprio `gradle.properties`. Criei `docs/teste-instalacao.md` como modelo com status "aguardando teste real", já que o documento de release e o CLAUDE.md o citam. Na política de privacidade, as fotos ficam no aparelho e o Cloud Storage só entra se a loja o usar, o cache local continua depois de sair da conta, e a seção de exclusão agora descreve Sair da loja e Excluir minha conta; os campos de e-mail e prazo seguem em branco. O `androidTestImplementation` do Compose passou a usar o BOM do catálogo. Acrescentei a armadilha do convite de uso único no AGENTS.md e a seção 4 do checklist com as correções desta rodada, todas com a caixa aberta.

@@ -1,5 +1,8 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.outlined.List
+import com.example.portrasdobalcao.ui.components.compartilharTexto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues

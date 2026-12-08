@@ -1,8 +1,14 @@
 package com.example.portrasdobalcao.data.legado
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import android.content.Context
 import com.example.portrasdobalcao.data.prefs.PreferenciasRepository
+import com.example.portrasdobalcao.domain.ErroApp
+import com.example.portrasdobalcao.domain.Resultado
+import com.example.portrasdobalcao.domain.model.LojaLegada
+import com.example.portrasdobalcao.domain.model.ProdutoLegado
 import com.example.portrasdobalcao.domain.repository.LegadoRepository
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -15,6 +21,8 @@ import kotlinx.coroutines.withContext
 class LegadoRoomRepository(
     private val context: Context,
     private val preferencias: PreferenciasRepository,
+    // Abre o banco só na primeira leitura.
+    private val banco: () -> AppDatabase,
 ) : LegadoRepository {
 
     // Olha só o arquivo: perguntar ao Room criaria um banco vazio.
@@ -51,10 +59,6 @@ class LegadoRoomRepository(
         return LojaLegada(usuario.nomeLoja, usuario.categoriaLoja)
     }
 
-    override suspend fun marcarImportacaoConcluida() {
-        preferencias.concluirImportacaoLegado()
-    }
-
     // Um banco antigo com problema vira falha, sem fechar o app.
     private suspend fun <T> ler(bloco: suspend () -> T): Resultado<T> = try {
         Resultado.Sucesso(bloco())
@@ -62,5 +66,9 @@ class LegadoRoomRepository(
         throw e
     } catch (e: Exception) {
         Resultado.Falha(ErroApp.Desconhecido)
+    }
+
+    override suspend fun marcarImportacaoConcluida() {
+        preferencias.concluirImportacaoLegado()
     }
 }

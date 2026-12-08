@@ -1,19 +1,15 @@
 package com.example.portrasdobalcao.data.legado
 
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Update
 import androidx.room.*
-import com.example.portrasdobalcao.model.ProdutoItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EstoqueDao {
-    @Query("""
-        SELECT p.id, p.nome, p.categoria, e.quantidade, e.quantidadeMinima, p.precoCusto
-        FROM produtos p
-        LEFT JOIN estoque e ON p.id = e.produtoId
-        WHERE p.ativo = 1
-    """)
-    fun getProdutosComEstoque(): Flow<List<ProdutoItem>>
-
     @Query("SELECT * FROM estoque WHERE produtoId = :produtoId")
     suspend fun buscarPorProduto(produtoId: Long): Estoque?
 

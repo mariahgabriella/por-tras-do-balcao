@@ -1,6 +1,8 @@
 package com.example.portrasdobalcao.ui.features.compras
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.annotation.StringRes
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -96,8 +98,8 @@ fun ComprasScreen(
             val ativos = lista.fornecedores.filter { it.ativo }
             LazyColumn(
                 Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(Espaco.Medio),
+                verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
             ) {
                 item {
                     if (ativos.isEmpty()) {
@@ -114,7 +116,7 @@ fun ComprasScreen(
                 }
                 items(lista.pedidos, key = { it.id }) { pedido ->
                     CartaoApp(Modifier.fillMaxWidth(), onClick = { onAbrir(pedido.id) }) {
-                        Column(Modifier.padding(16.dp)) {
+                        Column(Modifier.padding(Espaco.Medio)) {
                             Text(
                                 lista.fornecedores.firstOrNull { it.id == pedido.fornecedorId }?.nome ?: "—",
                                 style = MaterialTheme.typography.titleMedium,

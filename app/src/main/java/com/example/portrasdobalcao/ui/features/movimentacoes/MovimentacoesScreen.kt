@@ -1,7 +1,10 @@
 package com.example.portrasdobalcao.ui.features.movimentacoes
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,9 +23,13 @@ import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.domain.model.EscolhaPeriodo
 import com.example.portrasdobalcao.domain.model.TipoMovimento
 import com.example.portrasdobalcao.ui.components.BarraTopo
+import com.example.portrasdobalcao.ui.components.BotaoSecundario
+import com.example.portrasdobalcao.ui.components.CabecalhoDoDia
+import com.example.portrasdobalcao.ui.components.ChipApp
 import com.example.portrasdobalcao.ui.components.FiltroPeriodo
 import com.example.portrasdobalcao.ui.components.MenuOpcoes
 import com.example.portrasdobalcao.ui.mensagemRes
+import com.example.portrasdobalcao.util.inicioDoDia
 
 /*
  * O que faz: mostra o histórico de movimentos com filtros e "Carregar mais".
@@ -43,23 +49,27 @@ fun MovimentacoesScreen(
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(Espaco.Medio),
+            verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
         ) {
             item { Filtros(estado, onFiltrosChange) }
-            items(estado.itens, key = { it.id }) { LinhaMovimento(it, estado.locais, estado.notas[it.pedidoId]) }
+            // Um título por dia, e a linha mostra só a hora.
+            estado.itens.groupBy { inicioDoDia(it.criadoEm) }.forEach { (dia, doDia) ->
+                item(key = "dia-$dia") { CabecalhoDoDia(dia) }
+                items(doDia, key = { it.id }) { LinhaMovimento(it, estado.locais, estado.notas[it.pedidoId]) }
+            }
             item {
                 when {
                     estado.carregando -> CircularProgressIndicator()
-                    estado.erro != null -> Column {
+                    estado.erro != null -> Column(verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
                         Text(stringResource(estado.erro.mensagemRes()))
-                        OutlinedButton(onClick = onCarregarMais) {
-                            Text(stringResource(R.string.comum_tentar_de_novo))
-                        }
+                        BotaoSecundario(stringResource(R.string.comum_tentar_de_novo), onCarregarMais)
                     }
-                    estado.temMais -> OutlinedButton(onClick = onCarregarMais, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.historico_carregar_mais))
-                    }
+                    estado.temMais -> BotaoSecundario(
+                        stringResource(R.string.historico_carregar_mais),
+                        onCarregarMais,
+                        Modifier.fillMaxWidth(),
+                    )
                     estado.itens.isEmpty() -> Text(stringResource(R.string.historico_vazio))
                 }
             }
@@ -67,6 +77,7 @@ fun MovimentacoesScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Filtros(
     estado: MovimentacoesUiState,
@@ -74,7 +85,7 @@ private fun Filtros(
 ) {
     val todosProdutos: String? = null
     val todosTipos: TipoMovimento? = null
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
         MenuOpcoes(
             rotulo = stringResource(R.string.historico_produto),
             opcoes = listOf(todosProdutos to stringResource(R.string.historico_todos)) +
@@ -82,13 +93,16 @@ private fun Filtros(
             selecionado = estado.produtoId,
             onSelecionar = { onChange(it, estado.tipo, estado.periodo) },
         )
-        MenuOpcoes(
-            rotulo = stringResource(R.string.historico_tipo),
-            opcoes = listOf(todosTipos to stringResource(R.string.historico_todos)) +
-                TipoMovimento.entries.map { it as TipoMovimento? to stringResource(it.rotulo) },
-            selecionado = estado.tipo,
-            onSelecionar = { onChange(estado.produtoId, it, estado.periodo) },
-        )
+        // O tipo é uma fileira de chips: um toque troca, sem abrir menu.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Espaco.Pequeno)) {
+            (listOf(todosTipos) + TipoMovimento.entries).forEach { tipo ->
+                ChipApp(
+                    rotulo = stringResource(tipo?.rotulo ?: R.string.historico_todos),
+                    selecionado = estado.tipo == tipo,
+                    onClick = { onChange(estado.produtoId, tipo, estado.periodo) },
+                )
+            }
+        }
         FiltroPeriodo(estado.periodo, onChange = { onChange(estado.produtoId, estado.tipo, it) })
     }
 }

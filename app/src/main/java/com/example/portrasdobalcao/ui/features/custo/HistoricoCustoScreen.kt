@@ -1,6 +1,8 @@
 package com.example.portrasdobalcao.ui.features.custo
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.foundation.layout.Arrangement
+import com.example.portrasdobalcao.ui.theme.Espaco
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +24,7 @@ import com.example.portrasdobalcao.ui.components.CartaoApp
 import com.example.portrasdobalcao.ui.components.EstadoTela
 import com.example.portrasdobalcao.util.formatarCentavos
 import com.example.portrasdobalcao.util.formatarDataHora
-import com.example.portrasdobalcao.util.formatarVariacao
+import com.example.portrasdobalcao.util.formatarPercentual
 
 /*
  * O que faz: lista os custos que o produto já teve.
@@ -45,20 +47,19 @@ fun HistoricoCustoScreen(
             modifier = Modifier.padding(padding),
             onTentarDeNovo = onTentarDeNovo,
         ) { linhas ->
-            if (linhas.isEmpty()) Text(stringResource(R.string.custo_vazio), Modifier.padding(padding).padding(24.dp))
             LazyColumn(
                 Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(Espaco.Medio),
+                verticalArrangement = Arrangement.spacedBy(Espaco.Pequeno),
             ) {
                 items(linhas, key = { it.registro.id }) { linha ->
                     CartaoApp(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp)) {
+                        Column(Modifier.padding(Espaco.Medio)) {
                             Text(
                                 formatarCentavos(linha.registro.custoCentavos),
                                 style = MaterialTheme.typography.titleMedium,
                             )
-                            linha.variacao?.let { Text(formatarVariacao(it)) }
+                            Text(fraseDaMudanca(linha))
                             Text(
                                 "${formatarDataHora(linha.registro.criadoEm)} · ${linha.usuario}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -68,5 +69,17 @@ fun HistoricoCustoScreen(
                 }
             }
         }
+    }
+}
+
+// Diz o que aconteceu com o custo em relação ao anterior: "Subiu R$ 0,50 (12,5%)".
+@Composable
+private fun fraseDaMudanca(linha: LinhaCusto): String {
+    val diferenca = linha.diferencaCentavos ?: return stringResource(R.string.custo_primeiro)
+    val percentual = linha.variacao?.let { formatarPercentual(kotlin.math.abs(it)) }.orEmpty()
+    return when {
+        diferenca > 0 -> stringResource(R.string.custo_subiu, formatarCentavos(diferenca), percentual)
+        diferenca < 0 -> stringResource(R.string.custo_baixou, formatarCentavos(-diferenca), percentual)
+        else -> stringResource(R.string.custo_igual)
     }
 }

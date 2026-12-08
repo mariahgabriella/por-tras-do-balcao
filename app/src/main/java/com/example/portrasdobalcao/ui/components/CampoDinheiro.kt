@@ -28,6 +28,7 @@ fun CampoDinheiro(
     modifier: Modifier = Modifier,
     erro: String? = null,
     ajuda: String? = null,
+    enabled: Boolean = true,
 ) {
     val centavos = parseCentavos(valor)
     val mostrado = if (centavos == null) "" else formatarCentavos(centavos)
@@ -43,6 +44,7 @@ fun CampoDinheiro(
         modifier = modifier,
         label = { Text(rotulo) },
         singleLine = true,
+        enabled = enabled,
         isError = erro != null,
         supportingText = (erro ?: ajuda)?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Vender -->
     <string name="venda_titulo">Vender</string>
     <string name="venda_local">Local de saída</string>
     <string name="venda_buscar">Buscar produto</string>
@@ -21,10 +20,9 @@
     <string name="venda_finalizar">Finalizar venda</string>
     <string name="venda_concluida">Venda registrada</string>
     <string name="venda_erro_preco">Informe o preço de todos os itens.</string>
-
-    <!-- Histórico de vendas -->
     <string name="vendas_titulo">Vendas feitas</string>
     <string name="vendas_vazio">Nenhuma venda registrada.</string>
+    <string name="vendas_custo">Custo: %1$s</string>
     <string name="vendas_custo_lucro">Custo: %1$s · Lucro: %2$s</string>
     <string name="venda_recusada">O servidor não aceitou a última venda. Confira o estoque e registre de novo.</string>
 </resources>

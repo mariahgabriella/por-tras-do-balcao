@@ -1,0 +1,7 @@
+# Saída 209 — ui/components/BotaoFlutuante.kt
+
+- Prompt correspondente: Prompt 209
+- Membro: Mariah
+- ID do plano: Q3-1 (proposto)
+
+Criei o componente `BotaoFlutuante` em `ui/components`, que usa a cor primária do tema com o texto `onPrimary` (ameixa com creme no claro, amarelo com ameixa no escuro). Produtos, Categorias, Locais e Fornecedores passaram a usá-lo; antes só Produtos usava a cor terciária e as outras três a cor padrão do Material. Tirei os imports que ficaram sem uso.

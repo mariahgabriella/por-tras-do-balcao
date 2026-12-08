@@ -1,0 +1,7 @@
+# Saída 177 — ui/FluxoDaLoja.kt e os 7 ViewModels de sessão
+
+- Prompt correspondente: Prompt 177
+- Membro: Ian
+- ID do plano: R2-1 (proposto)
+
+Criei em FluxoDaLoja.kt a função lojaOuNulo, que entrega a loja assim que a sessão a tem e entrega nulo depois de 10 segundos, e a esperarLoja, que lê isso uma vez. O observarDaLoja passou a usar a mesma função, então Produtos e Estoque também ganharam o prazo. Em cada um dos sete ViewModels, a leitura que dava return quando a sessão ainda estava Carregando agora espera a loja dentro de uma coroutine e guarda o Job para o Tentar de novo cancelar e recomeçar. Venda, Pedido, Recebimento e Equipe ganharam o estado de erro e o botão, usando os EstadoErro e EstadoCarregando que já existiam. Em Movimentações, o botão de erro agora recomeça as leituras de nomes e notas além da página. Não consegui reproduzir a causa original (processo morto pelo Android) sem aparelho; a correção cobre o caminho descrito na auditoria.

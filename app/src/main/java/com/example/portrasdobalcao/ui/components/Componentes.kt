@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.components
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading

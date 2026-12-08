@@ -1,5 +1,6 @@
 package com.example.portrasdobalcao.ui.features.movimentacoes
 
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.portrasdobalcao.data.firebase.SessaoRepository

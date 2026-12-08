@@ -1,0 +1,7 @@
+# Saída 190 — ui/features/analise/AnaliseScreen.kt
+
+- Prompt correspondente: Prompt 190
+- Membro: Mariah
+- ID do plano: R3-8 (proposto)
+
+Criei o RenovadorDeDia, que guarda o dia do cálculo e avisa quando ele virou. Resumo (trocando o código do R3-7 por ele), Curva ABC, Rapidez de venda e Produtos parados combinam o período com ele e recalculam quando a tela volta e o dia mudou; a AnaliseScreen chama isso no ON_RESUME. Em Rapidez de venda, o destaque agora é Vendeu 5 de 12 e a linha de baixo diz 75% do estoque médio, ou Sem estoque no período, no lugar do giro 0,75. A explicação de Produtos parados ficou Sem saída nem venda há mais de 30 dias. O Compartilhar ganhou uma frase de abertura e dois grupos, Planilhas e PDF, cada um com uma linha do que serve; os botões perderam o (planilha) e o (PDF) do nome. Os nomes Produtos que mais vendem e Grupo A já tinham sido trocados no R1-3.

@@ -1,0 +1,3 @@
+# Prompt 194 — ui/features/categorias/CategoriasScreen.kt
+
+Refaz os cadastros de categorias, locais, fornecedores e equipe: botões com rótulo, confirmação antes de excluir, ocultar ou apagar convite, motivo visível quando o botão está desativado, aviso ao trocar o papel de alguém e telefone vazio sem linha em branco.
