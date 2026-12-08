@@ -1,7 +1,0 @@
-# Saída 208 — ui/features/perfil/PerfilViewModel.kt
-
-- Prompt correspondente: Prompt 208
-- Membro: Pedro
-- ID do plano: Q2-5 (proposto)
-
-No Perfil, dois botões de texto em vermelho abaixo de Sair, cada um com diálogo de confirmação em palavras simples. O `PerfilViewModel` ganhou o `EquipeRepository`: antes de abrir o diálogo, se a pessoa é dona, ele lê os membros e só segue se houver outro dono; senão mostra "Você é o único dono". `confirmarSairDaLoja` chama `sairDaLoja`. `confirmarExcluirConta` roda em ordem: confirmar a identidade com o Google, apagar os dados, excluir a conta; se a primeira falhar nada foi apagado, e cancelar a janela do Google não mostra erro. Enquanto isso o Perfil mostra o carregando. A Equipe ganhou "Tornar dono" em cada membro, com confirmação. O `NavGraph` passa o repositório e a Activity.

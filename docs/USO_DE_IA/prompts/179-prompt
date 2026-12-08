@@ -1,3 +1,0 @@
-# Prompt 179 — ui/components/FotoProduto.kt
-
-Cria uma função só para decidir a origem da foto do produto (arquivo pendente no aparelho primeiro, depois o link) e usa em todas as telas que mostram a foto. Avisa quando a foto não puder ser guardada. Como o Storage não será usado agora, a foto fica no aparelho.

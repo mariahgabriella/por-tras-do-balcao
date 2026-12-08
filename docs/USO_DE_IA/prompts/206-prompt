@@ -1,3 +1,0 @@
-# Prompt 206 — ui/features/venda/VendaScreen.kt
-
-Na tela Vender, o teclado aberto aplica o espaço do teclado duas vezes: na lista e na barra do total. Deixa só na barra.

@@ -4,38 +4,56 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-// Só cinco tamanhos no app inteiro: 28, 22, 18, 16 e 14 sp.
-private fun estilo(tamanho: TextUnit, linha: TextUnit, peso: FontWeight) = TextStyle(
-    fontFamily = FontFamily.Default,
-    fontWeight = peso,
-    fontSize = tamanho,
-    lineHeight = linha,
-    letterSpacing = 0.sp,
-)
-
-private val Grande = 28.sp
-private val Titulo = 22.sp
-private val Subtitulo = 18.sp
-private val Corpo = 16.sp
-private val Pequeno = 14.sp
-
 val Typography = Typography(
-    displayLarge = estilo(Grande, 36.sp, FontWeight.Bold),
-    displayMedium = estilo(Grande, 36.sp, FontWeight.Bold),
-    displaySmall = estilo(Grande, 36.sp, FontWeight.Bold),
-    headlineLarge = estilo(Grande, 36.sp, FontWeight.Bold),
-    headlineMedium = estilo(Grande, 36.sp, FontWeight.Bold),
-    headlineSmall = estilo(Titulo, 28.sp, FontWeight.Bold),
-    titleLarge = estilo(Titulo, 28.sp, FontWeight.SemiBold),
-    titleMedium = estilo(Subtitulo, 24.sp, FontWeight.Medium),
-    titleSmall = estilo(Corpo, 24.sp, FontWeight.Medium),
-    bodyLarge = estilo(Corpo, 24.sp, FontWeight.Normal),
-    bodyMedium = estilo(Pequeno, 20.sp, FontWeight.Normal),
-    bodySmall = estilo(Pequeno, 20.sp, FontWeight.Normal),
-    labelLarge = estilo(Pequeno, 20.sp, FontWeight.Medium),
-    labelMedium = estilo(Pequeno, 20.sp, FontWeight.Medium),
-    labelSmall = estilo(Pequeno, 20.sp, FontWeight.Medium),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.5).sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 36.sp,
+        letterSpacing = 0.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.15.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    )
 )

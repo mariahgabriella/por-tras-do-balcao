@@ -1,7 +1,0 @@
-# Saída 183 — ui/features/principal/FiltrosProdutos.kt
-
-- Prompt correspondente: Prompt 183
-- Membro: Pedro
-- ID do plano: R3-1 (proposto)
-
-Troquei a fileira que rolava para o lado por três chips que quebram de linha (FlowRow), usando o ChipApp. As categorias saíram dos chips e foram para o menu Ordenar, abaixo das ordens, com um certo na opção escolhida; o chip mostra o nome da categoria quando há uma. Tirei da barra o ícone de gráfico, que repetia a aba Resumo, e a margem do card, que fica para o detalhe. Sem produto ativo, sem busca e sem filtro, a lista mostra a frase e o botão Cadastrar primeiro produto para quem gere o catálogo; os filtros continuam à vista. Removi o parâmetro onAbrirRelatorio da tela e o verCusto do ItemProduto, que ficou sem uso.

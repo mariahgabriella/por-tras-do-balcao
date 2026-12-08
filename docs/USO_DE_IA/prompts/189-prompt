@@ -1,3 +1,0 @@
-# Prompt 189 — ui/features/relatorio/RelatorioScreen.kt
-
-Refaz o Resumo com hierarquia (vendas em destaque, depois estoque), eixo do gráfico em reais, toque na coluna mostrando o valor, lista de dias recolhida, texto explicativo quando a loja está vazia e o período Hoje virando à meia-noite.

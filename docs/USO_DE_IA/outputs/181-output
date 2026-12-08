@@ -1,7 +1,0 @@
-# Saída 181 — ui/features/principal/ProdutoViewModel.kt e ui/features/venda/VendaViewModel.kt
-
-- Prompt correspondente: Prompt 181
-- Membro: Pedro
-- ID do plano: R2-5 (proposto)
-
-No ProdutoViewModel, a lista deixou de devolver o estado Vazio: sem produtos ativos ela devolve sucesso com lista vazia, e a tela continua com busca e filtros. Quando não há filtro nem busca, a mensagem da lista vazia é Nenhum produto cadastrado ainda; com filtro, continua Nenhum produto com esses filtros. No VendaViewModel, a linha cujo produto sumiu do catálogo passa a ter ativo = false em vez de ficar como estava. O ItemCarrinho mostra o aviso de produto oculto na linha, e finalizar() recusa a venda com a mensagem de erro enquanto houver uma linha assim. Criei dois textos para isso.

@@ -1,7 +1,0 @@
-# Saída 160 — app/src/main/res/xml/locales_config.xml
-
-- Prompt correspondente: Prompt 160
-- Membro: Pedro
-- ID do plano: F10-6
-
-Declarei os três idiomas e troquei as contagens por plurals. Evita "1 produtos". A moeda continua em real.

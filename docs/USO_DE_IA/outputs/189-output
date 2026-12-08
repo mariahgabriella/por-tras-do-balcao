@@ -1,7 +1,0 @@
-# Saída 189 — ui/features/relatorio/RelatorioScreen.kt
-
-- Prompt correspondente: Prompt 189
-- Membro: Pedro
-- ID do plano: R3-7 (proposto)
-
-Troquei os sete cartões iguais por dois blocos. Vendas do período tem o valor de vendas em destaque e, abaixo, custo, lucro e margem. Estoque agora, que não depende do período, tem o Total investido em destaque, com a frase Preço de custo do que está no estoque agora, e produtos e unidades. O nome Total investido foi mantido, como o grupo decidiu. As análises passaram para o fim da tela, como botões secundários. No gráfico, o eixo da esquerda usa reais inteiros e um marcador mostra o dia e o valor exato ao tocar numa coluna (Vico). A lista por dia ficou recolhida atrás de Ver valores por dia e mostra só os dias com venda. Sem produtos e sem vendas, a tela explica em vez de mostrar zeros. O RelatorioViewModel recalcula o período quando a tela volta e o dia mudou (voltouParaATela, chamado no ON_RESUME).

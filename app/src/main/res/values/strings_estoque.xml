@@ -5,48 +5,4 @@
     <string name="erro_estoque_insuficiente">Estoque insuficiente para esta saída</string>
     <string name="quantidade_invalida">Quantidade informada é inválida</string>
     <string name="alerta_estoque_configurado">Alerta de estoque mínimo configurado</string>
-    <string name="movimento_produto_arquivado">Produto arquivado não pode ser movimentado.</string>
-    <string name="movimento_produto_pai">Este produto agrupa variações. Movimente uma variação.</string>
-    <string name="movimento_destino_invalido">Escolha um local de destino diferente da origem.</string>
-
-    <!-- Locais -->
-    <string name="locais_titulo">Locais</string>
-    <string name="locais_vazio">Nenhum local ainda.</string>
-    <string name="local_novo">Novo local</string>
-    <string name="local_renomear">Renomear local</string>
-    <string name="local_padrao">Local padrão</string>
-    <string name="local_com_saldo">Tem produtos em estoque</string>
-
-    <!-- Aba Estoque -->
-    <string name="estoque_tirar_um">Tirar 1 unidade de %1$s</string>
-    <string name="estoque_por_um">Pôr 1 unidade em %1$s</string>
-    <string name="estoque_aviso_entrada">Entrou 1 unidade de %1$s</string>
-    <string name="estoque_aviso_saida">Saiu 1 unidade de %1$s</string>
-    <string name="estoque_vazio">Cadastre um produto para controlar o estoque.</string>
-    <string name="estoque_sem_resultado">Nenhum produto com estes filtros.</string>
-    <string name="estoque_local">Local</string>
-    <string name="estoque_todos_locais">Todos os locais (total)</string>
-    <string name="estoque_so_baixo">Só os que estão acabando</string>
-    <string name="estoque_codigo_lido">Código %1$s</string>
-    <string name="estoque_total_da_loja">total %1$d</string>
-    <string name="estoque_minimo">Avisar quando restar %1$d</string>
-
-    <!-- Movimentar -->
-    <string name="movimento_digite_quantidade">Digite a quantidade para confirmar.</string>
-    <string name="movimento_mais_opcoes">Mais opções</string>
-    <string name="movimento_menos_opcoes">Menos opções</string>
-    <string name="movimento_saldo">No estoque: %1$d %2$s</string>
-    <string name="movimento_entrada">Entrada</string>
-    <string name="movimento_saida">Saída</string>
-    <string name="movimento_transferencia">Transf.</string>
-    <string name="movimento_ajuste">Ajuste</string>
-    <string name="movimento_somar">Somar</string>
-    <string name="movimento_subtrair">Subtrair</string>
-    <string name="movimento_quantidade">Quantidade</string>
-    <string name="movimento_origem">Origem</string>
-    <string name="movimento_destino">Destino</string>
-    <string name="movimento_lote">Lote (opcional)</string>
-    <string name="movimento_validade">Validade</string>
-    <string name="movimento_custo">Custo unitário (opcional)</string>
-    <string name="movimento_custo_invalido">Informe um custo válido ou deixe em branco.</string>
 </resources>

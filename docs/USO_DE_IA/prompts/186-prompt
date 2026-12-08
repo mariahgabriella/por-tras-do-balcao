@@ -1,3 +1,0 @@
-# Prompt 186 — ui/features/estoque/EstoqueScreen.kt
-
-Refaz o Estoque: linha com foto, selo de situação e botões + e − que gravam 1 unidade com Desfazer; barra com duas ações e Mais. Na folha Ajustar quantidade, entrada e saída primeiro e o resto recolhido.

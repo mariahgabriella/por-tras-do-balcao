@@ -84,22 +84,9 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.auth)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play)
-    implementation(libs.googleid)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.firebase.storage)
-    implementation(libs.androidx.work.runtime)
-    implementation(libs.coil.compose)
-    // O Coil 3 precisa deste módulo para baixar imagens da internet.
-    implementation(libs.coil.network)
-    implementation(libs.play.services.code.scanner)
-    implementation(libs.vico.compose.m3)
-    implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material3)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

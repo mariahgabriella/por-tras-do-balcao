@@ -1,3 +1,0 @@
-# Prompt 178 — ui/features/principal/ItemProduto.kt
-
-Troca o card de produto da lista por um card opaco, usando o CardProduto. A coluna da direita mostra o número grande com a unidade embaixo, sem ícone. O deslize deixa de ser o único jeito de ocultar: Ocultar vira um botão visível no card.

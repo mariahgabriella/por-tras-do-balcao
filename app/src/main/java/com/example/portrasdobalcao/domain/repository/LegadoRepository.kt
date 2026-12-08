@@ -1,9 +1,5 @@
 package com.example.portrasdobalcao.domain.repository
 
-import com.example.portrasdobalcao.domain.Resultado
-import com.example.portrasdobalcao.domain.model.LojaLegada
-import com.example.portrasdobalcao.domain.model.ProdutoLegado
-
 /*
  * O que faz: descreve o acesso aos dados que a v1.0 deixou no aparelho.
  * Por que existe: o domínio importa esses dados sem conhecer o Room.
@@ -18,4 +14,7 @@ interface LegadoRepository {
 
     // Dados da loja da v1.0, ou null se não houver.
     suspend fun buscarLoja(): LojaLegada?
+
+    // Grava que a importação terminou. O arquivo antigo continua no aparelho.
+    suspend fun marcarImportacaoConcluida()
 }

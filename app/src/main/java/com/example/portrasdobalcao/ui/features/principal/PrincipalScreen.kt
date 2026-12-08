@@ -19,8 +19,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -50,21 +56,22 @@ import androidx.compose.ui.unit.dp
 import com.example.portrasdobalcao.R
 import com.example.portrasdobalcao.model.ProdutoItem
 import com.example.portrasdobalcao.ui.UiState
-import com.example.portrasdobalcao.ui.mensagemRes
 import com.example.portrasdobalcao.ui.components.BarraTopo
-import com.example.portrasdobalcao.ui.components.BotaoEscanear
-import com.example.portrasdobalcao.ui.components.BotaoPrimario
-import com.example.portrasdobalcao.ui.components.EstadoTela
+import com.example.portrasdobalcao.ui.components.CartaoApp
+import com.example.portrasdobalcao.ui.components.SeloEstoqueBaixo
+import com.example.portrasdobalcao.ui.theme.PorTrasDoBalcaoTheme
 
 @Composable
 fun PrincipalScreen(
     estado: PrincipalUiState,
     onBuscaChange: (String) -> Unit,
     onNovoProduto: () -> Unit,
-    onEditarProduto: (String) -> Unit,
-    onFiltrosChange: (Filtros) -> Unit,
-    onArquivar: (Produto) -> Unit,
-    onRestaurar: (String) -> Unit,
+    onEditarProduto: (Long) -> Unit,
+    onAbrirRelatorio: () -> Unit,
+    onSolicitarExclusao: (ProdutoItem) -> Unit,
+    onConfirmarExclusao: () -> Unit,
+    onCancelarExclusao: () -> Unit,
+    onDesfazerExclusao: (ProdutoItem) -> Unit,
     onSnackbarConsumida: () -> Unit,
     onTentarDeNovo: () -> Unit,
 ) {
@@ -72,12 +79,11 @@ fun PrincipalScreen(
     val contexto = LocalContext.current
 
     LaunchedEffect(estado.snackbar) {
-        when (val aviso = estado.snackbar ?: return@LaunchedEffect) {
-            SnackbarProduto.Salvo -> avisos.showSnackbar(contexto.getString(R.string.principal_salvo))
-            SnackbarProduto.NaoRestaurado -> avisos.showSnackbar(contexto.getString(R.string.principal_nao_restaurado))
-            is SnackbarProduto.Arquivado -> {
-                val resultado = avisos.showSnackbar(
-                    message = contexto.getString(R.string.principal_arquivado, aviso.nome),
+        val mensagem = estado.snackbar ?: return@LaunchedEffect
+        when (mensagem) {
+            is SnackbarProduto.Excluido -> {
+                val resultado = snackbarHostState.showSnackbar(
+                    message = contexto.getString(R.string.principal_excluido, mensagem.item.nome),
                     actionLabel = contexto.getString(R.string.principal_desfazer),
                     duration = SnackbarDuration.Long,
                 )
@@ -100,6 +106,14 @@ fun PrincipalScreen(
         topBar = {
             BarraTopo(
                 titulo = stringResource(R.string.principal_titulo),
+                acoes = {
+                    IconButton(onClick = onAbrirRelatorio) {
+                        Icon(
+                            Icons.Outlined.BarChart,
+                            contentDescription = stringResource(R.string.principal_relatorio),
+                        )
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -113,79 +127,53 @@ fun PrincipalScreen(
             }
         },
     ) { padding ->
-        EstadoTela(
-            estado = estado.tela,
-            textoVazio = stringResource(R.string.principal_vazio),
-            modifier = Modifier.padding(padding),
-            onTentarDeNovo = onTentarDeNovo,
-        ) { itens ->
-            // Busca e filtros rolam com a lista, para sobrar espaço em paisagem.
-            // Uma coluna no celular; em telas largas, quantas couberem.
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(LARGURA_MINIMA_DO_CARTAO),
-                modifier = Modifier.padding(padding).fillMaxSize().imePadding(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(key = "busca", span = { GridItemSpan(maxLineSpan) }) { CampoBusca(valor = estado.busca, onValorChange = onBuscaChange) }
-                item(key = "filtros", span = { GridItemSpan(maxLineSpan) }) {
-                    FiltrosProdutos(estado.filtros, estado.categorias, estado.papel.podeVerCusto(), onFiltrosChange)
-                }
-                if (itens.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        val semFiltro = estado.busca.isBlank() && estado.filtros == Filtros()
-                        Column(
-                            Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
+        Column(
+            Modifier
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+        ) {
+            Spacer(Modifier.height(16.dp))
+            CampoBusca(valor = estado.busca, onValorChange = onBuscaChange)
+            Spacer(Modifier.height(16.dp))
+
+            // O que faz: desenha a tela principal de acordo com o UiState atual.
+            // Por que existe: cada estado precisa de um desenho diferente na tela.
+            // O que quebra se sumir: a tela volta a decidir o que desenhar com condições soltas, sem o compilador avisar se esquecer um caso.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when (val atual = estado.tela) {
+                    is UiState.Carregando -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+
+                    is UiState.Erro -> Column(
+                        Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(atual.mensagem, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = onTentarDeNovo) { Text(stringResource(R.string.comum_tentar_de_novo)) }
+                    }
+
+                    is UiState.Vazio -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        EstadoVazio(onCadastrar = onNovoProduto)
+                        Spacer(Modifier.height(16.dp))
+                        DicaDeslizar()
+                    }
+
+                    is UiState.Sucesso -> {
+                        val filtrados = atual.itens // já vem filtrado
+                        if (filtrados.isEmpty()) {
                             Text(
-                                when {
-                                    estado.busca.isNotBlank() ->
-                                        stringResource(R.string.principal_sem_resultado, estado.busca.trim())
-                                    // Sem filtro nenhum, a lista vazia quer dizer que não há produto ativo.
-                                    semFiltro -> stringResource(R.string.principal_vazio)
-                                    else -> stringResource(R.string.principal_filtro_vazio)
-                                },
+                                text = stringResource(R.string.principal_sem_resultado, estado.busca.trim()),
+                                modifier = Modifier.align(Alignment.Center),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
-                            if (semFiltro && estado.papel.podeGerirCatalogo()) {
-                                BotaoPrimario(stringResource(R.string.principal_cadastrar_primeiro), onNovoProduto)
-                            }
-                        }
-                    }
-                }
-                items(itens, key = { it.produto.id }) { item ->
-                    val podeGerir = estado.papel.podeGerirCatalogo()
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ItemProduto(
-                            item = item,
-                            podeGerir = podeGerir,
-                            onClick = { onEditarProduto(item.produto.id) },
-                            onArquivar = { onArquivar(item.produto) },
-                            onRestaurar = { onRestaurar(item.produto.id) },
-                        )
-                        if (item.grupo.ehPai) {
-                            TextButton(onClick = { onAlternarGrupo(item.produto.id) }) {
-                                val rotulo = if (item.expandido) {
-                                    R.string.variacao_ocultar
-                                } else {
-                                    R.string.variacao_mostrar
-                                }
-                                Text(stringResource(rotulo, item.grupo.variacoes.size))
-                            }
-                        }
-                        if (item.expandido) {
-                            item.grupo.variacoes.forEach { variacao ->
-                                Box(Modifier.padding(start = 24.dp)) {
+                        } else {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                items(filtrados, key = { it.id }) { item ->
                                     ItemProduto(
-                                        item = ItemProdutoUi(GrupoProduto(variacao), item.categoria),
-                                        podeGerir = podeGerir,
-                                                    onClick = { onEditarProduto(variacao.id) },
-                                        onArquivar = { onArquivar(variacao) },
-                                        onRestaurar = { onRestaurar(variacao.id) },
+                                        item = item,
+                                        onClick = { onEditarProduto(item.id) },
+                                        onSolicitarExclusao = { onSolicitarExclusao(item) },
                                     )
                                 }
                                 item {

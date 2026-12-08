@@ -1,7 +1,0 @@
-# Saída 192 — ui/features/compras/PedidoScreen.kt
-
-- Prompt correspondente: Prompt 192
-- Membro: Pedro
-- ID do plano: R3-10 (proposto)
-
-Em Compras, Novo pedido virou um botão principal que abre a lista de fornecedores, e O que comprar passou a botão secundário. Em O que comprar, uma frase no topo diz quantos produtos estão acabando, cada item mostra a foto e a linha Tem 2 · avisa quando restar 5, e Gerar pedido usa o botão principal. No pedido, uma frase por situação diz em que ponto ele está. O botão principal é Salvar rascunho (rascunho) ou Receber (enviado); Marcar como enviado, Compartilhar, PDF e Cancelar pedido foram para o menu Mais, e cancelar abre uma confirmação com Voltar e Cancelar pedido. As linhas do pedido têm foto, X para tirar e o custo no CampoDinheiro. Para o B12, o PedidoUiState ganhou naoEncontrado; quando a leitura termina sem achar o pedido, a tela diz Este pedido não existe mais em vez de girar. O Receber ganhou a frase, as fotos e o mesmo aviso, e o DialogoConfirmacao ganhou o rótulo de cancelar opcional.

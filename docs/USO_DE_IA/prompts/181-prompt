@@ -1,3 +1,0 @@
-# Prompt 181 — ui/features/principal/ProdutoViewModel.kt e ui/features/venda/VendaViewModel.kt
-
-Deixa os filtros de Produtos sempre visíveis, mesmo sem nenhum produto ativo, para dar para mostrar os ocultos e restaurar. E marca como indisponível o produto que foi ocultado enquanto estava no carrinho, sem deixar vender.

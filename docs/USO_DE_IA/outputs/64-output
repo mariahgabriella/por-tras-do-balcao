@@ -1,7 +1,0 @@
-# Saída 64 — ui/UiState.kt
-
-- Prompt correspondente: Prompt 64
-- Membro: Pedro
-- ID do plano: F1-2
-
-O estado leva o erro e a tela pede o texto para mensagemRes. Falta de rede continua com a mesma frase.

@@ -1,3 +1,0 @@
-# Prompt 171 — ui/theme/Tokens.kt
-
-Prepara o tema do redesenho: cores com significado, escala de texto e espaços em grade de 8 dp. As superfícies não podem ser transparentes e as bordas precisam de 3:1.

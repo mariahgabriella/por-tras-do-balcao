@@ -1,3 +1,0 @@
-# Prompt 208 — ui/features/perfil/PerfilViewModel.kt
-
-Põe na tela as duas funções novas: Sair da loja e Excluir minha conta no Perfil, e um jeito de o dono passar a propriedade em Equipe, para ele poder sair.

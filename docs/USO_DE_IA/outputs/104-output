@@ -1,0 +1,7 @@
+# Saída 104 — ui/features/produto/EscolhaDeFoto.kt
+
+- Prompt correspondente: Prompt 104
+- Membro: Heitor
+- ID do plano: F4-11
+
+Usei TakePicture e PickVisualMedia. Assim não há permissão de câmera.

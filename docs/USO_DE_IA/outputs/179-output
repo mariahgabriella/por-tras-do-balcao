@@ -1,7 +1,0 @@
-# Saída 179 — ui/components/FotoProduto.kt
-
-- Prompt correspondente: Prompt 179
-- Membro: Pedro
-- ID do plano: R2-3 (proposto)
-
-Criei origemDaFoto ao lado do arquivoDeFotoPendente e o composable FotoDoProduto, que a usa. O CardProduto passou a receber o produto inteiro e a desenhar a foto por FotoDoProduto, então a lista usa a mesma regra do formulário. Quando a origem é um caminho de arquivo, entrego um File ao Coil, que inclui a data de alteração na chave do cache; assim a foto trocada não aparece velha. No formulário, a foto agora é guardada antes de salvar o produto: se falhar, nada é salvo, o botão volta ao normal e aparece o aviso Não consegui guardar a foto. Antes o resultado era ignorado. Não mexi no UploadFotoWorker: com o Storage desligado ele só falha e o arquivo continua no aparelho.

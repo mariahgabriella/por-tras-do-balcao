@@ -1,7 +1,0 @@
-# Saída 178 — ui/features/principal/ItemProduto.kt
-
-- Prompt correspondente: Prompt 178
-- Membro: Pedro
-- ID do plano: R2-2 (proposto)
-
-Reescrevi o ItemProduto para usar o CardProduto, que já existia. Foto, nome e categoria vão nos campos do card; margem, selo de estoque baixo, aviso de oculto e os botões Ocultar e Mostrar de novo vão no espaço do selo; a quantidade e a unidade vão na coluna da direita. Tirei o SwipeToDismissBox, que era a origem do fundo rosa visível atrás do card e do ícone de caixa, e também as ações de acessibilidade que só existiam por causa dele, já que o botão serve para todos. Tirei a dica de deslizar da tela e o texto dela, que ficaram sem sentido.

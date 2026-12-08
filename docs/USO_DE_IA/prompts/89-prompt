@@ -1,0 +1,3 @@
+# Prompt 89 — data/legado/LegadoRoomRepository.kt
+
+Faz o Room abrir só sob demanda e cria a flag.

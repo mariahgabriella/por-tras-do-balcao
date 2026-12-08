@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unidades -->
+    <string name="unidade_un">un</string>
+    <string name="unidade_kg">kg</string>
+    <string name="unidade_g">g</string>
+    <string name="unidade_l">L</string>
+    <string name="unidade_ml">mL</string>
+    <string name="unidade_cx">cx</string>
+    <string name="unidade_pct">pct</string>
+    <string name="unidade_m">m</string>
+
+    <!-- Categorias -->
+    <string name="categorias_titulo">Categorias</string>
+    <string name="categorias_vazio">Nenhuma categoria ainda.</string>
+    <string name="categoria_em_uso">Em uso por produtos</string>
+    <string name="categoria_renomear">Renomear categoria</string>
+    <string name="categoria_erro_repetida">Já existe uma categoria com este nome.</string>
+
+    <!-- Foto -->
+    <string name="foto_camera">Câmera</string>
+    <string name="foto_galeria">Galeria</string>
+    <string name="foto_escolhida">Foto escolhida. Salve o produto para enviar.</string>
+</resources>
