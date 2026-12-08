@@ -132,10 +132,10 @@ O Room da v1.0 continua no app só para a importação.
 | Login e dados | Firebase Auth (Google), Cloud Firestore, Cloud Storage, DataStore |
 | Outras | WorkManager, Coil, Google code scanner, Vico, Glance, Biometric, Room (só importação) |
 | `minSdk` / `targetSdk` | 24 / 35 |
-| `applicationId` | `com.kaigang.balcao` (o código usa o pacote `com.example.portrasdobalcao`) |
+| `applicationId` e `namespace` | `com.kaigang.balcao` (mesmo valor nos dois) |
 
 ```
-app/src/main/java/com/example/portrasdobalcao/
+app/src/main/java/com/kaigang/balcao/
 ├── domain/    # modelos, interfaces de repositório, casos de uso, permissões
 ├── data/      # firebase, auth, storage, prefs, legado, arquivos
 ├── ui/        # navigation, components, theme, bloqueio, features

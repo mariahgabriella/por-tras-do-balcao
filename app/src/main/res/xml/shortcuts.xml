@@ -8,7 +8,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.kaigang.balcao"
-            android:targetClass="com.example.portrasdobalcao.MainActivity">
+            android:targetClass="com.kaigang.balcao.MainActivity">
             <extra
                 android:name="destino"
                 android:value="produto_novo" />
@@ -21,7 +21,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.kaigang.balcao"
-            android:targetClass="com.example.portrasdobalcao.MainActivity">
+            android:targetClass="com.kaigang.balcao.MainActivity">
             <extra
                 android:name="destino"
                 android:value="vender" />
@@ -34,7 +34,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.kaigang.balcao"
-            android:targetClass="com.example.portrasdobalcao.MainActivity">
+            android:targetClass="com.kaigang.balcao.MainActivity">
             <extra
                 android:name="destino"
                 android:value="estoque_baixo" />

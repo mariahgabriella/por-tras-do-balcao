@@ -16,7 +16,7 @@ App Android de controle de produtos e estoque, desenvolvido em equipe.
 - Não adicionar dependências sem aprovação do grupo.
 
 ## Estrutura de pastas
-Dentro de `app/src/main/java/com/example/portrasdobalcao/`:
+Dentro de `app/src/main/java/com/kaigang/balcao/`:
 - `domain/`             -> modelos, interfaces de repositório, casos de uso e `Permissoes.kt` (sem Firebase)
 - `data/`               -> `firebase/`, `auth/`, `storage/`, `prefs/`, `legado/`, `arquivos/`
 - `ui/features/<tela>/` -> tela (@Composable) e ViewModel

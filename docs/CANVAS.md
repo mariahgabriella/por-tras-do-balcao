@@ -91,7 +91,7 @@ A divisão por commit está na seção "Divisão do trabalho" do plano técnico 
 | Nome exibido (strings.xml) | Por Trás do Balcão |
 | Cor principal (hex, em Color.kt) | #FFFC99 |
 | Ideia do ícone (512×512) | Um balcão preto em um fundo amarelo com o nome do app em amarelo |
-| `applicationId` | `br.edu.ifpe.atrasdobalcao` *(confirmar com o grupo — o código já implementado está usando `com.example.portrasdobalcao`)* |
+| `applicationId` | `br.edu.ifpe.atrasdobalcao` *(confirmar com o grupo — o código já implementado está usando `com.kaigang.balcao`)* |
 | Versão inicial | 1.0 (versionCode 1) |
 
 ---
