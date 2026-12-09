@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.portrasdobalcao"
+    namespace = "com.kaigang.balcao"
     compileSdk = 35
 
     defaultConfig {

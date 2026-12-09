@@ -79,7 +79,7 @@ Verificação de base, em uma cópia do projeto:
 ## 4. Bugs
 
 Gravidade: **A** impede ou corrompe uma tarefa; **M** atrapalha; **B** detalhe.
-Caminhos relativos a `app/src/main/java/com/example/portrasdobalcao/`.
+Caminhos relativos a `app/src/main/java/com/kaigang/balcao/`.
 
 | ID | Grav. | Telas | Sintoma | Causa e evidência | Correção mínima |
 | :---- | :---- | :---- | :---- | :---- | :---- |
